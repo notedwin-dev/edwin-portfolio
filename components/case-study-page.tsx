@@ -6,10 +6,12 @@ import {
   Calendar,
   CheckCircle2,
   FileText,
+  Globe,
   Lock,
   Mail,
   User,
 } from "lucide-react";
+import { ArchitectureFlowDiagram } from "@/components/architecture-flow";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { SiteFooter } from "@/components/site-footer";
@@ -26,6 +28,7 @@ const CONTACT_EMAIL = "hi@notedwin.dev";
 const statusToneClasses: Record<CaseStudy["statusTone"], string> = {
   private: "border-sky-500/40 bg-sky-500/10 text-sky-200",
   archived: "border-amber-500/40 bg-amber-500/10 text-amber-200",
+  public: "border-emerald-500/40 bg-emerald-500/10 text-emerald-200",
 };
 
 function isExternalLink(link: ResourceLink) {
@@ -83,6 +86,19 @@ function SectionBody({ section }: { section: ContentSection }) {
         </p>
       ))}
 
+      {section.quote && (
+        <blockquote className="rounded-xl border border-gray-800 border-l-2 border-l-gray-400 bg-gray-900/60 p-5 sm:p-6">
+          <p className="text-base leading-relaxed text-gray-100 italic sm:text-lg">
+            “{section.quote.text}”
+          </p>
+          {section.quote.attribution && (
+            <footer className="mt-3 text-sm text-gray-400">
+              — {section.quote.attribution}
+            </footer>
+          )}
+        </blockquote>
+      )}
+
       {section.bullets && (
         <ul className="space-y-3">
           {section.bullets.map((bullet) => (
@@ -127,7 +143,13 @@ function SectionBody({ section }: { section: ContentSection }) {
   );
 }
 
-function ContentBlock({ section }: { section: ContentSection }) {
+function ContentBlock({
+  section,
+  studyName,
+}: {
+  section: ContentSection;
+  studyName: string;
+}) {
   return (
     <section
       id={section.id}
@@ -140,6 +162,12 @@ function ContentBlock({ section }: { section: ContentSection }) {
       >
         {section.heading}
       </h2>
+      {section.architectureFlow && (
+        <ArchitectureFlowDiagram
+          flow={section.architectureFlow}
+          studyName={studyName}
+        />
+      )}
       <SectionBody section={section} />
     </section>
   );
@@ -149,8 +177,10 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
   const tocItems = [
     { id: study.overview.id, label: "Overview & problem" },
     ...(study.metrics ? [{ id: "outcomes-snapshot", label: "Outcome snapshot" }] : []),
-    ...(study.timeline ? [{ id: "timeline", label: "Role & timeline" }] : []),
-    { id: "contributions", label: "Contributions vs team" },
+    ...(study.timeline
+      ? [{ id: "timeline", label: study.timeline.heading }]
+      : []),
+    { id: "contributions", label: "Contributions & context" },
     { id: "stack", label: "Technology stack" },
     ...study.sections.map((section) => ({
       id: section.id,
@@ -164,7 +194,13 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
     .map((slug) => getCaseStudy(slug))
     .filter((related): related is CaseStudy => Boolean(related));
 
-  const StatusIcon = study.statusTone === "archived" ? Archive : Lock;
+  const StatusIcon =
+    study.statusTone === "archived"
+      ? Archive
+      : study.statusTone === "public"
+        ? Globe
+        : Lock;
+  const SourceIcon = study.statusTone === "public" ? Globe : Lock;
 
   return (
     <div className="min-h-screen bg-black text-white">
@@ -259,7 +295,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
               </div>
               <div>
                 <dt className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                  <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                  <SourceIcon className="h-3.5 w-3.5" aria-hidden="true" />
                   Source access
                 </dt>
                 <dd className="text-sm leading-relaxed text-gray-200">
@@ -511,7 +547,11 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
               </section>
 
               {study.sections.map((section) => (
-                <ContentBlock key={section.id} section={section} />
+                <ContentBlock
+                  key={section.id}
+                  section={section}
+                  studyName={study.name}
+                />
               ))}
 
               <section
@@ -530,7 +570,9 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                     "rounded-xl border p-5",
                     study.statusTone === "archived"
                       ? "border-amber-500/30 bg-amber-500/10"
-                      : "border-sky-500/30 bg-sky-500/10"
+                      : study.statusTone === "public"
+                        ? "border-emerald-500/30 bg-emerald-500/10"
+                        : "border-sky-500/30 bg-sky-500/10"
                   )}
                 >
                   <p className="mb-2 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-white">

@@ -5,8 +5,8 @@ import {
   caseStudies,
   getCaseStudy,
   getCaseStudyUrl,
-  SITE_URL,
 } from "@/lib/case-studies";
+import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const dynamicParams = false;
 
@@ -42,13 +42,15 @@ export async function generateMetadata({
       title: study.metaTitle,
       description: study.metaDescription,
       url,
-      siteName: "Edwin Ng Portfolio",
+      siteName: SITE_NAME,
       locale: "en_US",
+      images: [DEFAULT_OG_IMAGE],
     },
     twitter: {
       card: "summary",
       title: study.metaTitle,
       description: study.metaDescription,
+      images: [DEFAULT_OG_IMAGE],
     },
   };
 }

@@ -34,10 +34,10 @@ export const featuredProjects: PortfolioProject[] = [
     id: "zenfinance",
     title: "ZenFinance",
     category: "independent",
-    status: { label: "Live demo · Public repository", kind: "live" },
+    status: { label: "Live app · Public source", kind: "live" },
     purpose:
-      "A privacy-first personal finance tracker that syncs accounts and transactions to the user's own Google Sheets, with savings goals, bulk statement import and AI-powered financial insights.",
-    role: "Independent project — designed and built the React front end, the Google OAuth backend and the encryption and sync flows.",
+      "A privacy-first personal finance tracker built around spending clarity and data sovereignty: accounts and transactions sync to the user's own Google Sheets, with savings goals, bulk statement import and permissioned AI insights.",
+    role: "Solo developer — creator, product designer, and full-stack engineer for the React front end, Google OAuth backend, encryption, and offline sync flows.",
     technicalChoices: [
       "Local-first storage backed by Google Sheets, with a small Express OAuth 2.0 backend that keeps the Google client secret off the client.",
       "Client-side AES-GCM encryption with Web Crypto, a password-derived vault key and WebAuthn passkeys for unlocking.",
@@ -54,14 +54,19 @@ export const featuredProjects: PortfolioProject[] = [
       "WebAuthn",
     ],
     links: [
-      { label: "Live demo", href: "https://finance.notedwin.dev", kind: "demo" },
       {
-        label: "Source code",
+        label: "Read the ZenFinance case study",
+        href: "/projects/zenfinance",
+        kind: "case-study",
+      },
+      { label: "Live app", href: "https://finance.notedwin.dev", kind: "demo" },
+      {
+        label: "Frontend source",
         href: "https://github.com/notedwin-dev/finance-tracker-app",
         kind: "repo",
       },
       {
-        label: "Backend repo",
+        label: "Backend source",
         href: "https://github.com/notedwin-dev/finance-tracker-app-backend",
         kind: "repo",
       },

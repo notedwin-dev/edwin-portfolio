@@ -1,6 +1,6 @@
-export const SITE_URL = "https://notedwin.dev";
+import { SITE_URL, getProfile } from "@/lib/site";
 
-export const GITHUB_PROFILE_URL = "https://github.com/notedwin-dev";
+export const GITHUB_PROFILE_URL = getProfile("github").url;
 
 export type ResourceLinkKind = "external" | "internal" | "download" | "email";
 
@@ -29,12 +29,36 @@ export interface ContentItem {
   body: string;
 }
 
+export interface ArchitectureNode {
+  title: string;
+  description?: string;
+  items?: string[];
+}
+
+export interface ArchitectureLayer {
+  label: string;
+  nodes: ArchitectureNode[];
+}
+
+export interface ArchitectureFlow {
+  summary: string;
+  layers: ArchitectureLayer[];
+  notes: string[];
+}
+
+export interface ContentQuote {
+  text: string;
+  attribution?: string;
+}
+
 export interface ContentSection {
   id: string;
   heading: string;
   paragraphs?: string[];
   bullets?: string[];
   items?: ContentItem[];
+  quote?: ContentQuote;
+  architectureFlow?: ArchitectureFlow;
   note?: string;
 }
 
@@ -64,7 +88,7 @@ export interface CaseStudy {
   location?: string;
   statusLabel: string;
   statusDetail: string;
-  statusTone: "private" | "archived";
+  statusTone: "private" | "archived" | "public";
   sourceLabel: string;
   sourceDetail: string;
   technologies: string[];
@@ -87,13 +111,402 @@ export interface CaseStudy {
 
 export const caseStudies: CaseStudy[] = [
   {
+    slug: "zenfinance",
+    name: "ZenFinance",
+    category: "Independent project",
+    title: "ZenFinance — privacy-first personal finance case study",
+    summary:
+      "An independent, privacy-first personal finance tracker that makes the user's own Google Sheet the database — combining monthly spending clarity, client-side encryption and passkeys, permissioned Gemini AI, and an offline-first sync queue.",
+    metaTitle:
+      "ZenFinance Case Study — Privacy-First Personal Finance | Edwin Ng (NotEdwin)",
+    metaDescription:
+      "How Edwin Ng built ZenFinance: a React 19 + Vite PWA with Google Sheets as a user-owned database, client-side encryption, passkeys, permissioned Gemini AI, and offline sync.",
+    role: "Solo developer — creator, product designer, and full-stack engineer",
+    dates: "Jan 2026 – Present",
+    statusLabel: "Live app — public source",
+    statusDetail:
+      "Live at finance.notedwin.dev. The frontend (MIT) and OAuth backend repositories are public; the project is actively maintained.",
+    statusTone: "public",
+    sourceLabel: "Public",
+    sourceDetail:
+      "The frontend repository is public and MIT-licensed; the Express OAuth backend repository is also public. No personal financial data, credentials, or API keys are published.",
+    technologies: [
+      "React 19",
+      "Vite",
+      "TypeScript",
+      "Tailwind CSS v4",
+      "Google Sheets API",
+      "Google Drive Picker",
+      "Google OAuth 2.0",
+      "Express.js",
+      "Gemini API",
+      "Chart.js",
+      "React Router",
+      "Web Crypto API",
+      "WebAuthn / Passkeys",
+      "PWA",
+      "Vitest",
+    ],
+    techNote:
+      "Verified from the public v2 repository's package.json, source, changelog, and AGENTS.md. The current app is a client-rendered React 19 + Vite PWA with Tailwind CSS v4; Chart.js handles analytics charts and React Router handles routing.",
+    links: [
+      {
+        label: "Live app",
+        href: "https://finance.notedwin.dev",
+        kind: "external",
+        description:
+          "Production app at finance.notedwin.dev — requires your own Google account.",
+      },
+      {
+        label: "Frontend source (MIT)",
+        href: "https://github.com/notedwin-dev/finance-tracker-app",
+        kind: "external",
+        description:
+          "React 19 + Vite PWA source, changelog, privacy/terms copy, and Vitest tests.",
+      },
+      {
+        label: "OAuth backend source",
+        href: "https://github.com/notedwin-dev/finance-tracker-app-backend",
+        kind: "external",
+        description:
+          "Express.js OAuth 2.0 gateway for Google authorization-code exchange and token refresh.",
+      },
+    ],
+    overview: {
+      id: "overview",
+      heading: "Overview & problem",
+      paragraphs: [
+        "ZenFinance is an independent, privacy-first personal finance tracker built on a simple premise: the best place for your financial data is somewhere you own and control. Instead of storing transactions in a central application database, it uses the user's own Google Sheet as the source of truth and layers a modern web app, encryption, analytics, and AI on top.",
+        "Edwin started ZenFinance in January 2026 to solve a personal spending-visibility problem and has continued maintaining and hardening it through 2026. The product goal is straightforward: make monthly spending visible enough to inform decisions while keeping ownership of the underlying records with the user.",
+      ],
+      quote: {
+        text: "I was spending money too quickly and not knowing where it went. Not knowing how much I spent each month was the biggest bottleneck stopping my money from growing passively.",
+        attribution: "Edwin Ng, creator of ZenFinance",
+      },
+      bullets: [
+        "Personal bottleneck: spending too quickly without a clear monthly picture of where the money went.",
+        "Product goal: answer “where did my money go this month?” using a spreadsheet the user owns, edits, and can take elsewhere.",
+        "Engineering approach: client-side encryption and passkeys, permission-gated Gemini AI, and offline-first sync.",
+        "Current status: live independent project with public frontend (MIT) and OAuth backend repositories.",
+      ],
+    },
+    timeline: {
+      heading: "Product evolution",
+      intro:
+        "ZenFinance moved quickly from a first release to a hardened platform, then spent later 2026 improving sync reliability and transaction accuracy.",
+      entries: [
+        {
+          role: "v1.0.0 — Initial tracker",
+          dates: "27 Jan 2026",
+          points: [
+            "Launched basic finance tracking with Google Sheets sync: accounts, transactions, categories, and goals.",
+            "Added an early Gemini chat integration for financial advice.",
+          ],
+        },
+        {
+          role: "v1.1.0–v1.3.0 — Multi-currency, analytics & Gemini 2.5",
+          dates: "29–31 Jan 2026",
+          points: [
+            "Added multi-currency support, cloud-synced AI chat, per-account analytics, assets and net-worth tracking, and CoinGecko crypto prices.",
+            "Introduced AI-powered subscription handling and upgraded the AI model to Gemini 2.5 Flash.",
+          ],
+        },
+        {
+          role: "v1.4.0–v1.5.0 — Vault, passkeys & offline mode",
+          dates: "1–2 Feb 2026",
+          points: [
+            "Introduced the AES-GCM Secure Vault for bank details, WebAuthn biometric authentication, dashboard charts, and the DataProvider state layer.",
+            "Added multi-device passkey support, Google Sheets link management, offline mode, and trusted-device tracking.",
+          ],
+        },
+        {
+          role: "v2.0.0 — Multimodal import & SDK migration",
+          dates: "2 Feb 2026",
+          points: [
+            "Migrated to the @google/genai SDK and added PDF/image bank statement parsing, historical bulk import, backend ESM, and bulk Google Sheets operations.",
+            "Fixed PBKDF2 vault decryption errors, asset encryption leaks, and spending-pot arithmetic edge cases.",
+          ],
+        },
+        {
+          role: "Sync-queue and transfer hardening",
+          dates: "Nov 2026",
+          points: [
+            "Added an offline sync queue with local replay, reconciliation and repair logic, intent versioning, spreadsheet scoping, and token-refresh recovery.",
+            "Refined transaction history with account context and per-account transfer direction, and fixed transfer fee/endpoint balance calculations.",
+          ],
+        },
+      ],
+    },
+    contributions: {
+      heading: "Individual contributions vs project context",
+      intro:
+        "ZenFinance is a solo independent project. The split below separates what Edwin designed and built from the third-party platforms and boundaries the product depends on.",
+      individual: {
+        label: "Edwin's individual contributions",
+        items: [
+          "Defined the product direction, data-sovereignty principles, and privacy policy around using the user's own Google Sheets as the database.",
+          "Designed and built the React 19 + Vite PWA interface, including accounts, transactions, budgets, goals, subscriptions, assets, analytics charts, and responsive navigation.",
+          "Built the Google Sheets data layer and the Express OAuth 2.0 gateway that exchanges and refreshes Google tokens while keeping the client secret server-side.",
+          "Implemented the Secure Vault with AES-GCM encryption, PBKDF2 key hashing, WebAuthn passkeys, multi-device credential management, and client-side guards against plaintext leaks.",
+          "Integrated Gemini 2.5 Flash for streaming insights and chat, multimodal statement parsing, historical bulk import, and permission-based AI tool actions.",
+          "Built and hardened the offline mode, sync queue, replay/reconciliation logic, transfer history fixes, and Vitest coverage for encryption, auth, sync, transfers, and AI tool actions.",
+        ],
+      },
+      team: {
+        label: "Project context & boundaries",
+        items: [
+          "Solo independent project: no company, client, or team owns the application code; the frontend is MIT-licensed and both repositories are public.",
+          "The user's Google account is the identity and storage boundary: financial records live in their own Google Sheets/Drive, with no central application database storing them.",
+          "Third-party dependencies include Google OAuth, Google Sheets/Drive APIs, the Google Drive Picker, Gemini API, and CoinGecko for crypto prices.",
+          "ZenFinance is a tracking and insight tool, not financial advice; the live site's Terms of Service describe the app as provided “as-is”.",
+        ],
+      },
+    },
+    sections: [
+      {
+        id: "why",
+        heading: "Why ZenFinance exists",
+        paragraphs: [
+          "The original motivation was behavioural, not technical. Edwin was spending money too quickly and did not know where it went. Not knowing how much he spent each month made it hard to judge what was actually available to save or invest — and that felt like the biggest bottleneck stopping his money from growing passively.",
+          "The design response was to treat visibility and ownership as the same problem. Conventional finance apps offer dashboards and insights in exchange for storing transaction history on their servers. ZenFinance asks what a tracker looks like when the user can inspect, edit, export, and keep the underlying spreadsheet, and when the app acts as an interface on top of that record rather than its owner.",
+          "That is why data sovereignty is the organising principle rather than a marketing footer. Google Sheets is not a bolted-on export feature; it is the primary database, and the architecture has to deliver a modern app experience without a central server storing financial records.",
+        ],
+        bullets: [
+          "Clarity first: give a monthly view of spending and balances that is simple enough to act on.",
+          "Ownership by default: keep records in a user-owned spreadsheet that can be edited, exported, or unlinked at any time.",
+          "Permission over automation: let AI assist with analysis and actions, but require explicit approval before it changes data.",
+          "Resilience under real use: keep working offline, queue failed cloud writes, and repair sync state instead of losing entries.",
+        ],
+      },
+      {
+        id: "architecture",
+        heading: "Architecture & data flow",
+        paragraphs: [
+          "ZenFinance is a browser-first application. The React 19 + Vite PWA owns the interface, local persistence, encryption, and sync queue. The user's Google Sheets/Drive stores their records, while a small Express backend exists only to complete the Google OAuth 2.0 Authorization Code Flow without exposing the client secret in the browser.",
+          "This separation keeps the trust boundary small: the OAuth gateway handles token exchange and refresh, not financial records. Gemini is integrated as an optional AI layer for insights, chat, and statement parsing, with tool actions gated behind user permission.",
+        ],
+        architectureFlow: {
+          summary:
+            "Browser-first architecture: the React PWA owns the UI, local encrypted state, and offline sync queue; Google Sheets/Drive stores user-owned records; the Express gateway only handles Google OAuth; Gemini powers optional, permission-gated AI features.",
+          layers: [
+            {
+              label: "Browser client",
+              nodes: [
+                {
+                  title: "React 19 + Vite PWA",
+                  description:
+                    "Installable single-page app with dashboards, accounts, transactions, budgets, goals, subscriptions, assets, analytics, and AI chat.",
+                  items: [
+                    "React Router 7 navigation",
+                    "Chart.js analytics visualisations",
+                    "Tailwind CSS v4 interface",
+                  ],
+                },
+              ],
+            },
+            {
+              label: "Local state & security",
+              nodes: [
+                {
+                  title: "Local persistence & offline sync queue",
+                  description:
+                    "Data is cached locally for offline use. Failed cloud writes are queued with intent versioning and replayed when sync recovers.",
+                },
+                {
+                  title: "AES-GCM vault + passkeys",
+                  description:
+                    "Sensitive details are encrypted client-side before sync using Web Crypto and PBKDF2-derived keys; WebAuthn passkeys unlock the vault across devices.",
+                },
+              ],
+            },
+            {
+              label: "User-owned data & auth",
+              nodes: [
+                {
+                  title: "Express OAuth 2.0 gateway",
+                  description:
+                    "Exchanges Google authorization codes, refreshes access tokens, and keeps the Google client secret server-side — no financial database.",
+                  items: ["/auth/google", "/auth/refresh"],
+                },
+                {
+                  title: "Google Sheets & Drive",
+                  description:
+                    "The user's own spreadsheet is the source of truth. Link management lets the user connect or unlink a sheet at any time.",
+                },
+              ],
+            },
+            {
+              label: "Optional AI layer",
+              nodes: [
+                {
+                  title: "Gemini 2.5 Flash via @google/genai",
+                  description:
+                    "Streaming insights/chat, PDF and image statement parsing, and tool proposals. Data-changing tools require explicit user approval.",
+                },
+              ],
+            },
+          ],
+          notes: [
+            "Financial records live in the user's own Google Sheets/Drive; no central application database stores them.",
+            "The OAuth backend only handles Google authorization-code exchange and token refresh; the Google client secret stays server-side.",
+            "AI features are opt-in, and action tools are permission-gated; supporting context is sent to Gemini only when those features are used.",
+          ],
+        },
+        items: [
+          {
+            title: "Google Sheets as the primary database",
+            body: "The app reads and writes structured records in the user's own spreadsheet. Cloud chat history can also sync to Sheets, and bulk row inserts keep large imports within Google API limits.",
+          },
+          {
+            title: "Google Drive Picker & link management",
+            body: "Users select or link their own spreadsheet through Google's picker and can explicitly link or unlink it from Profile settings, keeping the storage connection visible and reversible.",
+          },
+          {
+            title: "Small backend, narrow responsibility",
+            body: "The Express backend implements the OAuth Authorization Code Flow, token refresh, and an auth proxy for unauthenticated requests. It exists to protect the OAuth client secret, not to hold user financial data.",
+          },
+        ],
+      },
+      {
+        id: "security",
+        heading: "Security & privacy architecture",
+        paragraphs: [
+          "Privacy is enforced in code rather than promised only in a policy. Sensitive data is encrypted in the browser before it reaches Google Sheets, authentication is reinforced with passkeys, and security-sensitive behaviour is treated as an invariant with tests around it.",
+        ],
+        items: [
+          {
+            title: "Client-side AES-GCM vault",
+            body: "The Secure Vault encrypts sensitive bank details with AES-GCM through the Web Crypto API. PBKDF2 key hashing and vault migration fixes prevent decryption failures when switching passwords or devices, and later fixes closed asset-encryption gaps caused by inconsistent boolean values from Sheets.",
+          },
+          {
+            title: "WebAuthn passkeys & local key protection",
+            body: "Biometric authentication via WebAuthn unlocks sensitive data. Multi-device passkey support lets users register and manage credentials across devices, while vault passwords are encrypted with local device keys before being stored in session storage.",
+          },
+          {
+            title: "Security invariants and tests",
+            body: "Repository guidance requires sensitive account details to be encrypted before outbound sync, forbids trusting an isEncrypted flag on its own, and prevents decrypted details from being logged. Vitest tests exercise encryption, vault recovery, auth refresh, and sync failure paths.",
+          },
+          {
+            title: "Privacy policy aligned with the data model",
+            body: "The public Privacy Policy describes the Data Sovereignty Model: no central server storage of financial data, OAuth scopes limited to the ZenFinance spreadsheet and profile, and deletion handled through the user's own Drive. The policy also states clearly that security depends on the user's device and Google account.",
+          },
+        ],
+      },
+      {
+        id: "ai",
+        heading: "Permissioned AI & statement parsing",
+        paragraphs: [
+          "AI is useful in personal finance only if it can see context, but giving a model unrestricted control over financial records is the wrong trade-off. ZenFinance treats Gemini as an assistant layer: it can analyse and propose actions, while the user remains the authority that approves changes.",
+        ],
+        items: [
+          {
+            title: "Gemini 2.5 Flash via @google/genai",
+            body: "The v2.0.0 migration moved the ecosystem to the @google/genai SDK for streaming financial insights, full-screen AI chat, and richer analysis with formatted Markdown reports.",
+          },
+          {
+            title: "Permission-based tool system",
+            body: "AI tools that would create or modify financial data must be explicitly approved by the user. The model can suggest an action with context, but it does not silently execute writes against the user's records.",
+          },
+          {
+            title: "Multimodal statement parsing & bulk import",
+            body: "Users can upload PDF or image bank statements for transaction extraction using Gemini's vision capabilities. Historical bulk import was designed to add years of past transactions without disrupting current account balances or triggering incorrect opening-balance deltas.",
+          },
+          {
+            title: "Optional data sharing, explicit boundary",
+            body: "AI features are opt-in, and relevant context is sent to Gemini only when those features are used. The underlying records remain in the user's Google Sheets; AI chat sessions can optionally be synced to Sheets for portability.",
+          },
+        ],
+      },
+      {
+        id: "reliability",
+        heading: "Offline-first reliability & sync",
+        paragraphs: [
+          "Without a central database, the browser has to be rigorous about persistence. ZenFinance combines local-first storage, an installable PWA shell, and a sync queue that treats cloud writes as replayable intents rather than one-shot requests.",
+        ],
+        items: [
+          {
+            title: "Offline mode and PWA support",
+            body: "The app persists data locally and exposes offline status so users can keep reviewing and entering transactions without a connection. vite-plugin-pwa provides the installable app shell.",
+          },
+          {
+            title: "Queue, replay, reconcile, repair",
+            body: "November 2026 work added an offline sync queue that stores failed cloud writes locally and replays them after connectivity returns. The cycle includes reconciliation and repair logic, intent versioning, spreadsheet scoping, and recovery from expired OAuth tokens.",
+          },
+          {
+            title: "Transfer and balance accuracy",
+            body: "Transaction changes keep linked account and pot balances consistent. Recent fixes distinguish independent transfers from account transfers, preserve fee and endpoint semantics in balance charts, and handle legacy date formats and currency precision safely.",
+          },
+          {
+            title: "Targeted automated tests",
+            body: "Vitest coverage concentrates on the highest-risk logic: AES-GCM encryption and vault decryption, sync queue and recovery, auth token refresh, transfer history calculations, and AI tool actions.",
+          },
+        ],
+      },
+      {
+        id: "tradeoffs",
+        heading: "Constraints & trade-offs",
+        paragraphs: [
+          "Data sovereignty is a set of deliberate trade-offs, not a claim that ZenFinance is the right architecture for every finance product. The constraints below are part of the design and are documented so the engineering choices can be judged honestly.",
+        ],
+        items: [
+          {
+            title: "Google account and Sheets dependency",
+            body: "Users need a Google account, and the app inherits Google Sheets API quotas and rate limits. Bulk row inserts and batching reduce that pressure, but a spreadsheet is not a relational database: there are no server-enforced constraints or database transactions to lean on.",
+          },
+          {
+            title: "Security depends on the device and Google account",
+            body: "Client-side encryption lowers what a server or spreadsheet leak exposes, but the security boundary still includes the user's device and Google account. Losing access to either can affect recovery, which is why the Privacy Policy states this dependency plainly.",
+          },
+          {
+            title: "Offline sync complexity moves to the client",
+            body: "Removing a central application database does not remove distributed-state problems; it relocates them. Every offline-capable mutation path must respect intent versioning, spreadsheet scoping, replay ordering, and repair logic when live writes are overwritten.",
+          },
+          {
+            title: "AI capability requires explicit data sharing",
+            body: "Gemini features cannot work without sending selected context to the AI provider. Permission prompts add friction by design, and generated insights or statement extractions still need user review. ZenFinance is a tracking tool, not financial advice.",
+          },
+        ],
+      },
+      {
+        id: "lessons",
+        heading: "Lessons learned",
+        bullets: [
+          "Data ownership is an architecture decision: choosing Google Sheets as the database, encrypting in the browser, and keeping the backend out of the data path makes the privacy promise concrete rather than aspirational.",
+          "AI in a sensitive domain needs a permission boundary: letting the model propose actions while requiring explicit approval keeps assistance useful without handing over autonomous control.",
+          "Offline-first makes sync a product feature: queueing, replay, reconciliation, repair, and targeted tests matter as much as dashboards and charts.",
+          "Small, frequent releases build momentum, but hardening takes longer than the first launch: v1.0.0 became v2.0.0 within six days, while the later sync-queue and transfer fixes show where the real complexity lived.",
+        ],
+      },
+    ],
+    status: {
+      id: "status",
+      heading: "Current status",
+      paragraphs: [
+        "ZenFinance is live at https://finance.notedwin.dev as an independent project and remains actively maintained.",
+        "The frontend repository is public and MIT-licensed, and the Express OAuth backend repository is also public. The backend's hosted deployment URL is not linked; the repository source is the reference for its token-exchange and refresh endpoints.",
+        "Data created in the app belongs to the user and is stored locally and in their own Google Sheets/Drive. This case study contains no personal financial records, credentials, or API keys.",
+      ],
+    },
+    related: ["sudu-ai", "miss-valentina"],
+    sources: [
+      "Public frontend repository: notedwin-dev/finance-tracker-app (README, landing page, Privacy Policy, Terms of Service, CHANGELOG, AGENTS.md, package.json, source, and tests)",
+      "Public backend repository: notedwin-dev/finance-tracker-app-backend (README and Express OAuth source)",
+      "Public commit history, including PR #29 (offline sync queue, Nov 2026) and PR #30 (transaction history layout, Nov 2026)",
+      "Live application https://finance.notedwin.dev, checked for availability and metadata",
+      "Owner interview with Edwin Ng (December 2026) for personal motivation and design intent",
+    ],
+    disclosure:
+      "Written with direct input from Edwin Ng about his personal motivation. Technical details are grounded in the public frontend/backend repositories, changelog, commit history, and Privacy Policy as of December 2026. Personal outcome is presented as motivation and design intent only; no unmeasured savings or behaviour-change results are claimed. No personal financial data, credentials, or API keys are published.",
+  },
+  {
     slug: "sudu-ai",
     name: "SuDu.AI",
     category: "Professional work",
     title: "SuDu.AI — AI-powered ERP case study",
     summary:
       "Full-stack contributions to SuDu.AI, an AI-powered ERP system integrated with SQL Accounting Software, across part-time, internship, and contract roles at SuDu AI (formerly A Serious Company).",
-    metaTitle: "SuDu.AI Case Study — Full Stack ERP Development | Edwin Ng",
+    metaTitle:
+      "SuDu.AI Case Study — Full Stack ERP Development | Edwin Ng (NotEdwin)",
     metaDescription:
       "Edwin Ng's work on SuDu.AI, an AI-powered ERP integrated with SQL Accounting Software — roles, backend refactor, performance work, and team context.",
     role: "Full Stack Developer — part-time, intern, then full-time contract",
@@ -245,6 +658,65 @@ export const caseStudies: CaseStudy[] = [
         paragraphs: [
           "The product is a modular ERP integrated with SQL Accounting Software. Publicly shareable details cover Edwin's application-layer work and the listed tooling; internal company design and integration configuration are intentionally omitted.",
         ],
+        architectureFlow: {
+          summary:
+            "A modular ERP architecture: a Vue.js PWA front end talks to a TypeScript Express.js MVC API backed by PostgreSQL through Prisma, with Redis caching, SQL Accounting integration, and Docker-based deployment on AWS.",
+          layers: [
+            {
+              label: "Client",
+              nodes: [
+                {
+                  title: "Vue.js front end & PWA",
+                  description:
+                    "Application interface built with Vue.js, TailwindCSS and Bootstrap, plus an installable Progressive Web App version.",
+                },
+              ],
+            },
+            {
+              label: "Application",
+              nodes: [
+                {
+                  title: "Node.js + Express.js API",
+                  description:
+                    "REST API organised with a TypeScript MVC structure across 20 refactored backend modules (175 files).",
+                  items: [
+                    "Caching layer for page and API performance",
+                    "Core ERP modules delivered across the roles",
+                  ],
+                },
+              ],
+            },
+            {
+              label: "Data & integrations",
+              nodes: [
+                {
+                  title: "PostgreSQL via Prisma ORM",
+                  description:
+                    "Relational data layer for the ERP's business records, designed with the product and business teams.",
+                },
+                {
+                  title: "SQL Accounting Software",
+                  description:
+                    "External accounting integration described as part of the AI-powered ERP. Implementation details remain company-confidential.",
+                },
+              ],
+            },
+            {
+              label: "Infrastructure",
+              nodes: [
+                {
+                  title: "Docker on AWS Lightsail",
+                  description:
+                    "Containerised deployment footprint listed across the roles, with AWS S3 for object storage and Git for version control.",
+                },
+              ],
+            },
+          ],
+          notes: [
+            "Edwin's work spanned the front end, Express.js modules, caching/API optimisation and the TypeScript MVC refactor across three roles.",
+            "Internal schemas, deployment topology, credentials and integration configuration are confidential and intentionally omitted.",
+          ],
+        },
         items: [
           {
             title: "Vue.js frontend and Progressive Web App",
@@ -319,7 +791,7 @@ export const caseStudies: CaseStudy[] = [
         "The official product site is linked for product context. It is an external company website, not an Edwin-owned repository or demo.",
       ],
     },
-    related: ["miss-valentina"],
+    related: ["zenfinance", "miss-valentina"],
     sources: [
       "Edwin Ng's public resume (public/Edwin-Ng-Resume.pdf)",
       "Current portfolio site copy (experience and projects sections)",
@@ -336,7 +808,7 @@ export const caseStudies: CaseStudy[] = [
     summary:
       "A roleplay-focused Discord bot built and maintained as a freelance project, rebuilt from Python to Node.js with 120+ commands, Gemini AI personas, Lovense API integration, and cross-server features.",
     metaTitle:
-      "Miss Valentina Discord Bot Case Study — Archived | Edwin Ng",
+      "Miss Valentina Discord Bot Case Study — Archived | Edwin Ng (NotEdwin)",
     metaDescription:
       "Archived case study of Miss Valentina, a Discord bot rebuilt in Node.js with 120+ commands, Gemini AI personas, and Lovense integration. Offline; source private.",
     role: "Freelance Developer",
@@ -427,6 +899,61 @@ export const caseStudies: CaseStudy[] = [
         paragraphs: [
           "The bot was rebuilt on Node.js with Discord.js and integrated with third-party AI and hardware APIs. Publicly shareable details cover the feature architecture and integration approach; configuration and secrets are omitted.",
         ],
+        architectureFlow: {
+          summary:
+            "A Node.js + Discord.js bot runtime connected Discord servers and slash commands to three feature domains: Gemini AI personas, consent-based Lovense hardware control, and Vibepool cross-server synchronisation. This diagram documents the historical architecture only — the bot is archived and offline.",
+          layers: [
+            {
+              label: "Discord",
+              nodes: [
+                {
+                  title: "Community servers & members",
+                  description:
+                    "Roleplay-focused communities interacted with the bot through Discord servers and slash commands.",
+                },
+                {
+                  title: "Command layer (120+ commands)",
+                  description:
+                    "Rebuilt command set covering moderation, interactive features, AI persona chat and hardware controls.",
+                },
+              ],
+            },
+            {
+              label: "Bot runtime",
+              nodes: [
+                {
+                  title: "Node.js + Discord.js",
+                  description:
+                    "Single bot service rebuilt from Python to Node.js, coordinating command handling, permissions and third-party API calls.",
+                },
+              ],
+            },
+            {
+              label: "Integrations & features",
+              nodes: [
+                {
+                  title: "Gemini API",
+                  description:
+                    "Customizable persona conversations with group-chat support and uploaded prompt text files.",
+                },
+                {
+                  title: "Lovense API",
+                  description:
+                    "Real-time hardware control gated behind consent-based slash commands.",
+                },
+                {
+                  title: "Vibepool",
+                  description:
+                    "Cross-server synchronisation with anonymous participation and centralised remote control across communities.",
+                },
+              ],
+            },
+          ],
+          notes: [
+            "Private source, client ownership, server configuration, API credentials and user data are not published.",
+            "The bot is offline and no longer maintained; no live demo, invite or OAuth link is provided.",
+          ],
+        },
         items: [
           {
             title: "Node.js and Discord.js command layer",
@@ -502,7 +1029,7 @@ export const caseStudies: CaseStudy[] = [
         "This case study documents historical work and technical decisions only; it does not advertise a working service.",
       ],
     },
-    related: ["sudu-ai"],
+    related: ["zenfinance", "sudu-ai"],
     sources: [
       "Edwin Ng's public resume (public/Edwin-Ng-Resume.pdf)",
       "Current portfolio site copy (projects section)",

@@ -8,6 +8,7 @@ import {
   Calendar,
   FileText,
   Github,
+  Globe,
   Lock,
   Mail,
   User,
@@ -20,48 +21,57 @@ import { cn } from "@/lib/utils";
 import {
   caseStudies,
   GITHUB_PROFILE_URL,
-  SITE_URL,
   type CaseStudy,
 } from "@/lib/case-studies";
+import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const CONTACT_EMAIL = "hi@notedwin.dev";
 const APSPACE_REPO_URL =
   "https://github.com/notedwin-dev/ApSpace-Discord-Bot";
 
+const PROJECTS_TITLE = "Projects & Case Studies | Edwin Ng (NotEdwin)";
+const PROJECTS_DESCRIPTION =
+  "Curated projects and case studies by Edwin Ng: ZenFinance, a privacy-first finance tracker with public source, SuDu.AI, an AI-powered ERP, and Miss Valentina, an archived Discord bot.";
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    absolute: "Projects & Case Studies | Edwin Ng",
+    absolute: PROJECTS_TITLE,
   },
-  description:
-    "Curated projects and case studies by Edwin Ng: SuDu.AI, an AI-powered ERP built with Vue.js and TypeScript, and Miss Valentina, an archived Discord bot rebuilt in Node.js.",
+  description: PROJECTS_DESCRIPTION,
   alternates: {
     canonical: `${SITE_URL}/projects`,
   },
   openGraph: {
     type: "website",
-    title: "Projects & Case Studies | Edwin Ng",
-    description:
-      "Curated projects and case studies by Edwin Ng, covering professional full-stack work, archived projects, and public repositories.",
+    title: PROJECTS_TITLE,
+    description: PROJECTS_DESCRIPTION,
     url: `${SITE_URL}/projects`,
-    siteName: "Edwin Ng Portfolio",
+    siteName: SITE_NAME,
     locale: "en_US",
+    images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: "summary",
-    title: "Projects & Case Studies | Edwin Ng",
-    description:
-      "Curated projects and case studies by Edwin Ng, covering professional full-stack work, archived projects, and public repositories.",
+    title: PROJECTS_TITLE,
+    description: PROJECTS_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
   },
 };
 
 const statusToneClasses: Record<CaseStudy["statusTone"], string> = {
   private: "border-sky-500/40 bg-sky-500/10 text-sky-200",
   archived: "border-amber-500/40 bg-amber-500/10 text-amber-200",
+  public: "border-emerald-500/40 bg-emerald-500/10 text-emerald-200",
 };
 
 function CaseStudyCard({ study }: { study: CaseStudy }) {
-  const StatusIcon = study.statusTone === "archived" ? Archive : Lock;
+  const StatusIcon =
+    study.statusTone === "archived"
+      ? Archive
+      : study.statusTone === "public"
+        ? Globe
+        : Lock;
   const externalLinks = study.links.filter((link) => link.kind === "external");
 
   return (
@@ -146,10 +156,10 @@ function CaseStudyCard({ study }: { study: CaseStudy }) {
           href={`/projects/${study.slug}`}
           className={cn(
             buttonVariants({ size: "sm" }),
-            "bg-white text-black hover:bg-gray-200"
+            "h-auto min-h-11 whitespace-normal py-2 text-left leading-snug bg-white text-black hover:bg-gray-200"
           )}
         >
-          <BookOpen className="h-4 w-4" aria-hidden="true" />
+          <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
           Read the {study.name} case study
         </Link>
         {externalLinks.map((link) => (
@@ -160,7 +170,7 @@ function CaseStudyCard({ study }: { study: CaseStudy }) {
             rel="noopener noreferrer"
             className={cn(
               buttonVariants({ variant: "outline", size: "sm" }),
-              "border-gray-600 bg-transparent text-white hover:bg-white hover:text-black"
+              "h-auto min-h-11 whitespace-normal py-2 text-left leading-snug border-gray-600 bg-transparent text-white hover:bg-white hover:text-black"
             )}
           >
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -205,14 +215,15 @@ export default function ProjectsPage() {
             Projects &amp; Case Studies
           </h1>
           <p className="text-lg leading-relaxed text-gray-300">
-            Curated write-ups of professional and archived projects, with clear
-            labels for what is public, what is private, and what is no longer
-            running. Each case study separates Edwin&apos;s contributions from
-            team and company context.
+            Curated write-ups of independent, professional, and archived
+            projects, with clear labels for what is public, what is private,
+            and what is no longer running. Each case study separates personal
+            motivation and individual contributions from team or company
+            context.
           </p>
           <div className="mt-6 flex flex-wrap gap-2 text-xs text-gray-400">
             <span className="rounded-full border border-gray-800 bg-gray-900/60 px-3 py-1">
-              Case studies: 2
+              Case studies: {caseStudies.length}
             </span>
             <span className="rounded-full border border-gray-800 bg-gray-900/60 px-3 py-1">
               Source access labelled on every project
@@ -236,13 +247,14 @@ export default function ProjectsPage() {
               Case Studies
             </h2>
             <p className="max-w-3xl text-base leading-relaxed text-gray-400">
-              In-depth looks at professional and legacy work. Source code for
-              both projects is private, and Miss Valentina is archived and
-              offline.
+              In-depth looks at independent, professional, and legacy work.
+              ZenFinance has public front-end and OAuth backend repositories,
+              SuDu.AI&apos;s source is private company code, and Miss Valentina
+              is archived, offline, and privately sourced.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
             {caseStudies.map((study) => (
               <CaseStudyCard key={study.slug} study={study} />
             ))}
