@@ -2,18 +2,31 @@ import type React from "react"
 import type { Metadata } from "next"
 import { Inter } from "next/font/google"
 import "./globals.css"
+import {
+  DEFAULT_OG_IMAGE,
+  PERSON_JSON_LD,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+} from "@/lib/site"
 
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "Edwin Ng - Full Stack Developer",
-  description:
-    "Full Stack Developer with 4 years of experience in Node.js, TypeScript, Next.js, Vue.js, and modern web technologies.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: SITE_TITLE,
+    template: "%s | Edwin Ng (NotEdwin)",
+  },
+  description: SITE_DESCRIPTION,
   generator: "Next.js",
   applicationName: "Edwin Ng Portfolio",
   keywords: [
     "Edwin Ng",
+    "NotEdwin",
     "Full Stack Developer",
+    "Full-Stack Web Developer",
     "Node.js",
     "TypeScript",
     "Next.js",
@@ -38,14 +51,34 @@ export const metadata: Metadata = {
   authors: [
     {
       name: "Edwin Ng",
-      url: "https://notedwin.dev",
+      url: `${SITE_URL}/`,
     },
   ],
   creator: "Edwin Ng",
+  alternates: {
+    canonical: `${SITE_URL}/`,
+  },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_US",
+    url: `${SITE_URL}/`,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
+  },
+  twitter: {
+    card: "summary",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
+  },
   icons: {
     icon: "/images/icon.ico",
-  }
+  },
 }
+
+const personJsonLd = JSON.stringify(PERSON_JSON_LD).replace(/</g, "\\u003c")
 
 export default function RootLayout({
   children,
@@ -55,11 +88,15 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth">
       <head>
-        <link rel="preload" href="/images/profile.jpg" as="image" />
-        <link rel="preload" href="/images/logo.png" as="image" />
         <link rel="dns-prefetch" href="//fonts.googleapis.com" />
       </head>
-      <body className={inter.className}>{children}</body>
+      <body className={inter.className}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: personJsonLd }}
+        />
+        {children}
+      </body>
     </html>
   )
 }

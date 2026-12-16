@@ -1,6 +1,6 @@
 # Edwin Ng - Portfolio Website
 
-A modern, responsive portfolio website built with Next.js 14, showcasing my skills and experience as a Full-Stack Developer.
+A modern, responsive portfolio website built with Next.js 15, showcasing the work and experience of Edwin Ng (NotEdwin), Full-Stack Developer.
 
 ## 🌟 Features
 
@@ -21,7 +21,7 @@ A modern, responsive portfolio website built with Next.js 14, showcasing my skil
 
 ## 🚀 Tech Stack
 
-- **Framework**: Next.js 14 with App Router
+- **Framework**: Next.js 15 with App Router
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS
 - **UI Components**: shadcn/ui
@@ -114,14 +114,14 @@ pnpm dev          # Start development server
 pnpm build        # Build for production
 pnpm start        # Start production server
 pnpm lint         # Run ESLint
-pnpm type-check   # Run TypeScript checking
+pnpm exec tsc --noEmit   # Run TypeScript checking
 ```
 
 ## 📂 Project Structure
 
 ```
 edwin-portfolio/
-├── app/                    # Next.js 14 App Router
+├── app/                    # Next.js 15 App Router
 │   ├── api/               # API routes
 │   ├── globals.css        # Global styles
 │   ├── layout.tsx         # Root layout
@@ -197,5 +197,5 @@ This project is open source and available under the [MIT License](LICENSE).
 
 ---
 
-**Edwin Ng** - Full-Stack Developer  
-📧 [Contact](mailto:your-email@example.com) | 💼 [LinkedIn](https://linkedin.com/in/edwin-ng2404) | 🐱 [GitHub](https://github.com/notedwin-dev)
+**Edwin Ng (NotEdwin)** - Full-Stack Developer  
+📧 [Contact](mailto:hi@notedwin.dev) | 💼 [LinkedIn](https://www.linkedin.com/in/edwin-ng2404) | 🐱 [GitHub](https://github.com/notedwin-dev)

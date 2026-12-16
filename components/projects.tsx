@@ -1,71 +1,204 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type ComponentType } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { ExternalLink, Github, Bot, Briefcase, Globe, Info } from "lucide-react"
-import Image from "next/image"
+import {
+  Archive,
+  ArrowRight,
+  Bot,
+  Briefcase,
+  CheckCircle2,
+  ExternalLink,
+  Github,
+  MessagesSquare,
+  Mic,
+  Users,
+  Wallet,
+} from "lucide-react"
 import Link from "next/link"
+import {
+  caseStudyProjects,
+  communityProjects,
+  featuredProjects,
+  type PortfolioProject,
+  type ProjectLink,
+  type ProjectStatusKind,
+} from "@/lib/featured-projects"
+
+const projectIcons: Record<string, ComponentType<{ className?: string }>> = {
+  zenfinance: Wallet,
+  aimis: Mic,
+  devoverflow: MessagesSquare,
+  "sudu-ai": Briefcase,
+  "miss-valentina": Bot,
+  apspace: Users,
+}
+
+const statusStyles: Record<ProjectStatusKind, string> = {
+  live: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300",
+  repo: "border-sky-500/40 bg-sky-500/10 text-sky-300",
+  professional: "border-amber-500/40 bg-amber-500/10 text-amber-300",
+  archived: "border-gray-600 bg-gray-800/80 text-gray-300",
+}
+
+const statusIcons: Record<ProjectStatusKind, ComponentType<{ className?: string }>> = {
+  live: CheckCircle2,
+  repo: Github,
+  professional: Briefcase,
+  archived: Archive,
+}
+
+function ProjectLinks({ project, heading }: { project: PortfolioProject; heading: string }) {
+  return (
+    <div className="flex flex-wrap gap-3 pt-2">
+      {project.links.map((link) => (
+        <ProjectLinkButton
+          key={`${project.id}-${link.href}`}
+          projectTitle={project.title}
+          heading={heading}
+          link={link}
+        />
+      ))}
+    </div>
+  )
+}
+
+function ProjectLinkButton({
+  projectTitle,
+  heading,
+  link,
+}: {
+  projectTitle: string
+  heading: string
+  link: ProjectLink
+}) {
+  const baseClass =
+    "inline-flex min-h-[44px] items-center gap-2 rounded-md border border-gray-600 bg-transparent px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-white hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
+
+  if (link.kind === "case-study") {
+    return (
+      <Link
+        href={link.href}
+        className={baseClass}
+        aria-label={`${link.label} — ${projectTitle}`}
+      >
+        {link.label}
+        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+      </Link>
+    )
+  }
+
+  const Icon = link.kind === "repo" ? Github : ExternalLink
+
+  return (
+    <a
+      href={link.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={baseClass}
+      aria-label={`${link.label} for ${projectTitle} (${heading}, opens in a new tab)`}
+    >
+      <Icon className="h-4 w-4" aria-hidden="true" />
+      {link.label}
+    </a>
+  )
+}
+
+function StatusBadge({ status }: { status: PortfolioProject["status"] }) {
+  const StatusIcon = statusIcons[status.kind]
+  return (
+    <Badge
+      variant="outline"
+      className={`gap-1.5 whitespace-normal text-left text-xs font-medium ${statusStyles[status.kind]}`}
+    >
+      <StatusIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <span>{status.label}</span>
+    </Badge>
+  )
+}
+
+function ProjectCard({
+  project,
+  heading,
+  titleAs,
+}: {
+  project: PortfolioProject
+  heading: string
+  titleAs: "h3" | "h4"
+}) {
+  const Icon = projectIcons[project.id] ?? Briefcase
+  const TitleTag = titleAs
+
+  return (
+    <Card className="flex h-full flex-col bg-gray-900/50 border-gray-800 hover:bg-gray-900/70 transition-all duration-300 overflow-hidden">
+      <CardContent className="flex h-full flex-col p-6">
+        <div className="mb-4 flex flex-col gap-3">
+          <div className="flex items-start gap-4">
+            <div className="shrink-0 rounded-lg bg-gray-800 p-3 text-white">
+              <Icon className="h-7 w-7" />
+            </div>
+            <div className="min-w-0">
+              <TitleTag className="text-xl font-bold leading-tight text-white">{project.title}</TitleTag>
+              <div className="mt-2">
+                <StatusBadge status={project.status} />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p className="mb-4 text-gray-300 leading-relaxed">{project.purpose}</p>
+
+        <p className="mb-4 text-sm leading-relaxed text-gray-400">
+          <span className="font-semibold text-gray-200">Role: </span>
+          {project.role}
+        </p>
+
+        <div className="mb-5">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
+            Key technical choices
+          </p>
+          <ul className="space-y-2">
+            {project.technicalChoices.map((choice) => (
+              <li key={choice} className="flex items-start text-sm leading-relaxed text-gray-300">
+                <span className="mr-2 text-gray-500" aria-hidden="true">
+                  •
+                </span>
+                <span>{choice}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="mb-5">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
+            Stack
+          </p>
+          <ul className="flex flex-wrap gap-2" aria-label={`${project.title} technologies`}>
+            {project.stack.map((tech) => (
+              <li key={tech}>
+                <Badge
+                  variant="secondary"
+                  className="bg-gray-800 text-gray-300 hover:bg-gray-700 text-xs"
+                >
+                  {tech}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="mt-auto">
+          <ProjectLinks project={project} heading={heading} />
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
 
 export function Projects() {
   const [isVisible, setIsVisible] = useState(false)
-  const [projectImages, setProjectImages] = useState<Record<number, string | null>>({})
   const sectionRef = useRef<HTMLElement>(null)
-
-  // Helper function to get GitHub social preview image
-  const getGitHubImageUrl = (githubUrl: string) => {
-    if (!githubUrl || githubUrl === "#") return null
-    // Extract owner/repo from GitHub URL
-    const match = githubUrl.match(/github\.com\/([^\/]+)\/([^\/]+)/)
-    if (!match) return null
-    const [, owner, repo] = match
-    return `https://opengraph.githubassets.com/1/${owner}/${repo}`
-  }
-
-  // Helper function to extract OpenGraph image from external URL
-  const fetchOpenGraphImage = async (url: string): Promise<string | null> => {
-    try {
-      const response = await fetch(`/api/opengraph?url=${encodeURIComponent(url)}`)
-      
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
-      }
-      
-      const data = await response.json()
-      return data.imageUrl || null
-    } catch (error) {
-      console.error('Error fetching OpenGraph image:', error)
-      return null
-    }
-  }
-
-  // Fetch external project images on component mount
-  useEffect(() => {
-    const fetchExternalImages = async () => {
-      const imagePromises = projects.map(async (project, index) => {
-        // Skip if it has manual cover image or GitHub image
-        if (project.coverImage || getGitHubImageUrl(project.links.github)) {
-          return [index, null]
-        }
-
-        // Only fetch OpenGraph if no manual image and demo link exists
-        if (project.links.demo !== "#") {
-          const image = await fetchOpenGraphImage(project.links.demo)
-          return [index, image]
-        }
-
-        return [index, null]
-      })
-
-      const results = await Promise.all(imagePromises)
-      const imageMap = Object.fromEntries(results)
-      setProjectImages(imageMap)
-    }
-
-    fetchExternalImages()
-  }, [])
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -84,315 +217,88 @@ export function Projects() {
     return () => observer.disconnect()
   }, [])
 
-  const projects = [
-    {
-      title: "Miss Valentina Discord Bot",
-      description:
-        "A verified Discord bot with advanced features including Lovense API integration and AI-powered conversations using Gemini API. Designed for specialized community servers with comprehensive moderation and interactive features.",
-      icon: <Bot className="h-8 w-8" />,
-      technologies: ["Node.js", "Discord.js", "Gemini API", "Lovense API", "JavaScript"],
-      highlights: [
-        "Verified Discord bot status",
-        "AI-powered conversation system",
-        "Third-party API integrations",
-        "Advanced command system",
-      ],
-      links: {
-        demo: "https://discord.com/oauth2/authorize?client_id=854393285074354176&scope=bot",
-        docs: "https://miss-valentina.gitbook.io/miss-valentina",
-        github: "#",
-      },
-      isPrivate: true,
-      coverImage: "https://miss-valentina.gitbook.io/miss-valentina/~gitbook/image?url=https%3A%2F%2F3779872590-files.gitbook.io%2F%7E%2Ffiles%2Fv0%2Fb%2Fgitbook-x-prod.appspot.com%2Fo%2Fspaces%252Ft9veC6wbTEqQ6pH2m0TE%252Fuploads%252FsdEBJdmYMrIZd2LmMPya%252Fresize.jpg%3Falt%3Dmedia%26token%3Dc4939388-2be6-45af-aba2-ae90f793fe61&width=1248&dpr=1&quality=100&sign=2d0efd5b&sv=2",
-    },
-    {
-      title: "SuDu.AI",
-      description:
-        "AI-powered ERP solution that maximizes efficiency and minimizes costs through intelligent business process insights, task automation, and demand prediction capabilities.",
-      icon: <Briefcase className="h-8 w-8" />,
-      technologies: ["Vue.js", "TypeScript", "Express.js", "PostgreSQL", "AI Integration"],
-      highlights: [
-        "AI-driven business insights",
-        "Automated task management",
-        "Demand prediction algorithms",
-        "Scalable ERP architecture",
-      ],
-      links: {
-        demo: "https://sudu.ai",
-        github: "#",
-      },
-      isPrivate: true,
-      coverImage: "https://resources.wobbjobs.com/jobs-malaysia/companies/2f8a55d8-6151-40dd-bd27-32dcc4e12d27/company_images/original/381ce37b-d9e4-47b1-96d6-068c740a410f-company-malaysia-a-serious-company-1718008111581.jpeg",
-    },
-    {
-      title: "ApSpace Discord Bot",
-      description:
-        "Discord integration for APU students to stay updated with their auto-scheduled timetables directly within their Discord servers, making academic planning more convenient.",
-      icon: <Globe className="h-8 w-8" />,
-      technologies: ["Node.js", "Discord.js", "API Integration", "Scheduling"],
-      highlights: [
-        "Real-time timetable updates",
-        "APU system integration",
-        "Automated notifications",
-        "Student-focused features",
-      ],
-      links: {
-        demo: "#",
-        github: "https://github.com/notedwin-dev/ApSpace-Discord-Bot",
-      },
-      isPrivate: false,
-      coverImage: null,
-    },
-  ]
-
   return (
     <section ref={sectionRef} id="projects" className="py-20 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
         <div
           className={`transition-all duration-1000 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
         >
-          <h2 className="text-3xl sm:text-4xl font-bold text-center mb-8 bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
+          <h2 className="text-3xl sm:text-4xl font-bold text-center mb-4 bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
             Featured Projects
           </h2>
-          <div className="text-center mb-16">
-            <Link 
-              href="/projects" 
-              className="inline-flex items-center text-gray-400 hover:text-white transition-colors"
+          <p className="mx-auto mb-8 max-w-2xl text-center text-gray-400 leading-relaxed">
+            Independent projects I designed and built, with working demos and public source code
+            where available.
+          </p>
+          <div className="mb-14 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+            <Link
+              href="/projects"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-sm px-1 py-2 text-gray-300 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
             >
-              View all GitHub projects →
+              Explore projects &amp; case studies
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
+            <a
+              href="https://github.com/notedwin-dev"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-sm px-1 py-2 text-gray-400 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+              aria-label="Edwin Ng's GitHub profile (opens in a new tab)"
+            >
+              <Github className="h-4 w-4" aria-hidden="true" />
+              GitHub profile
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
-            {projects.map((project, index) => {
-              // Priority: Manual cover image > GitHub image > OpenGraph image
-              const githubImageUrl = getGitHubImageUrl(project.links.github)
-              const externalImageUrl = projectImages[index]
-              const coverImageUrl = project.coverImage || githubImageUrl || externalImageUrl
-              
-              return (
-                <Dialog key={index}>
-                  <DialogTrigger asChild>
-                    <Card className="bg-gray-900/50 border-gray-800 hover:bg-gray-900/70 transition-all duration-300 group overflow-hidden cursor-pointer">
-                      <CardContent className="p-0">
-                        {/* Project Cover Image */}
-                        {coverImageUrl && (
-                          <div className="relative w-full h-48 overflow-hidden">
-                            <Image
-                              src={coverImageUrl}
-                              alt={`${project.title} preview`}
-                              fill
-                              className="object-cover group-hover:scale-105 transition-transform duration-300"
-                              sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                              quality={85}
-                              onError={(e) => {
-                                // Hide image on error
-                                const target = e.target as HTMLImageElement;
-                                target.style.display = "none";
-                              }}
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-gray-900/80 to-transparent" />
-                          </div>
-                        )}
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3">
+            {featuredProjects.map((project) => (
+              <ProjectCard
+                key={project.id}
+                project={project}
+                heading="Featured Projects"
+                titleAs="h3"
+              />
+            ))}
+          </div>
 
-                        <div className="p-6">
-                          <div className="flex items-center mb-4">
-                            <div className="p-3 bg-gray-800 rounded-lg mr-4 group-hover:bg-gray-700 transition-colors">
-                              {project.icon}
-                            </div>
-                            <h3 className="text-xl font-bold text-white">
-                              {project.title}
-                            </h3>
-                          </div>
+          <div className="mt-20">
+            <h3 className="text-2xl sm:text-3xl font-bold text-center mb-4 bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
+              Case Studies: Professional &amp; Legacy Work
+            </h3>
+            <p className="mx-auto mb-10 max-w-2xl text-center text-gray-400 leading-relaxed">
+              Substantial company and client work, documented as case studies. Source code is
+              private, and each case study explains the current status.
+            </p>
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+              {caseStudyProjects.map((project) => (
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                  heading="Case Studies: Professional & Legacy Work"
+                  titleAs="h4"
+                />
+              ))}
+            </div>
+          </div>
 
-                          <p className="text-gray-300 mb-4 leading-relaxed line-clamp-3">
-                            {project.description}
-                          </p>
-
-                          <div className="mb-6">
-                            <div className="flex flex-wrap gap-2">
-                              {project.technologies
-                                .slice(0, 3)
-                                .map((tech, idx) => (
-                                  <Badge
-                                    key={idx}
-                                    variant="secondary"
-                                    className="bg-gray-800 text-gray-300 hover:bg-gray-700 text-xs">
-                                    {tech}
-                                  </Badge>
-                                ))}
-                              {project.technologies.length > 3 && (
-                                <Badge
-                                  variant="secondary"
-                                  className="bg-gray-700 text-gray-400 text-xs">
-                                  +{project.technologies.length - 3} more
-                                </Badge>
-                              )}
-                            </div>
-                          </div>
-
-                          <div className="flex space-x-3">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="bg-transparent border-gray-600 text-white hover:bg-white hover:text-black">
-                              <Info className="h-4 w-4 mr-2" />
-                              Details
-                            </Button>
-                            {!project.isPrivate && (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                className="bg-transparent border-gray-600 text-white hover:bg-white hover:text-black"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  window.open(project.links.github, "_blank");
-                                }}>
-                                <Github className="h-4 w-4 mr-2" />
-                                Code
-                              </Button>
-                            )}
-                            {project.links.demo &&
-                              project.links.demo !== "#" && (
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  className="bg-transparent border-gray-600 text-white hover:bg-white hover:text-black"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    window.open(project.links.demo, "_blank");
-                                  }}>
-                                  <ExternalLink className="h-4 w-4 mr-2" />
-                                  Demo
-                                </Button>
-                              )}
-                            {project.links.docs &&
-                              project.links.docs !== "#" && (
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  className="bg-transparent border-gray-600 text-white hover:bg-white hover:text-black"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    window.open(project.links.docs, "_blank");
-                                  }}>
-                                  <ExternalLink className="h-4 w-4 mr-2" />
-                                  Docs
-                                </Button>
-                              )}
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </DialogTrigger>
-                  <DialogContent className="bg-gray-900 border-gray-800 text-white max-w-2xl max-h-[90vh] sm:max-h-[85vh] md:max-h-[80vh] flex flex-col p-0">
-                    <DialogHeader className="flex-shrink-0 p-6 pb-0">
-                      <DialogTitle className="flex items-center text-xl">
-                        <div className="p-2 bg-gray-800 rounded-lg mr-3">
-                          {project.icon}
-                        </div>
-                        {project.title}
-                      </DialogTitle>
-                    </DialogHeader>
-                    <div className="space-y-6 overflow-y-auto flex-1 px-6 py-4 scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-gray-800 hover:scrollbar-thumb-gray-500">
-                      {/* Project Cover Image in Dialog */}
-                      {coverImageUrl && (
-                        <div className="relative w-full h-64 overflow-hidden rounded-lg">
-                          <Image
-                            src={coverImageUrl}
-                            alt={`${project.title} preview`}
-                            fill
-                            className="object-cover"
-                            sizes="(max-width: 768px) 100vw, 50vw"
-                            quality={90}
-                            onError={(e) => {
-                              // Hide image on error
-                              const target = e.target as HTMLImageElement;
-                              target.style.display = "none";
-                            }}
-                          />
-                        </div>
-                      )}
-
-                      <p className="text-gray-300 leading-relaxed">
-                        {project.description}
-                      </p>
-
-                      <div>
-                        <h4 className="text-sm font-semibold text-gray-400 mb-3 uppercase tracking-wide">
-                          Key Features
-                        </h4>
-                        <ul className="space-y-2">
-                          {project.highlights.map((highlight, idx) => (
-                            <li
-                              key={idx}
-                              className="text-gray-300 text-sm flex items-start">
-                              <span className="text-gray-500 mr-2">•</span>
-                              {highlight}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      <div>
-                        <h4 className="text-sm font-semibold text-gray-400 mb-3 uppercase tracking-wide">
-                          Technologies
-                        </h4>
-                        <div className="flex flex-wrap gap-2">
-                          {project.technologies.map((tech, idx) => (
-                            <Badge
-                              key={idx}
-                              variant="secondary"
-                              className="bg-gray-800 text-gray-300 hover:bg-gray-700 text-xs">
-                              {tech}
-                            </Badge>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="flex space-x-3 pt-4 pb-2 px-6 flex-shrink-0 bg-gray-900 border-t border-gray-800">
-                        {!project.isPrivate && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="bg-transparent border-gray-600 text-white hover:bg-white hover:text-black"
-                            onClick={() =>
-                              window.open(project.links.github, "_blank")
-                            }>
-                            <Github className="h-4 w-4 mr-2" />
-                            Code
-                          </Button>
-                        )}
-                        {project.links.demo && project.links.demo !== "#" && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="bg-transparent border-gray-600 text-white hover:bg-white hover:text-black"
-                            onClick={() =>
-                              window.open(project.links.demo, "_blank")
-                            }>
-                            <ExternalLink className="h-4 w-4 mr-2" />
-                            Demo
-                          </Button>
-                        )}
-                        {project.links.docs && project.links.docs !== "#" && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="bg-transparent border-gray-600 text-white hover:bg-white hover:text-black"
-                            onClick={() =>
-                              window.open(project.links.docs, "_blank")
-                            }>
-                            <ExternalLink className="h-4 w-4 mr-2" />
-                            Docs
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-                  </DialogContent>
-                </Dialog>
-              );
-            })}
+          <div className="mt-20">
+            <h3 className="text-2xl sm:text-3xl font-bold text-center mb-4 bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
+              Community &amp; Open Source
+            </h3>
+            <p className="mx-auto mb-10 max-w-2xl text-center text-gray-400 leading-relaxed">
+              Student-focused tooling shared publicly for others to self-host or learn from.
+            </p>
+            <div className="mx-auto grid max-w-3xl grid-cols-1 gap-8">
+              {communityProjects.map((project) => (
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                  heading="Community & Open Source"
+                  titleAs="h4"
+                />
+              ))}
+            </div>
           </div>
         </div>
       </div>
