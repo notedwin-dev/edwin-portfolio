@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   X,
   Home,
@@ -22,68 +22,137 @@ interface SidebarProps {
   onClose: () => void;
 }
 
+const NAVIGATION_ITEMS = [
+  {
+    id: "hero",
+    label: "Home",
+    description: "Welcome section",
+    icon: Home,
+  },
+  {
+    id: "about",
+    label: "About",
+    description: "Learn about me",
+    icon: User,
+  },
+  {
+    id: "skills",
+    label: "Skills",
+    description: "Technical expertise",
+    icon: Code,
+  },
+  {
+    id: "experience",
+    label: "Experience",
+    description: "Work history",
+    icon: Briefcase,
+  },
+  {
+    id: "recommendations",
+    label: "Recommendations",
+    description: "Client testimonials",
+    icon: Stars,
+  },
+  {
+    id: "education",
+    label: "Education",
+    description: "Academic background",
+    icon: GraduationCap,
+  },
+  {
+    id: "projects",
+    label: "Featured Projects",
+    description: "Featured work",
+    icon: FolderOpen,
+  },
+  {
+    id: "contact",
+    label: "Contact",
+    description: "Get in touch",
+    icon: Mail,
+  },
+] as const;
+
+const FOCUSABLE_SELECTOR = [
+  "a[href]",
+  "button:not([disabled])",
+  "textarea:not([disabled])",
+  "input:not([disabled])",
+  "select:not([disabled])",
+  '[tabindex]:not([tabindex="-1"])',
+].join(",");
+
 export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const [isPinned, setIsPinned] = useState(false);
   const [activeSection, setActiveSection] = useState("hero");
-  const scrollToSection = (id: string) => {
-    // Immediately set the active section for responsive feedback
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  const scrollToSection = (id: string, closeDrawer = false) => {
     setActiveSection(id);
 
-    const element = document.getElementById(id);
-    if (element) {
-      // Use getBoundingClientRect for more accurate positioning
-      const rect = element.getBoundingClientRect();
-      const scrollPosition = window.scrollY;
-      const elementTop = scrollPosition + rect.top;
+    const doScroll = () => {
+      const element = document.getElementById(id);
+      if (!element) return;
 
-      // Use consistent offset for all sections - minimal offset to show section padding
+      const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+      const rect = element.getBoundingClientRect();
+      const elementTop = window.scrollY + rect.top;
       const targetPosition = Math.max(0, elementTop - 20);
 
-      // Use native smooth scrolling for simplicity and reliability
       window.scrollTo({
         top: targetPosition,
-        behavior: "smooth",
+        behavior: prefersReducedMotion ? "auto" : "smooth",
       });
+    };
 
-      // Force a scroll detection update after a short delay
-      setTimeout(() => {
-        setActiveSection(id);
-      }, 100);
+    if (closeDrawer) {
+      onCloseRef.current();
+      // Wait for the drawer to unmount and release the body scroll lock.
+      window.setTimeout(doScroll, 0);
+    } else {
+      doScroll();
     }
+  };
 
-    onClose();
-  }; // Detect which section is currently in view
+  // Detect which section is currently in view
   useEffect(() => {
     const handleScroll = () => {
-      const sections = navigationItems.map((item) => item.id);
+      const sections = NAVIGATION_ITEMS.map((item) => item.id);
       const windowHeight = window.innerHeight;
 
-      let activeSection = sections[0];
+      let currentSection: string = sections[0];
 
-      // Simple approach: find the section whose top is closest to the top of viewport
-      // but still visible (not scrolled past)
       for (const sectionId of sections) {
         const element = document.getElementById(sectionId);
         if (!element) continue;
 
         const rect = element.getBoundingClientRect();
 
-        // If section top is in the upper 60% of viewport and section is visible
         if (rect.top <= windowHeight * 0.6 && rect.bottom > 0) {
-          activeSection = sectionId;
+          currentSection = sectionId;
         }
       }
 
-      setActiveSection(activeSection);
-    }; // Add a slight delay to handle rapid scrolling and navigation jumps
-    let scrollTimeout: NodeJS.Timeout;
+      setActiveSection(currentSection);
+    };
+
+    let scrollTimeout: ReturnType<typeof setTimeout>;
     const debouncedHandleScroll = () => {
       clearTimeout(scrollTimeout);
       scrollTimeout = setTimeout(handleScroll, 10);
     };
 
     window.addEventListener("scroll", debouncedHandleScroll, { passive: true });
-    handleScroll(); // Check initial position
+    handleScroll();
 
     return () => {
       window.removeEventListener("scroll", debouncedHandleScroll);
@@ -91,174 +160,322 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
     };
   }, []);
 
-  const togglePin = () => {
-    setIsPinned(!isPinned);
-  };
+  // Modal drawer behavior: initial focus, focus trap, Escape, scroll lock, inert background, focus return
+  useEffect(() => {
+    if (!isOpen) return;
 
-  const navigationItems = [
-    { id: "hero", label: "Home", icon: Home },
-    { id: "about", label: "About", icon: User },
-    { id: "skills", label: "Skills", icon: Code },
-    { id: "experience", label: "Experience", icon: Briefcase },
-    { id: "recommendations", label: "Recommendations", icon: Stars },
-    { id: "education", label: "Education", icon: GraduationCap },
-    { id: "projects", label: "Featured Projects", icon: FolderOpen },
-    { id: "contact", label: "Contact", icon: Mail },
-  ];
+    const drawer = drawerRef.current;
+    if (!drawer) return;
+
+    openerRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const backgroundElements = [
+      document.getElementById("site-navigation"),
+      document.getElementById("main-content"),
+      document.querySelector("footer"),
+    ].filter((element): element is HTMLElement => element instanceof HTMLElement);
+    const previousInertStates = backgroundElements.map((element) =>
+      element.hasAttribute("inert")
+    );
+    backgroundElements.forEach((element) => element.setAttribute("inert", ""));
+
+    const getFocusableElements = () =>
+      Array.from(
+        drawer.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+      ).filter(
+        (element) =>
+          !element.hasAttribute("disabled") &&
+          element.getAttribute("aria-hidden") !== "true" &&
+          (element.offsetWidth > 0 ||
+            element.offsetHeight > 0 ||
+            element.getClientRects().length > 0)
+      );
+
+    closeButtonRef.current?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const focusableElements = getFocusableElements();
+      if (focusableElements.length === 0) {
+        event.preventDefault();
+        drawer.focus();
+        return;
+      }
+
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+      const activeElement = document.activeElement;
+
+      if (event.shiftKey) {
+        if (
+          activeElement === firstElement ||
+          !drawer.contains(activeElement)
+        ) {
+          event.preventDefault();
+          lastElement.focus();
+        }
+      } else if (
+        activeElement === lastElement ||
+        !drawer.contains(activeElement)
+      ) {
+        event.preventDefault();
+        firstElement.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      backgroundElements.forEach((element, index) => {
+        if (!previousInertStates[index]) {
+          element.removeAttribute("inert");
+        }
+      });
+
+      const opener = openerRef.current;
+      const fallbackOpener = document.getElementById("mobile-menu-button");
+      const hasValidOpener =
+        opener &&
+        opener.isConnected &&
+        opener !== document.body &&
+        opener !== document.documentElement;
+      const focusTarget = hasValidOpener ? opener : fallbackOpener;
+      if (focusTarget instanceof HTMLElement) {
+        focusTarget.focus();
+      }
+    };
+  }, [isOpen]);
+
+  const togglePin = () => {
+    setIsPinned((previous) => !previous);
+  };
 
   return (
     <>
-      {" "}
       {/* Overlay */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 transition-all duration-500"
-          onClick={onClose}
+          className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm"
+          onClick={() => onCloseRef.current()}
+          aria-hidden="true"
         />
       )}
-      {/* Navigation Drawer */}
-      <div
-        className={`fixed top-0 left-0 h-full bg-black/95 backdrop-blur-md border-r border-gray-800 transform transition-all duration-500 ease-out z-50 w-80 shadow-2xl ${
-          isOpen ? "translate-x-0" : "-translate-x-full"
-        }`}>
-        <div className="flex flex-col h-full">
-          {/* Header */}
-          <div className="p-6 border-b border-gray-800/50">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-xl font-bold text-white">Navigation</h2>
-                <p className="text-sm text-gray-400 mt-1">
-                  Quick access to all sections
-                </p>
+
+      {/* Navigation Drawer (modal) */}
+      {isOpen && (
+        <div
+          id="mobile-navigation-drawer"
+          ref={drawerRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="mobile-navigation-title"
+          tabIndex={-1}
+          className="fixed inset-y-0 left-0 z-[70] flex h-full w-80 max-w-[85vw] flex-col border-r border-gray-800 bg-black/95 shadow-2xl backdrop-blur-md focus:outline-none"
+        >
+          <div className="flex h-full flex-col">
+            {/* Header */}
+            <div className="border-b border-gray-800/50 p-6">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h2
+                    id="mobile-navigation-title"
+                    className="text-xl font-bold text-white"
+                  >
+                    Navigation
+                  </h2>
+                  <p className="mt-1 text-sm text-gray-400">
+                    Quick access to all sections
+                  </p>
+                </div>
+                <Button
+                  ref={closeButtonRef}
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => onCloseRef.current()}
+                  aria-label="Close navigation menu"
+                  className="h-11 w-11 shrink-0 text-gray-300 hover:bg-gray-800 hover:text-white"
+                >
+                  <X className="!h-5 !w-5" aria-hidden="true" />
+                </Button>
               </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={onClose}
-                className="text-gray-400 hover:text-white hover:bg-gray-800 transition-all duration-200">
-                <X className="h-5 w-5" />
-              </Button>
             </div>
-          </div>
 
-          {/* Navigation Items */}
-          <div className="flex-1 p-6 overflow-y-auto">
-            <nav className="space-y-2">
-              {navigationItems.map((item, index) => (
-                <button
-                  key={item.id}
-                  onClick={() => scrollToSection(item.id)}
-                  className="w-full flex items-center space-x-4 px-4 py-4 rounded-xl text-gray-300 hover:text-white hover:bg-gray-800/60 transition-all duration-300 group text-left border border-transparent hover:border-gray-700/30"
-                  style={{ animationDelay: `${index * 50}ms` }}>
-                  <div className="flex-shrink-0 p-2 bg-gray-800/50 rounded-lg group-hover:bg-gray-700/50 transition-all duration-300">
-                    <item.icon className="h-5 w-5 group-hover:scale-110 transition-transform duration-300" />
-                  </div>
-                  <div className="flex-1">
-                    <span className="font-medium text-base">{item.label}</span>
-                    <div className="text-xs text-gray-500 mt-1">
-                      {" "}
-                      {item.id === "hero" && "Welcome section"}
-                      {item.id === "about" && "Learn about me"}
-                      {item.id === "skills" && "Technical expertise"}
-                      {item.id === "education" && "Academic background"}
-                      {item.id === "experience" && "Work history"}
-                      {item.id === "recommendations" && "Client testimonials"}
-                      {item.id === "projects" && "Featured work"}
-                      {item.id === "contact" && "Get in touch"}
-                    </div>
-                  </div>
-                  <div className="w-2 h-2 bg-gray-600 rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300"></div>
-                </button>
-              ))}
-            </nav>
-          </div>
+            {/* Navigation Items */}
+            <div className="flex-1 overflow-y-auto p-6">
+              <nav aria-label="Mobile section navigation">
+                <ul className="space-y-2">
+                  {NAVIGATION_ITEMS.map((item) => {
+                    const isActive = activeSection === item.id;
 
-          {/* Footer */}
-          <div className="p-6 border-t border-gray-800/50 space-y-4">
-            {/* Resume Download Button */}
-            <Button
-              onClick={() => {
-                window.open("/Edwin-Ng-Resume.pdf", "_blank");
-                onClose();
-              }}
-              className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white border-0 transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-blue-500/25"
-              size="sm">
-              <Download className="h-4 w-4 mr-2" />
-              Download Resume
-            </Button>
-            <div className="text-center text-sm text-gray-500">
-              Tap anywhere outside to close
+                    return (
+                      <li key={item.id}>
+                        <a
+                          href={`#${item.id}`}
+                          onClick={(event) => {
+                            event.preventDefault();
+                            scrollToSection(item.id, true);
+                          }}
+                          aria-current={isActive ? "location" : undefined}
+                          className={`group flex w-full items-center gap-4 rounded-xl border px-4 py-3 text-left transition-colors ${
+                            isActive
+                              ? "border-gray-700/60 bg-gray-800/80 text-white"
+                              : "border-transparent text-gray-300 hover:border-gray-700/30 hover:bg-gray-800/60 hover:text-white"
+                          }`}
+                        >
+                          <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-gray-800/70 text-gray-200 transition-colors group-hover:bg-gray-700/70">
+                            <item.icon
+                              className="h-5 w-5"
+                              aria-hidden="true"
+                            />
+                          </span>
+                          <span className="flex-1">
+                            <span className="block text-base font-medium">
+                              {item.label}
+                            </span>
+                            <span className="mt-0.5 block text-xs text-gray-400">
+                              {item.description}
+                            </span>
+                          </span>
+                          {isActive && (
+                            <span
+                              className="h-2 w-2 rounded-full bg-blue-400"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
+            </div>
+
+            {/* Footer */}
+            <div className="space-y-4 border-t border-gray-800/50 p-6">
+              <Button
+                asChild
+                className="h-11 w-full border-0 bg-gradient-to-r from-blue-600 to-purple-600 text-white transition-colors hover:from-blue-700 hover:to-purple-700"
+                size="sm"
+              >
+                <a
+                  href="/Edwin-Ng-Resume.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => onCloseRef.current()}
+                >
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  Download Resume
+                  <span className="sr-only"> (PDF, opens in new tab)</span>
+                </a>
+              </Button>
+              <p className="text-center text-sm text-gray-400">
+                Tap anywhere outside to close
+              </p>
             </div>
           </div>
         </div>
-      </div>{" "}
+      )}
+
       {/* Timeline Sidebar - Hidden on medium, visible on large screens */}
       <div className="fixed left-6 top-32 z-30 hidden xl:block">
-        <div
-          className={`group bg-black/90 backdrop-blur-md rounded-xl border border-gray-800 shadow-2xl transition-all duration-700 ease-out hover:shadow-3xl`}>
-          <nav className="p-1">
-            {" "}
+        <div className="group rounded-xl border border-gray-800 bg-black/90 shadow-2xl backdrop-blur-md">
+          <nav aria-label="Section navigation" className="p-1">
             {/* Pin/Unpin Button - Integrated at top */}
-            <div className="flex justify-start p-2 border-b border-gray-700/30 mb-1">
+            <div className="mb-1 flex justify-start border-b border-gray-700/30 p-2">
               <Button
+                type="button"
                 variant="ghost"
                 size="icon"
                 onClick={togglePin}
-                className="w-6 h-6 bg-gray-800/50 hover:bg-gray-700 border border-gray-600/50 rounded text-gray-400 hover:text-white transition-all duration-200"
-                title={isPinned ? "Unpin sidebar" : "Pin sidebar"}>
+                aria-label={
+                  isPinned
+                    ? "Unpin section navigation labels"
+                    : "Pin section navigation labels"
+                }
+                aria-pressed={isPinned}
+                title={isPinned ? "Unpin sidebar" : "Pin sidebar"}
+                className="h-8 w-8 rounded border border-gray-600/50 bg-gray-800/50 p-0 text-gray-400 hover:bg-gray-700 hover:text-white"
+              >
                 {isPinned ? (
-                  <PinOff className="h-3 w-3" />
+                  <PinOff className="h-3 w-3" aria-hidden="true" />
                 ) : (
-                  <Pin className="h-3 w-3" />
+                  <Pin className="h-3 w-3" aria-hidden="true" />
                 )}
               </Button>
             </div>
-            {navigationItems.map((item, index) => {
+            {NAVIGATION_ITEMS.map((item, index) => {
               const isActive = activeSection === item.id;
 
               return (
-                <div
-                  key={item.id}
-                  className="relative">
-                  <button
-                    onClick={() => scrollToSection(item.id)}
-                    className={`group/item my-1 relative flex items-center w-full h-12 rounded-lg transition-all duration-300 px-3 overflow-hidden ${
+                <div key={item.id} className="relative">
+                  <a
+                    href={`#${item.id}`}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      scrollToSection(item.id);
+                    }}
+                    aria-current={isActive ? "location" : undefined}
+                    className={`group/item relative my-1 flex h-12 w-full items-center overflow-hidden rounded-lg px-3 transition-colors ${
                       isActive
-                        ? "text-white bg-gray-800/90 shadow-lg"
-                        : "text-gray-400 hover:text-white hover:bg-gray-800/80"
-                    }`}>
+                        ? "bg-gray-800/90 text-white shadow-lg"
+                        : "text-gray-400 hover:bg-gray-800/80 hover:text-white"
+                    }`}
+                  >
                     {/* Icon container */}
-                    <div className="flex-shrink-0 w-6 flex justify-center">
+                    <span className="flex w-6 flex-shrink-0 justify-center">
                       <item.icon
-                        className={`h-5 w-5 transition-all duration-300 ${
-                          isActive ? "scale-110" : "group-hover/item:scale-110"
+                        className={`h-5 w-5 transition-transform ${
+                          isActive
+                            ? "scale-110"
+                            : "group-hover/item:scale-110"
                         }`}
+                        aria-hidden="true"
                       />
-                    </div>
+                    </span>
 
                     {/* Expandable text label with staggered animation */}
-                    <div
-                      className={`whitespace-nowrap overflow-hidden transition-all duration-500 ease-out ${
+                    <span
+                      className={`overflow-hidden whitespace-nowrap transition-all duration-300 ease-out ${
                         isPinned
                           ? "ml-4 w-32 opacity-100"
-                          : "ml-0 group-hover:ml-4 w-0 group-hover:w-32 opacity-0 group-hover:opacity-100 group-hover:delay-150"
-                      }`}>
+                          : "ml-0 w-0 opacity-0 group-hover/item:ml-4 group-hover/item:w-32 group-hover/item:opacity-100 group-hover/item:delay-150 group-focus-visible/item:ml-4 group-focus-visible/item:w-32 group-focus-visible/item:opacity-100"
+                      }`}
+                    >
                       <span className="text-sm font-medium">{item.label}</span>
-                    </div>
+                    </span>
 
                     {/* Active indicator */}
-                    <div
-                      className={`absolute left-0 top-1/2 transform -translate-y-1/2 w-1 rounded-r transition-all duration-300 ${
+                    <span
+                      aria-hidden="true"
+                      className={`absolute left-0 top-1/2 w-1 -translate-y-1/2 rounded-r transition-all ${
                         isActive
                           ? "h-8 bg-white"
                           : "h-0 bg-white group-hover/item:h-6"
-                      }`}></div>
-                  </button>
+                      }`}
+                    />
+                  </a>
 
                   {/* Timeline connector line */}
-                  {index < navigationItems.length - 1 && (
-                    <div
-                      className={`absolute left-6 top-12 w-px h-3 transition-all duration-300 ${
+                  {index < NAVIGATION_ITEMS.length - 1 && (
+                    <span
+                      aria-hidden="true"
+                      className={`absolute left-6 top-12 h-3 w-px transition-colors ${
                         isActive ? "bg-gray-600" : "bg-gray-700/50"
                       }`}
                     />
@@ -270,7 +487,10 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
 
           {/* Expansion hint - only show when not pinned */}
           {!isPinned && (
-            <div className="absolute -right-2 top-1/2 transform -translate-y-1/2 w-1 h-8 bg-gray-600/30 rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300"></div>
+            <span
+              aria-hidden="true"
+              className="absolute -right-2 top-1/2 h-8 w-1 -translate-y-1/2 rounded-full bg-gray-600/30 opacity-0 transition-opacity group-hover:opacity-100"
+            />
           )}
         </div>
       </div>
