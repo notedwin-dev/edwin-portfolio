@@ -71,9 +71,9 @@ export function About() {
               <h3 className="text-2xl font-bold text-white mb-6">My Story</h3>
               <div className="space-y-4 text-gray-300 leading-relaxed">
                 <p>
-                  My coding journey began in August 2021 when I discovered Discord bot development through Autocode.com.
-                  What started as curiosity about building Discord bots quickly evolved into a passion for full-stack
-                  development.
+                  I&apos;m Edwin Ng, known online as NotEdwin. My coding journey began in August 2021 when I
+                  discovered Discord bot development through Autocode.com. What started as curiosity about building
+                  Discord bots quickly evolved into a passion for full-stack development.
                 </p>
                 <p>
                   Through self-learning and hands-on experience, I progressed from creating simple automation scripts to

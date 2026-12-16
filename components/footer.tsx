@@ -10,8 +10,12 @@ import {
   Handshake,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { getProfile } from "@/lib/site";
 
 export function Footer() {
+  const github = getProfile("github");
+  const linkedin = getProfile("linkedin");
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -28,28 +32,59 @@ export function Footer() {
               Edwin Ng
             </h3>
             <p className="text-gray-400 leading-relaxed">
-              Self-taught full-stack developer passionate about building
-              scalable web applications and helping the developer community
-              grow.
+              Edwin Ng, known online as NotEdwin, is a self-taught full-stack
+              developer passionate about building scalable web applications and
+              helping the developer community grow.
             </p>{" "}
             <div className="flex space-x-4">
               <Button
+                asChild
                 variant="ghost"
                 size="icon"
                 className="hover:bg-gray-800 hover:scale-110 transition-all duration-300 group">
-                <Github className="h-5 w-5 group-hover:text-purple-400 transition-colors duration-300" />
+                <a
+                  href={github.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${github.label} profile for Edwin Ng (opens in a new tab)`}>
+                  <Github
+                    className="h-5 w-5 group-hover:text-purple-400 transition-colors duration-300"
+                    aria-hidden="true"
+                    focusable="false"
+                  />
+                </a>
               </Button>
               <Button
+                asChild
                 variant="ghost"
                 size="icon"
                 className="hover:bg-gray-800 hover:scale-110 transition-all duration-300 group">
-                <Linkedin className="h-5 w-5 group-hover:text-blue-400 transition-colors duration-300" />
+                <a
+                  href={linkedin.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${linkedin.label} profile for Edwin Ng (opens in a new tab)`}>
+                  <Linkedin
+                    className="h-5 w-5 group-hover:text-blue-400 transition-colors duration-300"
+                    aria-hidden="true"
+                    focusable="false"
+                  />
+                </a>
               </Button>
               <Button
+                asChild
                 variant="ghost"
                 size="icon"
                 className="hover:bg-gray-800 hover:scale-110 transition-all duration-300 group">
-                <Mail className="h-5 w-5 group-hover:text-green-400 transition-colors duration-300" />
+                <a
+                  href="mailto:hi@notedwin.dev"
+                  aria-label="Email Edwin Ng at hi@notedwin.dev">
+                  <Mail
+                    className="h-5 w-5 group-hover:text-green-400 transition-colors duration-300"
+                    aria-hidden="true"
+                    focusable="false"
+                  />
+                </a>
               </Button>
             </div>
           </div>
@@ -93,6 +128,15 @@ export function Footer() {
                 }
                 className="block text-gray-400 hover:text-white transition-colors">
                 Projects
+              </button>
+              <button
+                onClick={() =>
+                  document
+                    .getElementById("profiles")
+                    ?.scrollIntoView({ behavior: "smooth" })
+                }
+                className="block text-gray-400 hover:text-white transition-colors">
+                Official Profiles
               </button>
               <button
                 onClick={() =>

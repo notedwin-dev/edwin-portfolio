@@ -1,0 +1,119 @@
+# SEO, Routing, Metadata, and Deployment Audit
+
+Date: 2026-12-17
+Branch: `feature/seo-identity` (based on `staging` at `25a2047`)
+Issues: #4 (audit), parent #2
+
+This audit records the baseline before any SEO or identity changes. It was produced from the repository in this worktree and read-only checks of the live site. No external dashboards, DNS, or third-party accounts were accessed.
+
+## Framework and tooling
+
+- Next.js `15.2.8` (App Router), React `19.1.0`, TypeScript `5.8.3`, Tailwind CSS `3.4.17`, shadcn/ui components.
+- Scripts: `dev`, `build`, `start`, `lint` (`next lint`). There is no test script and no test files in the repository.
+- `next.config.mjs` sets `eslint.ignoreDuringBuilds` and `typescript.ignoreBuildErrors` to `true`; quality checks therefore rely on running `tsc`, `lint`, and `build` explicitly. Image remote patterns cover project-related external hosts.
+- Deployment target is not declared in the repo. Live response headers show Vercel (`x-vercel-cache`, `x-vercel-id`) behind Cloudflare (`server: cloudflare`, `cf-cache-status`, `cf-ray`). DNS and platform configuration are outside the repository.
+
+## Routes and files at baseline
+
+| Route / file | State |
+| --- | --- |
+| `/` (`app/page.tsx`) | Client component composing Hero, About, Skills, Experience, Recommendations, Education, Projects, Contact, Sidebar, Navigation, Footer. Next still server-renders the HTML. |
+| `/projects` (`app/projects/page.tsx`) | Client component listing GitHub repositories via `/api/github/repos`; no route-specific metadata file. |
+| `/api/github/repos` | API route used by `/projects`. |
+| `/api/opengraph` | API route that scrapes `og:image` from project demo URLs. |
+| `/projects/sudu-ai`, `/projects/miss-valentina` | Not present at baseline (case-study routes planned in parallel). |
+| `app/sitemap.ts`, `app/robots.ts`, `app/robots.txt` | Absent. |
+| `public/` | `images/profile.jpg` (800x800), `images/logo.png` (1080x1080), `images/icon.ico`, `Edwin-Ng-Resume.pdf`, two recommendation photos. No dedicated 1200x630 social card image. |
+
+## Metadata and structured data at baseline
+
+- Only `app/layout.tsx` exports metadata: title `"Edwin Ng - Full Stack Developer"`, description, keywords, `applicationName`, `authors` (`https://notedwin.dev`), `creator`, `generator`, and favicon.
+- No `metadataBase`, no canonical `alternates`, no Open Graph fields, no Twitter card fields.
+- No JSON-LD or other structured data anywhere in the repository or rendered homepage.
+- No `noindex`/`robots` meta tags, no `robots.txt` or `sitemap` files in the repository, and no redirect configuration in `next.config.mjs`.
+- `/projects` inherits the homepage title and description, so titles/descriptions are duplicated.
+- `README.md` contains stale details: it says Next.js 14, the contact footer uses `mailto:your-email@example.com`, and the LinkedIn URL is `https://linkedin.com/in/edwin-ng2404` (non-`www`, inconsistent with the confirmed profile URL).
+- No occurrences of `notedwin.codes` exist in the repository.
+
+## Identity and social links at baseline
+
+- Visible copy presents "Edwin Ng" and "Full-Stack Web Developer" / "Full Stack Developer" with a self-taught full-stack narrative. The alias "NotEdwin" does not appear in visible page text; the only near-match is the email/domain `notedwin.dev`.
+- No visible official-profile directory and no YouTube, Instagram, Fiverr, X, or Reddit links anywhere in the UI.
+- Social links present:
+  - `components/hero.tsx`: icon-only buttons using `onClick={() => window.open(...)}` for GitHub and LinkedIn (plus a Mail scroll button). Buttons have no accessible names; the LinkedIn URL is `https://linkedin.com/in/edwin-ng2404` (missing `www`).
+  - `components/footer.tsx`: GitHub, LinkedIn, and Mail icon buttons are inert: no `href`, no `onClick`, no accessible labels.
+  - `components/contact.tsx`: GitHub and LinkedIn icon anchors work and have `rel="noopener noreferrer"` but no accessible names; LinkedIn uses the non-`www` URL.
+  - `components/recommendations.tsx` and `app/projects/page.tsx`: external links/buttons open new tabs with text labels; profile links are unrelated to the owner's directory.
+- No shared profile/site URL data module exists; URLs are hard-coded in multiple components.
+- `components/sidebar.tsx` and `components/navigation.tsx` icon-only controls and footer Quick Links target existing section IDs on `/`. No profile URLs involved.
+
+## Live site checks (read-only, 2026-12-16 UTC)
+
+| Check | Result |
+| --- | --- |
+| `https://notedwin.dev/` | `200`, final URL `https://notedwin.dev/`, prerendered HTML (`x-nextjs-prerender: 1`). |
+| `https://www.notedwin.dev/` | `308` redirect (redirect target not captured in the audit output; host-level behavior). |
+| `https://notedwin.dev/robots.txt` | `200 text/plain`; served by Cloudflare as a content-signals comment block (1248 bytes). No crawl directives or `Sitemap:` line in the retrieved content. |
+| `https://notedwin.dev/sitemap.xml` | `404`. |
+| `https://notedwin.dev/projects` | `200`; `<title>` and description identical to homepage; no canonical/OG/Twitter/JSON-LD. |
+| `https://notedwin.dev/projects/sudu-ai` | `404` at baseline (not yet implemented). |
+| `https://notedwin.dev/projects/miss-valentina` | `404` at baseline (not yet implemented). |
+| Homepage `<head>` | Has title, description, application-name, author, generator, keywords, creator, icon. Missing canonical, `og:*`, `twitter:*`, `application/ld+json`. |
+| `https://notedwin.codes/` | DNS did not resolve; no legacy references in repo or live homepage HTML. |
+| Rendered homepage HTML | Contains visible "Edwin Ng" text server-rendered; does not contain "NotEdwin", "instagram", or "youtube". |
+
+## Findings summary
+
+### Already working / preserve
+
+- Preferred host `https://notedwin.dev/` is live over HTTPS.
+- Root metadata provides a title, description, author, creator, and favicon; build is static/prerender-friendly.
+- Public pages are indexable: no `noindex`, no staging `Disallow`.
+- Client components are still server-rendered by Next, so visible copy is present in initial HTML.
+- Contact and footer email use `hi@notedwin.dev`; resume PDF and images are hosted locally.
+- `profile.jpg` is a real, locally hosted 800x800 image that can serve as a valid absolute social-card image without new assets.
+
+### Missing
+
+- `metadataBase` and consistent absolute self-referencing canonicals (`/`, `/projects`, future case studies).
+- Unique `/projects` metadata (currently duplicates the homepage).
+- Open Graph and Twitter card metadata and absolute image URLs.
+- Repository-managed `sitemap` and `robots` routes (current `robots.txt` is Cloudflare-managed with no sitemap declaration).
+- Single Person JSON-LD entity linking Edwin Ng / NotEdwin to confirmed profiles.
+- Visible "known online as NotEdwin" copy and an accessible official-profiles directory grouped by professional, YouTube, and Instagram.
+- Centralized profile/site URL data.
+
+### Broken / inconsistent in UI
+
+- Footer social icon buttons do nothing (inert).
+- Hero social icon buttons lack accessible names and open via JS `window.open` without `rel="noopener noreferrer"`; LinkedIn URL omits `www`.
+- Contact icon-only social anchors have no accessible names; LinkedIn URL omits `www`.
+- README LinkedIn URL omits `www` and README states Next.js 14 while `package.json` uses Next.js 15.2.8.
+
+## Planned changes (smallest safe set)
+
+| File | Planned change |
+| --- | --- |
+| `docs/seo-audit.md` | This baseline audit. |
+| `lib/site.ts` | Central site constants (canonical origin, Person `@id`, default social image) and profile registry with visibility/sameAs flags and a Person JSON-LD builder. Reddit and inactive X are in `sameAs` only; Reddit is never rendered publicly. |
+| `app/layout.tsx` | Add `metadataBase`, canonical `/`, Open Graph/Twitter metadata, and one server-rendered Person JSON-LD script. Preserve existing metadata fields and preload links. |
+| `app/projects/layout.tsx` | Route-level metadata for `/projects` (title, description, canonical, OG/Twitter) without editing the client page being rebuilt in parallel. |
+| `app/sitemap.ts` | Canonical URLs for `/`, `/projects`, `/projects/sudu-ai`, `/projects/miss-valentina` (case-study entries ready for the integrated release). |
+| `app/robots.ts` | Allow public crawling and declare `https://notedwin.dev/sitemap.xml`; no noindex/disallow. |
+| `components/official-profiles.tsx` | Visible, accessible "Find me online" section driven by `lib/site.ts` (professional: GitHub, LinkedIn, Fiverr; YouTube: NotEdwinOfficial, NotEdwinDev, EdwinCreatives; Instagram). Text labels, new-tab `rel`, accessible names. |
+| `components/hero.tsx`, `components/about.tsx`, `components/footer.tsx`, `components/contact.tsx`, `app/page.tsx` | Natural "Edwin Ng, known online as NotEdwin" copy; fix inert/broken social buttons with centralized URLs, accessible names, and safe external-link behavior; add profiles section to homepage. |
+| `README.md` | Fix stale LinkedIn URL/Next.js version note if touched (minor consistency only). |
+
+No new dependencies are planned. No deployment, DNS, Cloudflare, or external-account changes are planned.
+
+## External-access blockers and post-deployment validation
+
+The following cannot be completed from the repository and remain unverified until deployment or account access:
+
+- Google Search Console / Bing Webmaster Tools verification, sitemap submission, and index coverage or brand-query monitoring.
+- Schema Markup Validator and Google Rich Results Test against the deployed URL (Person markup is generally not eligible for a rich result; local JSON-LD parse validation can still be performed).
+- Live verification of deployed `<head>` tags, canonicals, OG/Twitter previews, `/sitemap.xml`, `/robots.txt`, HTTP/HTTPS and `www` redirects, and new-tab/link behavior after release.
+- Whether Cloudflare's managed `robots.txt` setting overrides or merges with the application's `/robots.ts` output. This needs checking in the Cloudflare dashboard after deployment; no third-party changes were made.
+- Availability of `/projects/sudu-ai` and `/projects/miss-valentina` depends on the parallel case-study work landing in the same release; they return `404` at baseline and are included in the sitemap for the integrated result.
+- Search ranking/impression outcomes, which depend on external crawling and indexing.
+- Local contact-form end-to-end testing needs SMTP/Turnstile secrets (`.env.local` absent in this worktree and secrets were not read); this is unrelated to SEO changes.
