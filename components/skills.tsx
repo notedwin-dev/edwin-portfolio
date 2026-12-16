@@ -62,7 +62,7 @@ export function Skills() {
         { name: "Vue.js", category: "frontend" },
         { name: "React", category: "frontend" },
         { name: "HTML/CSS", category: "frontend" },
-        { name: "TailwindCSS", category: "frontend" },
+        { name: "Tailwind CSS", category: "frontend" },
       ],
     },
     {
