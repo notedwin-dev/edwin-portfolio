@@ -34,6 +34,7 @@ export function Contact() {
   const [state, action, isPending] = useActionState(submitContactForm, null)
   const [token, setToken] = useState<string>("")
   const [captchaMessage, setCaptchaMessage] = useState<string | null>(null)
+  const autoRetryUsedRef = useRef(false)
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -69,9 +70,21 @@ export function Contact() {
   }, [state])
 
   const resetCaptcha = () => {
+    autoRetryUsedRef.current = false
     setToken("")
     setCaptchaMessage(null)
     turnstileRef.current?.reset()
+  }
+
+  // Reset the widget once automatically after an expiry/error so the user gets
+  // a fresh challenge, but avoid an infinite reset loop if it keeps failing.
+  const handleCaptchaFailure = (message: string) => {
+    setToken("")
+    setCaptchaMessage(message)
+    if (!autoRetryUsedRef.current) {
+      autoRetryUsedRef.current = true
+      turnstileRef.current?.reset()
+    }
   }
 
   return (
@@ -177,7 +190,12 @@ export function Contact() {
                     </a>
                   </div>
                 ) : (
-                  <form ref={formRef} action={action} className="space-y-6">
+                  <form
+                    ref={formRef}
+                    action={action}
+                    className="space-y-6"
+                    aria-busy={isPending}
+                  >
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                       <div>
                         <label htmlFor="name" className="block text-sm font-medium text-gray-300 mb-2">
@@ -261,19 +279,18 @@ export function Contact() {
                         ref={turnstileRef}
                         siteKey={turnstileSiteKey}
                         onSuccess={(newToken) => {
+                          autoRetryUsedRef.current = false
                           setToken(newToken)
                           setCaptchaMessage(null)
                         }}
                         onExpire={() => {
-                          setToken("")
-                          setCaptchaMessage(
-                            "Verification expired. Please complete the check again.",
+                          handleCaptchaFailure(
+                            "Verification expired. A new check should appear shortly, or press Retry verification.",
                           )
                         }}
                         onError={() => {
-                          setToken("")
-                          setCaptchaMessage(
-                            "Verification failed to load. Retry the check or email hi@notedwin.dev directly.",
+                          handleCaptchaFailure(
+                            "Verification failed to load. Press Retry verification, or email hi@notedwin.dev directly.",
                           )
                         }}
                         options={{
@@ -317,15 +334,27 @@ export function Contact() {
                       )}
                     </div>
 
+                    <p
+                      id="contact-privacy-note"
+                      className="text-xs leading-relaxed text-gray-400"
+                    >
+                      To block spam, your subject and message may be screened by
+                      Google&apos;s Gemini Decisions API, and your email address
+                      may be checked with a third-party email verification
+                      provider. Your name and IP address are not sent to these
+                      services.
+                    </p>
+
                     <Button
                       type="submit"
                       disabled={isPending || !token}
+                      aria-describedby="contact-privacy-note"
                       className="min-h-11 w-full scroll-mt-28 bg-white text-black hover:bg-gray-200 transition-colors"
                     >
                       {isPending ? (
-                        "Sending…"
+                        "Sending your message…"
                       ) : !token ? (
-                        "Verifying…"
+                        "Complete verification to send"
                       ) : (
                         <>
                           <Send className="h-4 w-4 mr-2" aria-hidden="true" />
@@ -334,7 +363,17 @@ export function Contact() {
                       )}
                     </Button>
 
-                    {state && !(isPending && state.success) && (
+                    {isPending && (
+                      <p
+                        role="status"
+                        aria-live="polite"
+                        className="text-center text-sm text-gray-300"
+                      >
+                        Submitting your message securely. Please wait…
+                      </p>
+                    )}
+
+                    {state && !isPending && (
                       <p
                         role={state.success ? "status" : "alert"}
                         aria-live={state.success ? "polite" : "assertive"}

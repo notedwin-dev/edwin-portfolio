@@ -4,6 +4,8 @@ import nodemailer from "nodemailer"
 import { headers } from "next/headers"
 import { after } from "next/server"
 import { promises as dns } from "dns"
+import { screenContactMessage } from "@/lib/contact-screening"
+import { verifyEmailDeliverability } from "@/lib/email-verification"
 
 export type ContactFormState = {
   success: boolean
@@ -260,52 +262,6 @@ async function verifyTurnstileToken(
   }
 }
 
-// Spam scoring: clear cold-outreach / bot pitches block on their own, while
-// individual domain words ("seo", "marketing", "crypto", ...) only contribute
-// a small score so genuine portfolio inquiries mentioning those topics pass.
-const SPAM_PATTERNS: Array<{ pattern: RegExp; weight: number }> = [
-  // High-confidence spam / cold-outreach phrases
-  { pattern: /\bbuy now\b/, weight: 3 },
-  { pattern: /\b(?:increase|boost|drive more) (?:your )?(?:website )?traffic\b/, weight: 3 },
-  { pattern: /\bguaranteed (?:traffic|rankings?|leads|results)\b/, weight: 3 },
-  { pattern: /\b(?:rank|ranking|first page) (?:on|in) google\b/, weight: 3 },
-  { pattern: /\bfirst page of google\b/, weight: 3 },
-  { pattern: /\b(?:seo|digital marketing|marketing) (?:services|agency|company|package|packages)\b/, weight: 3 },
-  { pattern: /\b(?:lead generation|guest post|guest posting|backlinks?|link building)\b/, weight: 3 },
-  { pattern: /\b(?:we|our (?:agency|team|company)) (?:can |will )?(?:help|offer|provide|deliver|specialize)\b[^.!?\n]{0,80}\b(?:seo|marketing|traffic|leads|ranking|rankings|google|growth|website|app|design|development)\b/, weight: 3 },
-  { pattern: /\bour (?:agency|company|team) (?:offers?|provides?|specializes?)\b/, weight: 3 },
-  { pattern: /\b(?:limited time offer|act now|risk[- ]free|no obligation|claim your (?:free|spot|offer))\b/, weight: 3 },
-  { pattern: /\b(?:work from home|passive income|earn money|make money (?:fast|online|from home)|get rich|millionaire)\b/, weight: 3 },
-  { pattern: /\b(?:weight loss|viagra|casino|lottery|forex)\b/, weight: 3 },
-  { pattern: /\b(?:bitcoin|cryptocurrency|crypto) (?:investment|trading|signals|platform|opportunity)\b/, weight: 3 },
-  { pattern: /\binvestment opportunity\b/, weight: 3 },
-  { pattern: /\b(?:you(?:'ve| have)? won|congratulations you)\b/, weight: 3 },
-  { pattern: /\b(?:cold email|email marketing campaign|mass email|bulk email)\b/, weight: 3 },
-  // Lower-weight topic/context terms that only trigger when combined
-  { pattern: /\b(?:seo|marketing|promotion|crypto|trading|investment|investor|wealth|rich)\b/, weight: 1 },
-]
-const SPAM_SCORE_THRESHOLD = 3
-
-function isSpam(subject: string, message: string): boolean {
-  const content = `${subject}\n${message}`.toLowerCase()
-
-  let score = 0
-  for (const { pattern, weight } of SPAM_PATTERNS) {
-    if (pattern.test(content)) {
-      score += weight
-      if (score >= SPAM_SCORE_THRESHOLD) return true
-    }
-  }
-
-  // Excessive links are a strong spam signal.
-  const linkCount = (content.match(/https?:\/\//g) || []).length
-  if (linkCount > 2) {
-    return true
-  }
-
-  return false
-}
-
 const MX_TIMEOUT_MS = 3_000
 
 async function hasValidMXRecord(email: string): Promise<boolean> {
@@ -442,13 +398,6 @@ export async function submitContactForm(
     }
   }
 
-  if (!turnstileToken) {
-    return {
-      success: false,
-      message: "Please complete the captcha verification.",
-    }
-  }
-
   if (name.length > LIMITS.name) {
     return { success: false, message: `Name must be ${LIMITS.name} characters or fewer.` }
   }
@@ -482,10 +431,38 @@ export async function submitContactForm(
     }
   }
 
-  // Spam filter (scored) runs before Turnstile so an invalid submission does
-  // not consume the user's single-use captcha token.
-  if (isSpam(subject, message)) {
-    console.warn("Spam filter triggered on contact form submission")
+  const hasMX = await hasValidMXRecord(email)
+  if (!hasMX) {
+    return {
+      success: false,
+      message: "The email domain provided does not seem to be valid.",
+    }
+  }
+
+  // Optional mailbox deliverability check runs after local syntax + MX checks
+  // and before the single-use Turnstile token is consumed. If the provider is
+  // unconfigured or unavailable it fails open deliberately so genuine
+  // inquiries can still be delivered.
+  const emailVerification = await verifyEmailDeliverability(email)
+  if (!emailVerification.deliverable) {
+    console.warn(
+      "Email verification rejected contact form submission:",
+      emailVerification.reason
+    )
+    return {
+      success: false,
+      message:
+        "Please use a valid, deliverable email address. If you believe this is an error, email hi@notedwin.dev directly.",
+    }
+  }
+
+  // Spam screening (heuristic prefilter + optional Gemini Decisions API) also
+  // runs before Turnstile so an invalid submission does not consume the user's
+  // single-use captcha token. Rejection copy stays generic and does not reveal
+  // scores or provider details.
+  const screening = await screenContactMessage(subject, message)
+  if (screening.blocked) {
+    console.warn("Contact screening blocked submission:", screening.source)
     return {
       success: false,
       message:
@@ -493,11 +470,10 @@ export async function submitContactForm(
     }
   }
 
-  const hasMX = await hasValidMXRecord(email)
-  if (!hasMX) {
+  if (!turnstileToken) {
     return {
       success: false,
-      message: "The email domain provided does not seem to be valid.",
+      message: "Please complete the captcha verification.",
     }
   }
 
