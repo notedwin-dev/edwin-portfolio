@@ -28,6 +28,26 @@ export function Experience() {
 
   const experiences = [
     {
+      title: "Backend Developer Intern",
+      company: "Versa Asia Sdn. Bhd.",
+      location: "Petaling Jaya, Malaysia",
+      period: "Jan 2026 – Apr 2026",
+      description:
+        "Backend Developer Intern at Versa Asia, contributing across transaction monitoring, campaign tooling, backend reliability, and investment performance research in a fintech environment.",
+      highlights: [
+        "Enhanced an existing stuck-transaction detection system by analyzing transaction lifecycle flows and adding detection rules for previously unidentified scenarios requiring manual investigation",
+        "Collaborated with the CTO and Marketing team to build a custom campaign submission platform using Next.js, implementing the frontend interface and integrating backend services for automated response collection",
+        "Developed backend improvements, unit tests, and production-safe scripts while participating in code reviews and system improvement initiatives",
+        "Researched and prototyped a Money-Weighted Rate of Return (MWRR) calculation engine, evaluating industry-standard numerical approaches and designing data structures for portfolio performance analysis across investment products",
+        "Collaborated with engineering and operational stakeholders to analyze requirements, investigate system behavior, and deliver solutions through iterative development and feedback cycles",
+      ],
+      technologies: [
+        "Next.js",
+        "Backend Development",
+        "Unit Testing",
+      ],
+    },
+    {
       title: "Full Stack Developer (Contract)",
       company: "A Serious Company",
       location: "Bandar Sri Petaling, Malaysia",
