@@ -9,6 +9,7 @@ import { Navigation } from "@/components/navigation"
 import { Sidebar } from "@/components/sidebar"
 import { MainContent } from "@/components/main-content"
 import { About } from "@/components/about"
+import { OfficialProfiles } from "@/components/official-profiles"
 import { Skills } from "@/components/skills"
 import { Education } from "@/components/education"
 import { Recommendations } from "@/components/recommendations"
@@ -24,6 +25,7 @@ export default function Home() {
       <MainContent>
         <Hero />
         <About />
+        <OfficialProfiles />
         <Skills />
         <Experience />
         <Recommendations />

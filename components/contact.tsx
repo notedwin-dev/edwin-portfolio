@@ -9,8 +9,11 @@ import { Mail, MapPin, Send, Github, Linkedin } from "lucide-react"
 import { submitContactForm } from "@/app/actions"
 import { useActionState } from "react"
 import { Turnstile } from "@marsidev/react-turnstile"
+import { getProfile } from "@/lib/site"
 
 export function Contact() {
+  const github = getProfile("github")
+  const linkedin = getProfile("linkedin")
   const [isVisible, setIsVisible] = useState(false)
   const sectionRef = useRef<HTMLElement>(null)
   const [state, action, isPending] = useActionState(submitContactForm, null)
@@ -76,20 +79,30 @@ export function Contact() {
 
                 <div className="flex items-center space-x-4 pt-4">
                   <a
-                    href="https://github.com/notedwin-dev"
+                    href={github.url}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={`${github.label} profile for Edwin Ng (opens in a new tab)`}
                     className="p-3 bg-gray-800 rounded-lg hover:bg-gray-700 hover:scale-110 transition-all duration-300 group"
                   >
-                    <Github className="h-6 w-6 text-white group-hover:text-purple-400 transition-colors duration-300" />
+                    <Github
+                      className="h-6 w-6 text-white group-hover:text-purple-400 transition-colors duration-300"
+                      aria-hidden="true"
+                      focusable="false"
+                    />
                   </a>
                   <a
-                    href="https://linkedin.com/in/edwin-ng2404"
+                    href={linkedin.url}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={`${linkedin.label} profile for Edwin Ng (opens in a new tab)`}
                     className="p-3 bg-gray-800 rounded-lg hover:bg-gray-700 hover:scale-110 transition-all duration-300 group"
                   >
-                    <Linkedin className="h-6 w-6 text-white group-hover:text-blue-400 transition-colors duration-300" />
+                    <Linkedin
+                      className="h-6 w-6 text-white group-hover:text-blue-400 transition-colors duration-300"
+                      aria-hidden="true"
+                      focusable="false"
+                    />
                   </a>
                 </div>
               </div>

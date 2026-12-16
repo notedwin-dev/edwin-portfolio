@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { Github, Linkedin, Mail, ArrowDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { getProfile } from "@/lib/site"
 import Image from "next/image"
 
 export function Hero() {
@@ -12,6 +13,9 @@ export function Hero() {
     // Immediate mounting for faster LCP
     setMounted(true)
   }, [])
+
+  const github = getProfile("github")
+  const linkedin = getProfile("linkedin")
 
   const scrollToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })
@@ -26,7 +30,7 @@ export function Hero() {
             <div className="w-32 h-32 sm:w-40 sm:h-40 lg:w-48 lg:h-48 rounded-full overflow-hidden border-4 border-gray-700 shadow-2xl">
               <Image
                 src="/images/profile.jpg"
-                alt="Edwin Ng - Full Stack Developer"
+                alt="Edwin Ng (NotEdwin), Full-Stack Web Developer"
                 width={192}
                 height={192}
                 className="w-full h-full object-cover"
@@ -49,36 +53,52 @@ export function Hero() {
             Full-Stack Web Developer
           </h2>
           <p className="text-lg text-gray-400 mb-12 max-w-2xl mx-auto leading-relaxed">
-            Building modern web applications with clean code and thoughtful design
+            Known online as <span className="text-gray-200">NotEdwin</span>, building modern web
+            applications with clean code and thoughtful design
           </p>
         </div>
 
         {/* Buttons - third in sequence, animated with delay */}
         <div className={`transition-all duration-1000 delay-400 ${mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
           <div className="flex justify-center space-x-6 mb-12">
-            <Button 
-              variant="ghost" 
-              size="icon" 
+            <Button
+              asChild
+              variant="ghost"
+              size="icon"
               className="hover:bg-blue-500/20 hover:text-blue-400 hover:scale-110 transition-all duration-300"
-              onClick={() => window.open('https://github.com/notedwin-dev', '_blank')}
             >
-              <Github className="h-6 w-6" />
+              <a
+                href={github.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${github.label} profile for Edwin Ng (opens in a new tab)`}
+              >
+                <Github className="h-6 w-6" aria-hidden="true" focusable="false" />
+              </a>
             </Button>
-            <Button 
-              variant="ghost" 
-              size="icon" 
+            <Button
+              asChild
+              variant="ghost"
+              size="icon"
               className="hover:bg-blue-500/20 hover:text-blue-400 hover:scale-110 transition-all duration-300"
-              onClick={() => window.open('https://linkedin.com/in/edwin-ng2404', '_blank')}
             >
-              <Linkedin className="h-6 w-6" />
+              <a
+                href={linkedin.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${linkedin.label} profile for Edwin Ng (opens in a new tab)`}
+              >
+                <Linkedin className="h-6 w-6" aria-hidden="true" focusable="false" />
+              </a>
             </Button>
-            <Button 
-              variant="ghost" 
-              size="icon" 
+            <Button
+              variant="ghost"
+              size="icon"
               className="hover:bg-blue-500/20 hover:text-blue-400 hover:scale-110 transition-all duration-300"
+              aria-label="Jump to the contact section"
               onClick={() => scrollToSection("contact")}
             >
-              <Mail className="h-6 w-6" />
+              <Mail className="h-6 w-6" aria-hidden="true" focusable="false" />
             </Button>
           </div>
 
