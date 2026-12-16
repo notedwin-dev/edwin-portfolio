@@ -6,7 +6,7 @@ import {
   getCaseStudy,
   getCaseStudyUrl,
 } from "@/lib/case-studies";
-import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/site";
+import { PERSON_ID, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const dynamicParams = false;
 
@@ -44,15 +44,79 @@ export async function generateMetadata({
       url,
       siteName: SITE_NAME,
       locale: "en_US",
-      images: [DEFAULT_OG_IMAGE],
+      authors: [`${SITE_URL}/`],
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
       title: study.metaTitle,
       description: study.metaDescription,
-      images: [DEFAULT_OG_IMAGE],
     },
   };
+}
+
+function serializeJsonLd(data: Record<string, unknown>) {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
+function buildCaseStudyJsonLd(study: NonNullable<ReturnType<typeof getCaseStudy>>) {
+  const url = getCaseStudyUrl(study.slug);
+  const websiteId = `${SITE_URL}/#website`;
+  const imageUrl = `${url}/opengraph-image`;
+
+  const article = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": `${url}#article`,
+    headline: study.title,
+    name: study.title,
+    description: study.metaDescription,
+    url,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": url,
+    },
+    image: {
+      "@type": "ImageObject",
+      url: imageUrl,
+      width: 1200,
+      height: 630,
+      caption: `${study.name} case study by Edwin Ng`,
+    },
+    author: { "@id": PERSON_ID },
+    creator: { "@id": PERSON_ID },
+    isPartOf: { "@id": websiteId },
+    articleSection: "Case Studies",
+    keywords: study.technologies.join(", "),
+    inLanguage: "en",
+  };
+
+  const breadcrumbs = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": `${url}#breadcrumb`,
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: `${SITE_URL}/`,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Projects & Case Studies",
+        item: `${SITE_URL}/projects`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: study.name,
+        item: url,
+      },
+    ],
+  };
+
+  return { article, breadcrumbs };
 }
 
 export default async function CaseStudyRoute({
@@ -67,5 +131,19 @@ export default async function CaseStudyRoute({
     notFound();
   }
 
-  return <CaseStudyPage study={study} />;
+  const { article, breadcrumbs } = buildCaseStudyJsonLd(study);
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(article) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbs) }}
+      />
+      <CaseStudyPage study={study} />
+    </>
+  );
 }
