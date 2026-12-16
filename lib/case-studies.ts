@@ -634,6 +634,8 @@ export const caseStudies: CaseStudy[] = [
         items: [
           "Delivered frontend work in Vue.js (with Bootstrap early on) and backend services in Node.js and Express.js for two core ERP modules in the part-time role.",
           "Built a caching system and optimised API calls, reducing page load time by 90% and a large API response from 3s to 225ms.",
+          "Built a reusable Vue form-page layout for create, edit, and view forms across ERP modules, standardising headers, status controls, tables, tabs, content slots, and action buttons so form spacing and styling stayed consistent.",
+          "Ran a workshop to teach the team how to use the reusable form-page layout to create new form pages quickly.",
           "Refactored 20 backend modules (175 files) from JavaScript to TypeScript using MVC architecture.",
           "Developed the PWA version together with the UI/UX designer and business analyst.",
           "Established coding standards and mentored interns and junior developers.",
@@ -723,6 +725,10 @@ export const caseStudies: CaseStudy[] = [
             body: "Frontend work spanned a Vue.js application built with Bootstrap early on and TailwindCSS, plus a PWA version delivered with the UI/UX designer and business analyst.",
           },
           {
+            title: "Reusable Vue form-page layout",
+            body: "Edwin built a shared Vue form-page layout component for create, edit, and view form pages across the ERP. It provided standard page titles, status controls, content slots, optional tables and tabs, and save/cancel actions so form pages shared consistent spacing and styling. The component also included built-in usage guidance for the team.",
+          },
+          {
             title: "Express.js API and modular backend",
             body: "Backend services were built with Node.js and Express.js. Edwin implemented two core ERP modules during the part-time engagement and later refactored 20 backend modules (175 files) into TypeScript using an MVC structure.",
           },
@@ -747,6 +753,10 @@ export const caseStudies: CaseStudy[] = [
           {
             title: "Turning a prototype into production-ready v1",
             body: "The internship focused on moving the prototype to a production-ready, modularised ERP. Resolving 227 bugs with developers and a QA tester was part of stabilising the product before the v1 release.",
+          },
+          {
+            title: "Standardising form pages with a reusable Vue layout",
+            body: "Form pages across ERP modules had drifted in spacing and styling. Edwin built a reusable Vue form-page layout to give create, edit, and view forms one consistent structure — titles, status controls, tables and tabs, content slots, and action buttons — and ran a workshop so the team could quickly assemble new form pages with standard styling instead of re-implementing layout details each time.",
           },
           {
             title: "Caching and API response performance",
@@ -777,6 +787,7 @@ export const caseStudies: CaseStudy[] = [
         heading: "Lessons learned",
         bullets: [
           "A typed MVC backend and shared coding standards make a multi-team ERP codebase easier to maintain and extend.",
+          "Reusable layout primitives plus a short workshop spread consistency faster than style rules alone: a shared Vue form-page component fixed spacing drift and made new ERP form pages quicker to build.",
           "Performance work benefits from targeted measurement: caching and API-call optimisation moved two clearly identified bottlenecks.",
           "Shipping production-ready ERP features depended on close collaboration with business analysts, QA, product teams, UI/UX, and senior developers.",
           "Leading a team and mentoring juniors requires clarity on standards and feasibility, not only code delivery.",
@@ -798,7 +809,7 @@ export const caseStudies: CaseStudy[] = [
       "Public product site https://sudu.ai, checked for availability only",
     ],
     disclosure:
-      "Only information Edwin can publicly share is included. No company source code, internal URLs, credentials, customer data, or confidential architecture details are published. Metrics are reproduced from Edwin's public resume and are not independent audit results.",
+      "Only information Edwin can publicly share is included. No company source code, internal filenames or URLs, credentials, customer data, or confidential architecture details are published. The reusable form-page layout and workshop are described at a high level only. Metrics are reproduced from Edwin's public resume and are not independent audit results.",
   },
   {
     slug: "miss-valentina",
