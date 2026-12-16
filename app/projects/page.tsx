@@ -1,419 +1,434 @@
-"use client"
-
-import { useEffect, useState } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import {
-  Github,
-  Star,
-  GitFork,
-  ExternalLink,
-  Calendar,
-  Code,
-  ChevronLeft,
-  ChevronRight,
-  MoreHorizontal,
-} from "lucide-react";
-import Image from "next/image";
+import type { Metadata } from "next";
 import Link from "next/link";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Archive,
+  BookOpen,
+  Calendar,
+  FileText,
+  Github,
+  Globe,
+  Lock,
+  Mail,
+  User,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { GitHubRepoBrowser } from "@/components/github-repo-browser";
+import { SiteFooter } from "@/components/site-footer";
+import { cn } from "@/lib/utils";
+import {
+  caseStudies,
+  GITHUB_PROFILE_URL,
+  type CaseStudy,
+} from "@/lib/case-studies";
+import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/site";
 
-interface GitHubRepo {
-  id: number;
-  name: string;
-  full_name: string;
-  description: string | null;
-  html_url: string;
-  homepage: string | null;
-  language: string | null;
-  stargazers_count: number;
-  forks_count: number;
-  created_at: string;
-  updated_at: string;
-  topics: string[];
-  private: boolean;
-}
+const CONTACT_EMAIL = "hi@notedwin.dev";
+const APSPACE_REPO_URL =
+  "https://github.com/notedwin-dev/ApSpace-Discord-Bot";
 
-interface PaginationInfo {
-  currentPage: number;
-  totalPages: number;
-  perPage: number;
-  hasNextPage: boolean;
-  hasPrevPage: boolean;
-}
+const PROJECTS_TITLE = "Projects & Case Studies | Edwin Ng (NotEdwin)";
+const PROJECTS_DESCRIPTION =
+  "Curated projects and case studies by Edwin Ng: ZenFinance, a privacy-first finance tracker with public source, SuDu.AI, an AI-powered ERP, and Miss Valentina, an archived Discord bot.";
 
-interface ApiResponse {
-  repos: GitHubRepo[];
-  pagination: PaginationInfo;
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: {
+    absolute: PROJECTS_TITLE,
+  },
+  description: PROJECTS_DESCRIPTION,
+  alternates: {
+    canonical: `${SITE_URL}/projects`,
+  },
+  openGraph: {
+    type: "website",
+    title: PROJECTS_TITLE,
+    description: PROJECTS_DESCRIPTION,
+    url: `${SITE_URL}/projects`,
+    siteName: SITE_NAME,
+    locale: "en_US",
+    images: [DEFAULT_OG_IMAGE],
+  },
+  twitter: {
+    card: "summary",
+    title: PROJECTS_TITLE,
+    description: PROJECTS_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
+  },
+};
+
+const statusToneClasses: Record<CaseStudy["statusTone"], string> = {
+  private: "border-sky-500/40 bg-sky-500/10 text-sky-200",
+  archived: "border-amber-500/40 bg-amber-500/10 text-amber-200",
+  public: "border-emerald-500/40 bg-emerald-500/10 text-emerald-200",
+};
+
+function CaseStudyCard({ study }: { study: CaseStudy }) {
+  const StatusIcon =
+    study.statusTone === "archived"
+      ? Archive
+      : study.statusTone === "public"
+        ? Globe
+        : Lock;
+  const externalLinks = study.links.filter((link) => link.kind === "external");
+
+  return (
+    <article className="flex h-full flex-col rounded-2xl border border-gray-800 bg-gray-900/50 p-6 transition-colors hover:bg-gray-900/70 sm:p-7">
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <Badge
+          variant="outline"
+          className={cn("font-semibold", statusToneClasses[study.statusTone])}
+        >
+          <StatusIcon className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+          {study.statusLabel}
+        </Badge>
+        <Badge
+          variant="outline"
+          className="border-gray-700 bg-gray-950/60 text-gray-300"
+        >
+          Source: {study.sourceLabel}
+        </Badge>
+      </div>
+
+      <h3 className="mb-3 text-2xl font-bold text-white">
+        <Link
+          href={`/projects/${study.slug}`}
+          className="underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400"
+        >
+          {study.name}
+        </Link>
+      </h3>
+
+      <p className="mb-5 text-base leading-relaxed text-gray-300">
+        {study.summary}
+      </p>
+
+      <dl className="mb-5 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+        <div>
+          <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500">
+            <User className="h-3.5 w-3.5" aria-hidden="true" />
+            Role
+          </dt>
+          <dd className="mt-1 leading-relaxed text-gray-300">{study.role}</dd>
+        </div>
+        <div>
+          <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500">
+            <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+            Dates
+          </dt>
+          <dd className="mt-1 leading-relaxed text-gray-300">
+            {study.dates}
+          </dd>
+        </div>
+      </dl>
+
+      <ul className="mb-5 flex flex-wrap gap-2" aria-label={`Technologies used in ${study.name}`}>
+        {study.technologies.slice(0, 7).map((technology) => (
+          <li key={technology}>
+            <Badge
+              variant="secondary"
+              className="bg-gray-800 text-xs text-gray-200"
+            >
+              {technology}
+            </Badge>
+          </li>
+        ))}
+        {study.technologies.length > 7 && (
+          <li>
+            <Badge
+              variant="secondary"
+              className="bg-gray-800 text-xs text-gray-400"
+            >
+              +{study.technologies.length - 7} more
+            </Badge>
+          </li>
+        )}
+      </ul>
+
+      <p className="mb-6 text-sm leading-relaxed text-gray-400">
+        {study.statusDetail}
+      </p>
+
+      <div className="mt-auto flex flex-col gap-3 border-t border-gray-800 pt-5 sm:flex-row sm:flex-wrap">
+        <Link
+          href={`/projects/${study.slug}`}
+          className={cn(
+            buttonVariants({ size: "sm" }),
+            "h-auto min-h-11 whitespace-normal py-2 text-left leading-snug bg-white text-black hover:bg-gray-200"
+          )}
+        >
+          <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+          Read the {study.name} case study
+        </Link>
+        {externalLinks.map((link) => (
+          <a
+            key={link.href}
+            href={link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "h-auto min-h-11 whitespace-normal py-2 text-left leading-snug border-gray-600 bg-transparent text-white hover:bg-white hover:text-black"
+            )}
+          >
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            {link.label}
+            <span className="sr-only"> (opens in new tab)</span>
+          </a>
+        ))}
+      </div>
+    </article>
+  );
 }
 
 export default function ProjectsPage() {
-  const [repos, setRepos] = useState<GitHubRepo[]>([]);
-  const [pagination, setPagination] = useState<PaginationInfo>({
-    currentPage: 1,
-    totalPages: 1,
-    perPage: 12,
-    hasNextPage: false,
-    hasPrevPage: false,
-  });
-  const [loading, setLoading] = useState(true);
-  const [pageLoading, setPageLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const fetchGitHubRepos = async (page: number = 1) => {
-    try {
-      setPageLoading(page !== 1); // Show page loading only for page changes
-      setLoading(page === 1); // Show main loading only for initial load
-
-      const response = await fetch(
-        `/api/github/repos?username=notedwin-dev&per_page=12&page=${page}`
-      );
-
-      if (!response.ok) {
-        throw new Error(`API error: ${response.status}`);
-      }
-
-      const data: ApiResponse = await response.json();
-      setRepos(data.repos);
-      setPagination(data.pagination);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to fetch repositories"
-      );
-    } finally {
-      setLoading(false);
-      setPageLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchGitHubRepos(1);
-  }, []);
-
-  // Pagination handlers
-  const goToPage = (page: number) => {
-    if (page >= 1 && page <= pagination.totalPages && !pageLoading) {
-      fetchGitHubRepos(page);
-      // Scroll to top of repositories section
-      window.scrollTo({ top: 400, behavior: "smooth" });
-    }
-  };
-
-  const nextPage = () => goToPage(pagination.currentPage + 1);
-  const prevPage = () => goToPage(pagination.currentPage - 1);
-
-  // Generate page numbers for pagination
-  const getPageNumbers = () => {
-    const pages = [];
-    const { currentPage, totalPages } = pagination;
-
-    // Always show first page
-    if (totalPages > 1) pages.push(1);
-
-    // Calculate range around current page
-    const rangeStart = Math.max(2, currentPage - 2);
-    const rangeEnd = Math.min(totalPages - 1, currentPage + 2);
-
-    // Add ellipsis if needed
-    if (rangeStart > 2) pages.push("...");
-
-    // Add pages around current page
-    for (let i = rangeStart; i <= rangeEnd; i++) {
-      if (i !== 1 && i !== totalPages) pages.push(i);
-    }
-
-    // Add ellipsis if needed
-    if (rangeEnd < totalPages - 1) pages.push("...");
-
-    // Always show last page (if more than 1 page)
-    if (totalPages > 1) pages.push(totalPages);
-
-    return pages;
-  };
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  };
-
-  const getLanguageColor = (language: string | null) => {
-    const colors: Record<string, string> = {
-      JavaScript: "bg-yellow-500",
-      TypeScript: "bg-blue-500",
-      Python: "bg-green-500",
-      Java: "bg-orange-500",
-      "C++": "bg-blue-600",
-      "C#": "bg-purple-500",
-      Go: "bg-cyan-500",
-      Rust: "bg-orange-600",
-      PHP: "bg-indigo-500",
-      Ruby: "bg-red-500",
-      Vue: "bg-green-400",
-      React: "bg-blue-400",
-      HTML: "bg-orange-400",
-      CSS: "bg-blue-300",
-      Shell: "bg-gray-500",
-    };
-    return language ? colors[language] || "bg-gray-400" : "bg-gray-400";
-  };
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-black text-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-white mx-auto"></div>
-            <p className="mt-4 text-gray-400">Loading repositories...</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-screen bg-black text-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-          <div className="text-center">
-            <p className="text-red-400 text-xl">Error: {error}</p>
-            <Button
-              onClick={() => window.location.reload()}
-              className="mt-4 bg-white text-black hover:bg-gray-200">
-              Try Again
-            </Button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-black text-white">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-        {/* Header */}
-        <div className="text-center mb-16">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-black"
+      >
+        Skip to content
+      </a>
+
+      <main
+        id="main-content"
+        className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8"
+      >
+        <nav aria-label="Breadcrumb" className="mb-8">
           <Link
             href="/"
-            className="inline-flex items-center text-gray-400 hover:text-white mb-8 transition-colors">
-            <span className="mr-2">←</span>
-            Back to Home
+            className="inline-flex items-center gap-2 text-sm text-gray-400 transition-colors hover:text-white"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Back to home
           </Link>
-          <h1 className="text-4xl sm:text-5xl font-bold mb-4 bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
-            GitHub Projects
+        </nav>
+
+        <header className="mb-14 max-w-3xl">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+            Edwin Ng — selected work
+          </p>
+          <h1 className="mb-4 text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
+            Projects &amp; Case Studies
           </h1>
-          <p className="text-xl text-gray-400 max-w-2xl mx-auto">
-            A collection of my open-source projects and contributions on GitHub
-            {pagination.totalPages > 1 && (
-              <span className="block text-sm mt-2 text-gray-500">
-                Showing {repos.length} of{" "}
-                {pagination.totalPages * pagination.perPage} repositories
-              </span>
-            )}
+          <p className="text-lg leading-relaxed text-gray-300">
+            Curated write-ups of independent, professional, and archived
+            projects, with clear labels for what is public, what is private,
+            and what is no longer running. Each case study separates personal
+            motivation and individual contributions from team or company
+            context.
           </p>
-        </div>
-
-        {/* Repository Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {repos.map((repo) => (
-            <Card
-              key={repo.id}
-              className="bg-gray-900/50 border-gray-800 hover:bg-gray-900/70 transition-all duration-300 group">
-              <CardHeader>
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center space-x-3">
-                    <div className="p-2 bg-gray-800 rounded-lg group-hover:bg-gray-700 transition-colors">
-                      <Github className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <CardTitle className="text-lg font-semibold text-white hover:text-gray-300 transition-colors">
-                        <a
-                          href={repo.html_url}
-                          target="_blank"
-                          rel="noopener noreferrer">
-                          {repo.name}
-                        </a>
-                      </CardTitle>
-                    </div>
-                  </div>
-                  <div className="flex items-center space-x-4 text-sm text-gray-400">
-                    <div className="flex items-center space-x-1">
-                      <Star className="h-4 w-4" />
-                      <span>{repo.stargazers_count}</span>
-                    </div>
-                    <div className="flex items-center space-x-1">
-                      <GitFork className="h-4 w-4" />
-                      <span>{repo.forks_count}</span>
-                    </div>
-                  </div>
-                </div>
-              </CardHeader>
-
-              <CardContent>
-                <p className="text-gray-300 mb-4 leading-relaxed min-h-[3rem]">
-                  {repo.description || "No description available"}
-                </p>
-
-                {/* Language and Topics */}
-                <div className="mb-4">
-                  <div className="flex flex-wrap gap-2">
-                    {repo.language && (
-                      <Badge
-                        className={`${getLanguageColor(
-                          repo.language
-                        )} text-white text-xs`}>
-                        {repo.language}
-                      </Badge>
-                    )}
-                    {repo.topics.slice(0, 3).map((topic) => (
-                      <Badge
-                        key={topic}
-                        variant="secondary"
-                        className="bg-gray-800 text-gray-300 text-xs">
-                        {topic}
-                      </Badge>
-                    ))}
-                    {repo.topics.length > 3 && (
-                      <Badge
-                        variant="secondary"
-                        className="bg-gray-700 text-gray-400 text-xs">
-                        +{repo.topics.length - 3} more
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-
-                {/* Dates */}
-                <div className="flex items-center justify-between text-xs text-gray-500 mb-4">
-                  <div className="flex items-center space-x-1">
-                    <Calendar className="h-3 w-3" />
-                    <span>Created {formatDate(repo.created_at)}</span>
-                  </div>
-                  <div>Updated {formatDate(repo.updated_at)}</div>
-                </div>
-
-                {/* Action Buttons */}
-                <div className="flex space-x-3">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="bg-transparent border-gray-600 text-white hover:bg-white hover:text-black flex-1"
-                    onClick={() => window.open(repo.html_url, "_blank")}>
-                    <Code className="h-4 w-4 mr-2" />
-                    View Code
-                  </Button>
-                  {repo.homepage && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="bg-transparent border-gray-600 text-white hover:bg-white hover:text-black"
-                      onClick={() => window.open(repo.homepage!, "_blank")}>
-                      <ExternalLink className="h-4 w-4 mr-2" />
-                      Demo
-                    </Button>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-
-        {/* Pagination */}
-        {pagination.totalPages > 1 && (
-          <div className="flex flex-col items-center mt-12 space-y-4">
-            {/* Page Info */}
-            <div className="text-sm text-gray-400">
-              Page {pagination.currentPage} of {pagination.totalPages}
-              {pagination.perPage && ` • ${repos.length} repositories`}
-            </div>
-
-            {/* Pagination Controls */}
-            <div className="flex items-center space-x-2">
-              {/* Previous Button */}
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={!pagination.hasPrevPage || pageLoading}
-                onClick={prevPage}
-                className="bg-transparent border-gray-600 text-white hover:bg-blue-600 hover:border-blue-500 disabled:opacity-50 disabled:cursor-not-allowed">
-                <ChevronLeft className="h-4 w-4 mr-1" />
-                Previous
-              </Button>
-
-              {/* Page Numbers */}
-              <div className="flex items-center space-x-1">
-                {getPageNumbers().map((pageNum, index) => (
-                  <div key={index}>
-                    {pageNum === "..." ? (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        disabled
-                        className="text-gray-500">
-                        <MoreHorizontal className="h-4 w-4" />
-                      </Button>
-                    ) : (
-                      <Button
-                        variant={
-                          pageNum === pagination.currentPage
-                            ? "default"
-                            : "outline"
-                        }
-                        size="sm"
-                        disabled={pageLoading}
-                        onClick={() => goToPage(pageNum as number)}
-                        className={
-                          pageNum === pagination.currentPage
-                            ? "bg-blue-600 text-white hover:bg-blue-700"
-                            : "bg-transparent border-gray-600 text-white hover:bg-blue-600 hover:border-blue-500"
-                        }>
-                        {pageNum}
-                      </Button>
-                    )}
-                  </div>
-                ))}
-              </div>
-
-              {/* Next Button */}
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={!pagination.hasNextPage || pageLoading}
-                onClick={nextPage}
-                className="bg-transparent border-gray-600 text-white hover:bg-blue-600 hover:border-blue-500 disabled:opacity-50 disabled:cursor-not-allowed">
-                Next
-                <ChevronRight className="h-4 w-4 ml-1" />
-              </Button>
-            </div>
-
-            {/* Loading indicator for page changes */}
-            {pageLoading && (
-              <div className="flex items-center space-x-2 text-gray-400">
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-500"></div>
-                <span className="text-sm">Loading...</span>
-              </div>
-            )}
+          <div className="mt-6 flex flex-wrap gap-2 text-xs text-gray-400">
+            <span className="rounded-full border border-gray-800 bg-gray-900/60 px-3 py-1">
+              Case studies: {caseStudies.length}
+            </span>
+            <span className="rounded-full border border-gray-800 bg-gray-900/60 px-3 py-1">
+              Source access labelled on every project
+            </span>
+            <span className="rounded-full border border-gray-800 bg-gray-900/60 px-3 py-1">
+              Public repositories linked separately
+            </span>
           </div>
-        )}
+        </header>
 
-        {/* Footer */}
-        <div className="text-center mt-16">
-          <p className="text-gray-400 mb-4">
-            Want to see more? Check out my complete GitHub profile
+        <section
+          id="case-studies"
+          aria-labelledby="case-studies-heading"
+          className="scroll-mt-24"
+        >
+          <div className="mb-6 flex flex-col gap-2">
+            <h2
+              id="case-studies-heading"
+              className="text-2xl font-bold text-white sm:text-3xl"
+            >
+              Case Studies
+            </h2>
+            <p className="max-w-3xl text-base leading-relaxed text-gray-400">
+              In-depth looks at independent, professional, and legacy work.
+              ZenFinance has public front-end and OAuth backend repositories,
+              SuDu.AI&apos;s source is private company code, and Miss Valentina
+              is archived, offline, and privately sourced.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {caseStudies.map((study) => (
+              <CaseStudyCard key={study.slug} study={study} />
+            ))}
+          </div>
+        </section>
+
+        <section
+          id="public-work"
+          aria-labelledby="public-work-heading"
+          className="mt-16 scroll-mt-24"
+        >
+          <div className="mb-6 flex flex-col gap-2">
+            <h2
+              id="public-work-heading"
+              className="text-2xl font-bold text-white sm:text-3xl"
+            >
+              Community &amp; Public Work
+            </h2>
+            <p className="max-w-3xl text-base leading-relaxed text-gray-400">
+              A public project with source available on GitHub, separate from
+              the curated case studies above.
+            </p>
+          </div>
+
+          <article className="rounded-2xl border border-gray-800 bg-gray-900/50 p-6 sm:p-7">
+            <div className="mb-4 flex flex-wrap items-center gap-2">
+              <Badge
+                variant="outline"
+                className="border-emerald-500/40 bg-emerald-500/10 text-emerald-200"
+              >
+                Public repository
+              </Badge>
+              <Badge
+                variant="outline"
+                className="border-gray-700 bg-gray-950/60 text-gray-300"
+              >
+                Community project
+              </Badge>
+            </div>
+            <h3 className="mb-3 text-2xl font-bold text-white">
+              ApSpace Discord Bot
+            </h3>
+            <p className="mb-4 max-w-3xl text-base leading-relaxed text-gray-300">
+              A Discord bot integration for APU students to check their
+              auto-scheduled timetables directly inside Discord servers. The
+              repository is public, so the source can be reviewed on GitHub.
+            </p>
+            <ul
+              className="mb-6 flex flex-wrap gap-2"
+              aria-label="Technologies used in ApSpace Discord Bot"
+            >
+              {[
+                "Node.js",
+                "Discord.js",
+                "API Integration",
+                "Scheduling",
+              ].map((technology) => (
+                <li key={technology}>
+                  <Badge
+                    variant="secondary"
+                    className="bg-gray-800 text-xs text-gray-200"
+                  >
+                    {technology}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+            <a
+              href={APSPACE_REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "h-auto max-w-full whitespace-normal py-2 text-left leading-snug border-gray-600 bg-transparent text-white hover:bg-white hover:text-black"
+              )}
+            >
+              <Github className="h-4 w-4" aria-hidden="true" />
+              <span>
+                View ApSpace Discord Bot repository on GitHub
+                <span className="sr-only"> (opens in new tab)</span>
+              </span>
+            </a>
+          </article>
+        </section>
+
+        <section
+          id="github-repositories"
+          aria-labelledby="github-repositories-heading"
+          className="mt-16 scroll-mt-24"
+        >
+          <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex flex-col gap-2">
+              <h2
+                id="github-repositories-heading"
+                className="text-2xl font-bold text-white sm:text-3xl"
+              >
+                Browse Public GitHub Repositories
+              </h2>
+              <p className="max-w-3xl text-base leading-relaxed text-gray-400">
+                Secondary listing loaded live from GitHub. For the full
+                profile and repository browser, visit GitHub directly.
+              </p>
+            </div>
+            <a
+              href={`${GITHUB_PROFILE_URL}?tab=repositories`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "shrink-0 border-gray-600 bg-transparent text-white hover:bg-white hover:text-black"
+              )}
+            >
+              <Github className="h-4 w-4" aria-hidden="true" />
+              Full GitHub profile
+              <span className="sr-only"> (opens in new tab)</span>
+            </a>
+          </div>
+
+          <GitHubRepoBrowser />
+        </section>
+
+        <section
+          aria-labelledby="contact-cta-heading"
+          className="mt-16 rounded-2xl border border-gray-800 bg-gray-900/50 p-6 sm:p-8"
+        >
+          <h2
+            id="contact-cta-heading"
+            className="mb-2 text-2xl font-bold text-white"
+          >
+            Have a role or project in mind?
+          </h2>
+          <p className="mb-5 max-w-2xl text-base leading-relaxed text-gray-300">
+            I&apos;m happy to talk about full-stack development work, the case
+            studies here, or anything in between.
           </p>
-          <Button
-            variant="outline"
-            className="bg-transparent border-gray-600 text-white hover:bg-white hover:text-black"
-            onClick={() =>
-              window.open("https://github.com/notedwin-dev", "_blank")
-            }>
-            <Github className="h-4 w-4 mr-2" />
-            View GitHub Profile
-          </Button>
-        </div>
-      </div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <Link
+              href="/#contact"
+              className={cn(
+                buttonVariants({ size: "sm" }),
+                "bg-white text-black hover:bg-gray-200"
+              )}
+            >
+              <Mail className="h-4 w-4" aria-hidden="true" />
+              Contact form
+            </Link>
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "border-gray-600 bg-transparent text-white hover:bg-white hover:text-black"
+              )}
+            >
+              <Mail className="h-4 w-4" aria-hidden="true" />
+              Email {CONTACT_EMAIL}
+            </a>
+            <a
+              href="/Edwin-Ng-Resume.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "border-gray-600 bg-transparent text-white hover:bg-white hover:text-black"
+              )}
+            >
+              <FileText className="h-4 w-4" aria-hidden="true" />
+              View resume (PDF)
+              <span className="sr-only"> (opens in new tab)</span>
+            </a>
+          </div>
+        </section>
+      </main>
+
+      <SiteFooter />
     </div>
   );
 }
