@@ -1,112 +1,97 @@
 # Edwin Ng - Portfolio Website
 
-A modern, responsive portfolio website built with Next.js 15, showcasing the work and experience of Edwin Ng (NotEdwin), Full-Stack Developer.
+A modern, responsive portfolio website built with Next.js 15, showcasing the work and experience of Edwin Ng (NotEdwin), Full-Stack Web Developer.
 
-## 🌟 Features
+Live site: [https://notedwin.dev](https://notedwin.dev)
+
+## Features
 
 - **Modern Design**: Clean, professional aesthetic with dark theme and gradient accents
 - **Timeline Navigation**: Interactive sidebar with smooth scroll detection and section highlighting
 - **Responsive Layout**: Adaptive margins for sidebar visibility on different screen sizes
-- **Performance Optimized**: Optimized images, lazy loading, and fast LCP times
-- **Responsive Design**: Mobile-first approach with seamless tablet and desktop experiences
-- **Interactive Sections**: 
+- **Interactive Home Sections**:
   - Hero with animated profile photo
   - About with skills showcase
+  - Official profiles directory (professional, YouTube, and social links)
   - Experience timeline
-  - Projects with GitHub integration
   - Professional recommendations
-  - Contact form with email integration
+  - Education
+  - Featured projects
+  - Contact form with Cloudflare Turnstile protection, optional Gemini Decisions API spam screening (falls back to heuristics when unconfigured), and email delivery
+- **Projects and Case Studies**: `/projects` lists GitHub repositories and curated case studies; `/projects/[slug]` renders full case studies for ZenFinance, SuDu.AI, and Miss Valentina
+- **SEO**: Per-route metadata, canonical URLs, Open Graph and Twitter cards, Person JSON-LD, `robots.txt`, and `sitemap.xml`
 - **Smooth Animations**: Cascading entrance animations and hover effects
-- **SEO Optimized**: Comprehensive metadata and semantic HTML
 
-## 🚀 Tech Stack
+## Tech Stack
 
-- **Framework**: Next.js 15 with App Router
+- **Framework**: Next.js 15 (App Router, pinned to `15.5.31`)
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS
 - **UI Components**: shadcn/ui
 - **Icons**: Lucide React
-- **Email**: SMTP integration
+- **Email**: Nodemailer over SMTP
+- **Bot Protection**: Cloudflare Turnstile
 - **Image Optimization**: Next.js Image component with WebP/AVIF support
 - **Font**: Inter (Google Fonts)
+- **Package Manager**: pnpm
 
-## 📦 Installation
+## Installation
 
 1. **Clone the repository**
+
    ```bash
    git clone https://github.com/notedwin-dev/edwin-portfolio.git
    cd edwin-portfolio
    ```
 
 2. **Install dependencies**
+
    ```bash
    pnpm install
-   # or
-   npm install
-   # or
-   yarn install
    ```
 
 3. **Set up environment variables**
+
    ```bash
    cp .env.example .env.local
    ```
-   
-   Edit `.env.local` with your configuration:
+
+   Edit `.env.local` with your configuration. Do not commit `.env.local` or any real credentials.
+
    ```bash
-   # SMTP Configuration for Email Sending
+   # SMTP configuration for contact form email delivery
    SMTP_HOST=smtp.gmail.com
    SMTP_PORT=587
    SMTP_USER=your-email@gmail.com
    SMTP_PASS=your-app-password
 
-   # GitHub API Token (Optional - for higher rate limits)
+   # GitHub API token (optional, raises the rate limit for /api/github/repos)
    GITHUB_TOKEN=your-github-personal-access-token
+
+   # Cloudflare Turnstile (required for the contact form)
+   NEXT_PUBLIC_TURNSTILE_SITE_KEY=your-turnstile-site-key
+   TURNSTILE_SECRET_KEY=your-turnstile-secret-key
+
+   # Google Gemini Decisions API (optional contact spam screening)
+   # Message content is sent for screening; falls back to heuristics when unset.
+   GEMINI_API_KEY=
+   GEMINI_DECISION_MODEL=gemini-decision-1
+   CONTACT_AI_DAILY_LIMIT=1000
    ```
 
+   The contact form requires both Turnstile variables. `GITHUB_TOKEN` is optional; without it the GitHub API uses unauthenticated rate limits. Contact spam screening optionally uses the Gemini Decisions API (free-tier-friendly); when `GEMINI_API_KEY` is absent it falls back to heuristics. Message content is sent to Gemini for screening when enabled, and `.env.local` must never be committed.
+
 4. **Run the development server**
+
    ```bash
    pnpm dev
-   # or
-   npm run dev
-   # or
-   yarn dev
    ```
 
 5. **Open your browser**
+
    Navigate to [http://localhost:3000](http://localhost:3000)
 
-## 🎨 Customization
-
-### Personal Information
-Update the following files with your information:
-- `components/hero.tsx` - Name, title, and profile image
-- `components/about.tsx` - About section content
-- `components/experience.tsx` - Work experience
-- `components/recommendations.tsx` - Professional recommendations
-- `components/contact.tsx` - Contact information
-
-### Images
-Replace images in `public/images/`:
-- `profile.jpg` - Your profile photo
-- `logo.png` - Your personal logo
-- Add project screenshots as needed
-
-### Styling
-- Colors and themes: `tailwind.config.ts`
-- Global styles: `app/globals.css`
-- Component styles: Individual component files
-
-## 📱 Performance
-
-This portfolio is optimized for performance with:
-- **Image Optimization**: WebP/AVIF formats with proper sizing
-- **Code Splitting**: Automatic by Next.js
-- **Lazy Loading**: Images and non-critical components
-- **Caching**: Optimized cache headers and static generation
-- **Core Web Vitals**: Optimized LCP, FID, and CLS scores
-
-## 🔧 Scripts
+## Scripts
 
 ```bash
 # Development
@@ -114,88 +99,123 @@ pnpm dev          # Start development server
 pnpm build        # Build for production
 pnpm start        # Start production server
 pnpm lint         # Run ESLint
-pnpm exec tsc --noEmit   # Run TypeScript checking
+pnpm typecheck    # Run TypeScript checking (tsc --noEmit)
 ```
 
-## 📂 Project Structure
+If the `typecheck` script is unavailable in your checkout, run `pnpm exec tsc --noEmit` directly.
 
-```
+`next.config.mjs` ignores ESLint and TypeScript errors during `next build`, so run `pnpm typecheck` and `pnpm lint` explicitly. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full validation workflow.
+
+## Project Structure
+
+```text
 edwin-portfolio/
-├── app/                    # Next.js 15 App Router
-│   ├── api/               # API routes
-│   ├── globals.css        # Global styles
-│   ├── layout.tsx         # Root layout
-│   └── page.tsx           # Home page
-├── components/            # React components
-│   ├── ui/               # shadcn/ui components
-│   ├── hero.tsx          # Hero section
-│   ├── about.tsx         # About section
-│   ├── experience.tsx    # Experience timeline
-│   ├── projects.tsx      # Projects showcase
-│   ├── recommendations.tsx # Professional recommendations
-│   ├── contact.tsx       # Contact form
-│   ├── navigation.tsx    # Top navigation
-│   ├── sidebar.tsx       # Timeline sidebar
-│   └── footer.tsx        # Footer
-├── hooks/                # Custom React hooks
-├── lib/                  # Utility functions
-├── public/               # Static assets
-│   └── images/           # Image assets
-├── styles/               # Additional styles
-└── ...config files
+|-- app/                              # Next.js 15 App Router
+|   |-- actions.ts                    # Contact form server action (SMTP + Turnstile)
+|   |-- api/
+|   |   |-- github/repos/route.ts     # GitHub repositories API
+|   |   `-- opengraph/route.ts        # Open Graph image scraper API
+|   |-- projects/
+|   |   |-- [slug]/page.tsx           # Case study route
+|   |   `-- page.tsx                  # Projects and case studies listing
+|   |-- globals.css                   # Global styles
+|   |-- layout.tsx                    # Root layout, metadata, Person JSON-LD
+|   |-- page.tsx                      # Home page
+|   |-- robots.ts                     # Generated robots.txt
+|   `-- sitemap.ts                    # Generated sitemap.xml
+|-- components/                       # React components
+|   |-- ui/                           # shadcn/ui components
+|   |-- about.tsx                     # About section
+|   |-- architecture-flow.tsx         # Case study architecture diagram
+|   |-- case-study-page.tsx           # Case study layout
+|   |-- contact.tsx                   # Contact form
+|   |-- education.tsx                 # Education section
+|   |-- experience.tsx                # Experience timeline
+|   |-- footer.tsx                    # Home footer
+|   |-- github-repo-browser.tsx       # GitHub repository browser
+|   |-- hero.tsx                      # Hero section
+|   |-- main-content.tsx              # Main content layout wrapper
+|   |-- navigation.tsx                # Top navigation
+|   |-- official-profiles.tsx         # Official profiles directory
+|   |-- projects.tsx                  # Featured projects section
+|   |-- recommendations.tsx           # Professional recommendations
+|   |-- sidebar.tsx                   # Timeline sidebar
+|   |-- site-footer.tsx               # Shared site footer
+|   |-- skills.tsx                    # Skills section
+|   `-- theme-provider.tsx            # Theme provider
+|-- docs/
+|   |-- seo-audit.md                  # Historical SEO baseline audit
+|   `-- seo-manual-checklist.md       # External SEO checklist and monitoring log
+|-- hooks/                            # Custom React hooks
+|-- lib/
+|   |-- case-studies.ts               # Case study content and case-study URLs
+|   |-- featured-projects.ts          # Featured project data
+|   |-- site.ts                       # Site constants, profiles, Person JSON-LD
+|   `-- utils.ts                      # Utility functions
+|-- public/
+|   |-- images/                       # Profile, logo, icon, and recommendation images
+|   `-- Edwin-Ng-Resume.pdf           # Downloadable resume
+|-- styles/                           # Additional styles
+|-- .env.example                      # Required and optional environment variables
+|-- .github/                          # Dependabot config and pull request template
+|-- CONTRIBUTING.md                   # Branching, release, and validation rules
+|-- SECURITY.md                       # Private vulnerability reporting
+|-- LICENSE                           # MIT License
+`-- ...config files
 ```
 
-## 🌐 Deployment
+## Deployment
 
-### Vercel (Recommended)
-1. Push your code to GitHub
-2. Connect your repository to [Vercel](https://vercel.com)
-3. Add environment variables in Vercel dashboard
-4. Deploy automatically on push
+This site is deployed with Next.js on Vercel behind Cloudflare. Repository branch and release rules are documented in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-### Other Platforms
-This is a standard Next.js application and can be deployed to:
-- Netlify
-- Railway
-- DigitalOcean App Platform
-- AWS Amplify
-- Any platform supporting Node.js
+### Vercel
 
-## 📧 Contact Form Setup
+1. Push your code to GitHub.
+2. Connect your repository to [Vercel](https://vercel.com).
+3. Add the environment variables from `.env.example` in the Vercel dashboard.
+4. Deploy automatically on push to the deployment branch.
+
+## Contact Form Setup
 
 To enable the contact form:
 
-1. **Gmail SMTP** (Recommended)
-   - Enable 2FA on your Gmail account
-   - Generate an App Password
-   - Use the App Password in `SMTP_PASS`
+1. **Cloudflare Turnstile**
+   - Create a Turnstile widget in the Cloudflare dashboard.
+   - Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in `.env.local` (and in production).
 
-2. **Other Email Providers**
-   - Update SMTP settings in `.env.local`
-   - Ensure the provider allows SMTP access
+2. **Optional spam screening (Gemini Decisions API)**
+   - Set `GEMINI_API_KEY` to enable AI spam screening (free-tier-friendly; message content is sent for screening).
+   - Optionally override `GEMINI_DECISION_MODEL` (default `gemini-decision-1`) and `CONTACT_AI_DAILY_LIMIT` (default `1000`).
+   - Without `GEMINI_API_KEY`, screening falls back to heuristics. Never commit real keys.
 
-## 🤝 Contributing
+3. **SMTP (Gmail recommended)**
+   - Enable 2FA on the Gmail account.
+   - Generate an App Password.
+   - Use the App Password in `SMTP_PASS`.
 
-While this is a personal portfolio, suggestions and improvements are welcome!
+4. **Other email providers**
+   - Update `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, and `SMTP_PASS` in `.env.local`.
+   - Ensure the provider allows SMTP access.
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Submit a pull request
+## Contributing
 
-## 📄 License
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. It covers the branching model, commit conventions, release flow, and validation commands.
 
-This project is open source and available under the [MIT License](LICENSE).
+For security issues, do not open a public issue. Follow [SECURITY.md](SECURITY.md).
 
-## 🙏 Acknowledgments
+## License
 
-- [Next.js](https://nextjs.org/) - The React framework for production
+This project is open source and available under the [MIT License](LICENSE). Copyright (c) 2026 Edwin Ng.
+
+## Acknowledgments
+
+- [Next.js](https://nextjs.org/) - The React framework
 - [Tailwind CSS](https://tailwindcss.com/) - Utility-first CSS framework
-- [shadcn/ui](https://ui.shadcn.com/) - Beautiful component library
-- [Lucide](https://lucide.dev/) - Beautiful & consistent icons
+- [shadcn/ui](https://ui.shadcn.com/) - Component collection
+- [Lucide](https://lucide.dev/) - Icons
 - [Vercel](https://vercel.com/) - Deployment platform
 
 ---
 
-**Edwin Ng (NotEdwin)** - Full-Stack Developer  
-📧 [Contact](mailto:hi@notedwin.dev) | 💼 [LinkedIn](https://www.linkedin.com/in/edwin-ng2404) | 🐱 [GitHub](https://github.com/notedwin-dev)
+**Edwin Ng (NotEdwin)** - Full-Stack Web Developer
+[Contact](mailto:hi@notedwin.dev) | [LinkedIn](https://www.linkedin.com/in/edwin-ng2404) | [GitHub](https://github.com/notedwin-dev)
