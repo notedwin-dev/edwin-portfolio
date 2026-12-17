@@ -28,7 +28,8 @@ In scope:
 
 Out of scope:
 
-- Third-party platforms and services (Vercel, Cloudflare, GitHub, email providers)
+- Third-party platforms and services (Vercel, Cloudflare, GitHub, email providers, Google Gemini Decisions API, QuickEmailVerification)
+- Vulnerabilities in third-party providers themselves; report those to the provider. Integration issues in this repository's code remain in scope.
 - Reports generated solely by automated scanners without a demonstrated impact
 - Missing security headers or best-practice suggestions without an exploitable issue
 

@@ -26,8 +26,6 @@ export function Contact() {
   const github = getProfile("github")
   const linkedin = getProfile("linkedin")
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
-  const [isVisible, setIsVisible] = useState(false)
-  const sectionRef = useRef<HTMLElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
   const turnstileRef = useRef<TurnstileInstance | undefined>(undefined)
   const lastHandledStateRef = useRef<ContactFormState | null>(null)
@@ -35,23 +33,6 @@ export function Contact() {
   const [token, setToken] = useState<string>("")
   const [captchaMessage, setCaptchaMessage] = useState<string | null>(null)
   const autoRetryUsedRef = useRef(false)
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true)
-        }
-      },
-      { threshold: 0.1 },
-    )
-
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current)
-    }
-
-    return () => observer.disconnect()
-  }, [])
 
   // Reset the single-use Turnstile token/widget after every action result.
   // On success also clear the form fields so a fresh message can be composed.
@@ -89,14 +70,11 @@ export function Contact() {
 
   return (
     <section
-      ref={sectionRef}
       id="contact"
       className="scroll-mt-24 py-20 px-4 sm:px-6 lg:px-8 bg-gray-950/50"
     >
       <div className="max-w-6xl mx-auto">
-        <div
-          className={`transition-all duration-1000 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
-        >
+        <div>
           <h2 className="text-3xl sm:text-4xl font-bold text-center mb-16 bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
             Get In Touch
           </h2>
