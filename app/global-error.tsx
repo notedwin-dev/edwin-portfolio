@@ -65,7 +65,7 @@ export default function GlobalError({
               </Link>
             </div>
             {error.digest && (
-              <p className="mt-6 text-xs text-gray-500">
+              <p className="mt-6 text-xs text-gray-400">
                 Error reference: {error.digest}
               </p>
             )}

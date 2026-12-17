@@ -214,6 +214,13 @@ export function CaseStudyMobileContents({
   };
 
   const scrollToTop = () => {
+    if (window.location.hash) {
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search
+      );
+    }
     window.scrollTo({
       top: 0,
       behavior: prefersReducedMotion() ? "auto" : "smooth",
@@ -248,7 +255,7 @@ export function CaseStudyMobileContents({
             type="button"
             onClick={scrollToTop}
             aria-label="Back to top"
-            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-gray-700 bg-gray-900/80 px-3 text-sm font-medium text-white transition-colors hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-gray-700 bg-gray-900/80 px-3 text-sm font-medium text-white transition-colors hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
           >
             <ArrowUp className="h-4 w-4" aria-hidden="true" />
             <span className="hidden xs:inline">Top</span>

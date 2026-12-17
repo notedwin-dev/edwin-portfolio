@@ -20,6 +20,13 @@ export function CaseStudyBackToTop() {
   if (!visible) return null;
 
   const handleClick = () => {
+    if (window.location.hash) {
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search
+      );
+    }
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;

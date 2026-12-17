@@ -404,7 +404,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         <div className="group rounded-xl border border-gray-800 bg-black/90 shadow-2xl backdrop-blur-md">
           <nav aria-label="Section navigation" className="p-1">
             {/* Pin/Unpin Button - Integrated at top */}
-            <div className="mb-1 flex justify-start border-b border-gray-700/30 p-2">
+            <div className="mb-1 flex justify-start border-b border-gray-700/30 px-0.5 py-1">
               <Button
                 type="button"
                 variant="ghost"
@@ -417,7 +417,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 }
                 aria-pressed={isPinned}
                 title={isPinned ? "Unpin sidebar" : "Pin sidebar"}
-                className="h-8 w-8 rounded border border-gray-600/50 bg-gray-800/50 p-0 text-gray-400 hover:bg-gray-700 hover:text-white"
+                className="h-11 w-11 rounded border border-gray-600/50 bg-gray-800/50 p-0 text-gray-400 hover:bg-gray-700 hover:text-white"
               >
                 {isPinned ? (
                   <PinOff className="h-3 w-3" aria-hidden="true" />
