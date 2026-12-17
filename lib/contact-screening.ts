@@ -374,13 +374,27 @@ async function classifyWithGemini(
   }
 }
 
+// Zero-cost local heuristic screening. Callers can run this before any
+// external verification (Turnstile/MX/email provider/AI) to reject obvious
+// spam without making network calls or consuming third-party quota.
+export function screenContactMessageHeuristically(
+  subject: string,
+  message: string
+): ScreeningDecision {
+  const heuristicReason = getHeuristicRejectionReason(subject, message)
+  if (heuristicReason) {
+    return { blocked: true, reason: heuristicReason, source: "heuristic" }
+  }
+  return { blocked: false, reason: null, source: "heuristic" }
+}
+
 export async function screenContactMessage(
   subject: string,
   message: string
 ): Promise<ScreeningDecision> {
-  const heuristicReason = getHeuristicRejectionReason(subject, message)
-  if (heuristicReason) {
-    return { blocked: true, reason: heuristicReason, source: "heuristic" }
+  const heuristic = screenContactMessageHeuristically(subject, message)
+  if (heuristic.blocked) {
+    return heuristic
   }
 
   const apiKey = getGeminiApiKey()

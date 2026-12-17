@@ -263,6 +263,94 @@ describe("email verification provider outcomes", () => {
     })
   })
 
+  it("fails open on transient invalid reasons instead of rejecting", async () => {
+    for (const reason of [
+      "timeout",
+      "no_connect",
+      "unavailable_smtp",
+      "temporarily_blocked",
+      "unexpected_error",
+    ]) {
+      stubProvider(
+        validPayload({ result: "invalid", reason, mx_record: "" })
+      )
+      await expect(verifyEmailDeliverability(TEST_EMAIL)).resolves.toEqual({
+        deliverable: true,
+        reason: "provider_unknown",
+      })
+
+      stubProvider(
+        validPayload({
+          result: "invalid",
+          reason,
+          mx_record: "mail.example.com",
+        })
+      )
+      await expect(verifyEmailDeliverability(TEST_EMAIL)).resolves.toEqual({
+        deliverable: true,
+        reason: "provider_unknown",
+      })
+    }
+  })
+
+  it("fails open on unrecognized invalid reasons", async () => {
+    stubProvider(
+      validPayload({ result: "invalid", reason: "new_provider_reason" })
+    )
+    await expect(verifyEmailDeliverability(TEST_EMAIL)).resolves.toEqual({
+      deliverable: true,
+      reason: "provider_unknown",
+    })
+  })
+
+  it("rejects invalid results with hard invalid reasons", async () => {
+    for (const reason of [
+      "invalid_email",
+      "invalid_domain",
+      "rejected_email",
+      "exceeded_storage",
+    ]) {
+      stubProvider(validPayload({ result: "invalid", reason }))
+      await expect(verifyEmailDeliverability(TEST_EMAIL)).resolves.toEqual({
+        deliverable: false,
+        reason: "invalid",
+      })
+    }
+
+    stubProvider(
+      validPayload({ result: "invalid", reason: "no_mx_record", mx_record: "" })
+    )
+    await expect(verifyEmailDeliverability(TEST_EMAIL)).resolves.toEqual({
+      deliverable: false,
+      reason: "no_mx",
+    })
+  })
+
+  it("maps string-valued QuickEmailVerification payload fields", async () => {
+    // Mirrors the provider's documented response shape (flags as strings).
+    stubProvider({
+      result: "invalid",
+      reason: "rejected_email",
+      disposable: "false",
+      accept_all: "false",
+      role: "false",
+      free: "false",
+      email: TEST_EMAIL,
+      user: "person",
+      domain: "example.com",
+      mx_record: "us2.mx1.mailhostbox.com",
+      mx_domain: "mailhostbox.com",
+      safe_to_send: "false",
+      did_you_mean: "",
+      success: "true",
+      message: "",
+    })
+    await expect(verifyEmailDeliverability(TEST_EMAIL)).resolves.toEqual({
+      deliverable: false,
+      reason: "invalid",
+    })
+  })
+
   it("allows unknown results conservatively", async () => {
     stubProvider(validPayload({ result: "unknown", reason: "timeout" }))
     await expect(verifyEmailDeliverability(TEST_EMAIL)).resolves.toEqual({
