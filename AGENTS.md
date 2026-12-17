@@ -5,13 +5,13 @@ Practical context for working in this repository. User-facing setup lives in [RE
 ## Stack and layout
 
 - Next.js 15 (App Router, pinned to `15.5.31`), React 19, TypeScript (strict), Tailwind CSS, shadcn/ui, Lucide icons.
-- Runtime/tooling: Node.js 22.12+ (see `engines` in `package.json`; CI runs Node 22) and pnpm (pinned via `packageManager`).
+- Runtime/tooling: Node.js 22.12+ (supported ranges: Node 22.12+, Node 24, Node 26+; see `engines` in `package.json`; CI runs Node 22) and pnpm (pinned via `packageManager`).
 - Content is data-driven through local modules, not a CMS:
   - `lib/site.ts` - canonical site URL/name/description, profile registry (`visible` and `sameAs` flags), Person and WebSite JSON-LD data. Single source of truth for URLs; do not hard-code profile URLs in components.
   - `lib/case-studies.ts` - case study types, content, `getCaseStudy`, `getCaseStudyUrl`. Case study routes and sitemap entries derive from `caseStudies`.
   - `lib/featured-projects.ts` - featured project cards and links.
 - Routes: `/` (`app/page.tsx`), `/projects` (`app/projects/page.tsx`), `/projects/[slug]` (`app/projects/[slug]/page.tsx`), `/api/github/repos`, and generated `/manifest.webmanifest` (`app/manifest.ts`). Contact form logic is in `app/actions.ts`.
-- Homepage sections are server-rendered data/components (`hero.tsx`, `about.tsx`, `official-profiles.tsx`, `skills.tsx`, `experience.tsx`, `recommendations.tsx`, `education.tsx`, `projects.tsx`, `footer.tsx`). `components/case-study-page.tsx`, `case-study-back-to-top.tsx`, `case-study-mobile-contents.tsx`, and `architecture-flow.tsx` support the case study routes.
+- Homepage sections are server-rendered data/components (`hero.tsx`, `about.tsx`, `official-profiles.tsx`, `skills.tsx`, `experience.tsx`, `recommendations.tsx`, `education.tsx`, `projects.tsx`, `footer.tsx`). `components/case-study-page.tsx`, `case-study-back-to-top.tsx`, and `case-study-mobile-contents.tsx` support the case study routes; `components/architecture-flow.tsx` renders the architecture diagram used by all four case studies.
 
 ## App Router and RSC guideline
 
@@ -30,19 +30,24 @@ Practical context for working in this repository. User-facing setup lives in [RE
 
 ## Contact form security pipeline
 
-`app/actions.ts` runs checks in this order; do not reorder casually:
+`app/actions.ts` runs the pipeline in this order; do not reorder casually:
 
 1. SMTP and Turnstile configuration check.
-2. Honeypot field (`website_url`).
-3. Best-effort in-memory rate limit (per IP and global; per serverless instance only).
-4. Required field, length, control-character, and email syntax validation.
-5. Local MX lookup (3s timeout).
-6. Optional QuickEmailVerification check (`lib/email-verification.ts`, `EMAIL_VALIDATION_API_KEY`, endpoint `https://api.quickemailverification.com/v1/verify`, 4s timeout). Free tier: 100 credits/day, daily reset, no card. Fails open when unconfigured/unavailable after syntax+MX; rejects clearly invalid/disposable/unsafe addresses and allows unknown/catch-all/role/free-provider addresses conservatively.
-7. Spam screening (`lib/contact-screening.ts`): high-precision heuristic prefilter, then optional Google Gemini Decisions API `choice` percentages plus classifier-manipulation check with explicit thresholds. Falls back to heuristics when `GEMINI_API_KEY` is absent or the API fails. `CONTACT_AI_DAILY_LIMIT` (default 1000) is a best-effort per-instance cap. Only subject and message are sent to Gemini.
-8. Turnstile verification. Screening and email checks run before Turnstile so invalid submissions do not consume the single-use captcha token.
-9. SMTP owner notification, then confirmation email scheduled with `after()`.
+2. Honeypot field (`website_url`); a filled value returns a fake success without recording attempts or calling external services.
+3. Client IP resolution and best-effort in-memory rate-limit check (per serverless instance only). Limit windows are 10 minutes: 5 attempts per IP and 60 verified submissions globally, with up to 1000 tracked IPs. Client IP headers are validated in order: first valid IP from `x-vercel-forwarded-for`, `cf-connecting-ip`, `x-real-ip`, then the rightmost hop of `x-forwarded-for`; invalid values are skipped and an unresolved IP uses the `unknown` bucket.
+4. Missing Turnstile token check: count the request in the per-IP attempt bucket and return before field validation or external calls.
+5. Required field, length, control-character (single-line fields reject CR/LF; message allows normal line breaks/tabs), and email syntax validation. These local failures are not counted in the rate-limit buckets.
+6. Zero-cost local heuristic spam screening (`screenContactMessageHeuristically` in `lib/contact-screening.ts`); obvious spam/outreach exits before paid/external calls and is not counted.
+7. Record the per-IP attempt (so bogus Turnstile tokens remain rate-limited), then verify Turnstile (10s timeout). The client resets the single-use widget after every action result.
+8. Only after Turnstile succeeds, check and record the global verified-submission quota. Missing/bogus tokens never consume this quota.
+9. Local MX lookup (3s timeout).
+10. Optional QuickEmailVerification check (`lib/email-verification.ts`, `EMAIL_VALIDATION_API_KEY`, endpoint `https://api.quickemailverification.com/v1/verify`, 4s timeout). Free tier: 100 credits/day, daily reset, no card. Fails open when unconfigured/unavailable or on transient/unrecognized provider reasons after syntax+MX; rejects clearly invalid/undeliverable, disposable, or unsafe addresses and allows unknown/catch-all/role/free-provider addresses conservatively.
+11. Optional Gemini spam screening (`lib/contact-screening.ts`) after local heuristic re-check: Google Gemini Decisions API `choice` percentages plus classifier-manipulation check with explicit thresholds. The per-instance daily AI budget (`CONTACT_AI_DAILY_LIMIT`, default 1000) is consumed only at this stage, after Turnstile and local screening. Falls back to heuristics when `GEMINI_API_KEY` is absent, the budget is exhausted, or the API fails. Only subject and message are sent to Gemini.
+12. SMTP owner notification, then confirmation email scheduled with `after()` (fire-and-forget fallback if `after()` throws).
 
-Privacy and logging: never log API keys, email addresses, or message content. The sender's email address is sent to QuickEmailVerification when configured; subject and message go to Gemini when configured; name and IP are not sent to either. The form's privacy note mentions Google Gemini and third-party email verification. Keep `README.md`, `.env.example`, and the form note aligned when changing providers or data flow. Never commit real keys; `.env.example` carries placeholders only.
+The in-memory rate limiter and Gemini daily budget are best-effort defense-in-depth per serverless instance only (not shared across instances/regions and reset on cold start or redeploy); Turnstile remains the primary bot gate.
+
+Privacy and logging: never log API keys, email addresses, or message content. Error logging uses `getSafeErrorMetadata()` (sanitized error name plus optional numeric SMTP response code 100-599) or HTTP status/generic error names; raw provider errors, response bodies, and submission content are not logged. The sender's email address is sent to QuickEmailVerification when configured; subject and message go to Gemini when configured; name and IP are not sent to either. The form's privacy note mentions Google Gemini and third-party email verification. Keep `README.md`, `.env.example`, and the form note aligned when changing providers or data flow. Never commit real keys; `.env.example` carries placeholders only.
 
 ## Quality gate
 
@@ -59,6 +64,6 @@ Privacy and logging: never log API keys, email addresses, or message content. Th
 - Never push directly to or force-push `main` or `staging`. Release bumps use `feature/release-vX.Y.Z` and are not done on feature branches; after release, sync `main` back via `feature/sync-staging-vX.Y.Z`. Full release flow: [CONTRIBUTING.md](CONTRIBUTING.md).
 - Commit with Conventional Commits, for example `docs(readme): ...` or `feat(projects): ...`.
 - Keep content factual. Do not publish confidential client information, private company source paths, private repository details, credentials, or unsupported metrics/claims in case studies or project cards.
-- Production `main` is v0.2.4. Unreleased Wave 2 work (on `staging` and in open Wave 2 pull requests) includes the AIMIS case study, dynamic OG cards, PWA manifest/icons, `/projects` structured data, the server-rendered homepage, the canonical SuDu.AI link, and test/smoke tooling. Do not claim these are live in production until a release is cut; keep `README.md`, `docs/seo-manual-checklist.md`, and PR notes accurate about staging vs production.
+- Production `main` is v0.2.4. Unreleased Wave 2/3 work on `staging` includes the AIMIS case study, dynamic OG cards (`/`, `/projects`, and case studies), PWA manifest/icons, `/api/` robots disallow, `/projects` `CollectionPage`/`BreadcrumbList` structured data, the server-rendered homepage, the canonical SuDu.AI link, test/smoke tooling, and Wave 3 fixes (contact submission ordering/logging and case study mobile UX/smoke check polish). Do not claim these are live in production until a release is cut; keep `README.md`, `docs/seo-manual-checklist.md`, and PR notes accurate about staging vs production.
 - Do not make deployment, DNS, external account, Google Search Console, or third-party service changes without explicit owner authorization.
 - Update docs, `.env.example`, and PR validation notes in the same PR as related code or config changes.

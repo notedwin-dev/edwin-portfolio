@@ -11,7 +11,7 @@ This audit records the baseline before any SEO or identity changes. It was produ
 ## Framework and tooling (at baseline)
 
 - Next.js `15.2.8` (App Router), React `19.1.0`, TypeScript `5.8.3`, Tailwind CSS `3.4.17`, shadcn/ui components. The currently released version is v0.2.4 on Next.js `15.5.31` with updated dependencies.
-- Scripts at baseline: `dev`, `build`, `start`, `lint` (`next lint`). There was no test script and no test files at baseline. Later work added `typecheck` and zero-warning `lint`, and the upcoming staging batch adds a Vitest `test` script. (Historical baseline, not current tooling.)
+- Scripts at baseline: `dev`, `build`, `start`, `lint` (`next lint`). There was no test script and no test files at baseline. Later work added `typecheck` and zero-warning `lint`, and the unreleased staging Wave 2 batch adds a Vitest `test` script. (Historical baseline, not current tooling; production v0.2.4 predates the test tooling.)
 - At baseline, `next.config.mjs` set `eslint.ignoreDuringBuilds` and `typescript.ignoreBuildErrors` to `true`; quality checks therefore relied on running `typecheck`, `lint`, and `build` explicitly. Those ignores were removed in later staging work (Wave 1), and releases now enforce ESLint and TypeScript during `next build` with zero-warning lint. Image remote patterns cover project-related external hosts.
 - Deployment target is not declared in the repo. Live response headers show Vercel (`x-vercel-cache`, `x-vercel-id`) behind Cloudflare (`server: cloudflare`, `cf-cache-status`, `cf-ray`). DNS and platform configuration are outside the repository.
 
