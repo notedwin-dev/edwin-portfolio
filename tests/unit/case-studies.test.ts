@@ -1,0 +1,148 @@
+import { existsSync } from "node:fs"
+import path from "node:path"
+import { describe, expect, it } from "vitest"
+import {
+  GITHUB_PROFILE_URL,
+  caseStudies,
+  getCaseStudy,
+  getCaseStudyUrl,
+} from "@/lib/case-studies"
+import { SITE_URL, getProfile } from "@/lib/site"
+
+const EXPECTED_SLUGS = ["zenfinance", "aimis", "sudu-ai", "miss-valentina"]
+const VALID_STATUS_TONES = ["private", "archived", "public"]
+const VALID_LINK_KINDS = ["external", "internal", "download", "email"]
+const KNOWN_INTERNAL_ROUTES = new Set(["/", "/projects"])
+
+function isKnownInternalHref(href: string): boolean {
+  const [pathname] = href.split(/[?#]/)
+  if (KNOWN_INTERNAL_ROUTES.has(pathname)) return true
+  if (EXPECTED_SLUGS.some((slug) => pathname === `/projects/${slug}`)) return true
+  // Static files served from `public/` must exist on disk.
+  if (!pathname.startsWith("/")) return false
+  return existsSync(path.join(process.cwd(), "public", pathname.replace(/^\//, "")))
+}
+
+describe("case study content", () => {
+  it("contains exactly the four published case studies", () => {
+    expect(caseStudies.map((study) => study.slug)).toEqual(EXPECTED_SLUGS)
+  })
+
+  it("uses unique kebab-case slugs", () => {
+    const slugs = caseStudies.map((study) => study.slug)
+    expect(new Set(slugs).size).toBe(slugs.length)
+    for (const slug of slugs) {
+      expect(slug).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+    }
+  })
+
+  it("has unique meta titles and descriptions within sane lengths", () => {
+    const titles = caseStudies.map((study) => study.metaTitle)
+    const descriptions = caseStudies.map((study) => study.metaDescription)
+    expect(new Set(titles).size).toBe(titles.length)
+    expect(new Set(descriptions).size).toBe(descriptions.length)
+
+    for (const study of caseStudies) {
+      expect(study.metaTitle.length).toBeGreaterThan(10)
+      expect(study.metaTitle.length).toBeLessThanOrEqual(100)
+      expect(study.metaDescription.length).toBeGreaterThanOrEqual(50)
+      expect(study.metaDescription.length).toBeLessThanOrEqual(220)
+    }
+  })
+
+  it("fills every required metadata and content field", () => {
+    for (const study of caseStudies) {
+      expect(study.name.trim().length).toBeGreaterThan(0)
+      expect(study.category.trim().length).toBeGreaterThan(0)
+      expect(study.title.trim().length).toBeGreaterThan(0)
+      expect(study.summary.trim().length).toBeGreaterThan(0)
+      expect(study.role.trim().length).toBeGreaterThan(0)
+      expect(study.dates.trim().length).toBeGreaterThan(0)
+      expect(study.statusLabel.trim().length).toBeGreaterThan(0)
+      expect(study.statusDetail.trim().length).toBeGreaterThan(0)
+      expect(study.sourceLabel.trim().length).toBeGreaterThan(0)
+      expect(study.sourceDetail.trim().length).toBeGreaterThan(0)
+      expect(study.disclosure.trim().length).toBeGreaterThan(0)
+      expect(VALID_STATUS_TONES).toContain(study.statusTone)
+      expect(study.technologies.length).toBeGreaterThan(0)
+      expect(study.sources.length).toBeGreaterThan(0)
+      expect(study.overview.id).toBe("overview")
+      expect(study.overview.heading.trim().length).toBeGreaterThan(0)
+      expect(study.status.id).toBe("status")
+      expect(study.status.heading.trim().length).toBeGreaterThan(0)
+      expect(study.contributions.heading.trim().length).toBeGreaterThan(0)
+      expect(study.contributions.individual.items.length).toBeGreaterThan(0)
+      expect(study.contributions.team.items.length).toBeGreaterThan(0)
+      expect(study.sections.length).toBeGreaterThan(0)
+    }
+  })
+
+  it("has unique section ids within each study", () => {
+    for (const study of caseStudies) {
+      const ids = [study.overview, ...study.sections, study.status].map(
+        (section) => section.id
+      )
+      expect(new Set(ids).size).toBe(ids.length)
+      for (const id of ids) {
+        expect(id).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+      }
+    }
+  })
+
+  it("references only valid, non-self related slugs without duplicates", () => {
+    const slugSet = new Set(EXPECTED_SLUGS)
+    for (const study of caseStudies) {
+      expect(new Set(study.related).size).toBe(study.related.length)
+      for (const relatedSlug of study.related) {
+        expect(slugSet.has(relatedSlug)).toBe(true)
+        expect(relatedSlug).not.toBe(study.slug)
+      }
+    }
+  })
+
+  it("uses valid link kinds and resolves internal links to known routes or files", () => {
+    for (const study of caseStudies) {
+      for (const link of study.links) {
+        expect(VALID_LINK_KINDS).toContain(link.kind)
+        expect(link.href.trim().length).toBeGreaterThan(0)
+        if (link.kind === "external") {
+          const url = new URL(link.href)
+          expect(url.protocol).toBe("https:")
+        }
+        if (link.kind === "internal" || link.kind === "download") {
+          expect(link.href.startsWith("/")).toBe(true)
+          expect(isKnownInternalHref(link.href)).toBe(true)
+        }
+      }
+    }
+  })
+
+  it("never references the legacy notedwin.codes domain", () => {
+    const serialized = JSON.stringify(caseStudies)
+    expect(serialized).not.toContain("notedwin.codes")
+  })
+
+  it("does not expose old Discord invite/OAuth links or GitBook for Miss Valentina", () => {
+    const missValentina = getCaseStudy("miss-valentina")
+    expect(missValentina).toBeDefined()
+    const serialized = JSON.stringify(missValentina)
+    expect(serialized).not.toMatch(/discord(?:app)?\.(?:gg|com)\/(?:invite|oauth2)/i)
+    expect(serialized).not.toMatch(/discord\.com\/api\/oauth2/i)
+    expect(serialized).not.toMatch(/discord\.gg/i)
+    expect(serialized).not.toMatch(/gitbook\.(?:com|io|org)/i)
+  })
+
+  it("resolves studies and canonical URLs via helpers", () => {
+    for (const slug of EXPECTED_SLUGS) {
+      const study = getCaseStudy(slug)
+      expect(study?.slug).toBe(slug)
+      expect(getCaseStudyUrl(slug)).toBe(`${SITE_URL}/projects/${slug}`)
+    }
+    expect(getCaseStudy("does-not-exist")).toBeUndefined()
+  })
+
+  it("derives the GitHub profile URL from the shared profile registry", () => {
+    expect(GITHUB_PROFILE_URL).toBe(getProfile("github").url)
+    expect(GITHUB_PROFILE_URL).toBe("https://github.com/notedwin-dev")
+  })
+})

@@ -1,9 +1,9 @@
 import type React from "react"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { Inter } from "next/font/google"
 import "./globals.css"
 import {
-  DEFAULT_OG_IMAGE,
+  PERSON_ID,
   PERSON_JSON_LD,
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -65,20 +65,31 @@ export const metadata: Metadata = {
     url: `${SITE_URL}/`,
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: [DEFAULT_OG_IMAGE],
-  },
-  icons: {
-    icon: "/images/icon.ico",
   },
 }
 
+export const viewport: Viewport = {
+  themeColor: "#0a0a0a",
+}
+
 const personJsonLd = JSON.stringify(PERSON_JSON_LD).replace(/</g, "\\u003c")
+
+const websiteJsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": `${SITE_URL}/#website`,
+  name: SITE_NAME,
+  alternateName: "NotEdwin",
+  url: `${SITE_URL}/`,
+  description: SITE_DESCRIPTION,
+  inLanguage: "en",
+  creator: { "@id": PERSON_ID },
+}).replace(/</g, "\\u003c")
 
 export default function RootLayout({
   children,
@@ -87,13 +98,14 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="scroll-smooth">
-      <head>
-        <link rel="dns-prefetch" href="//fonts.googleapis.com" />
-      </head>
       <body className={inter.className}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: personJsonLd }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: websiteJsonLd }}
         />
         {children}
       </body>

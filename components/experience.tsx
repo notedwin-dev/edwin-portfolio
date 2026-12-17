@@ -1,31 +1,8 @@
-"use client"
-
-import { useEffect, useRef, useState } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Calendar, MapPin, Code, Zap } from "lucide-react"
 
 export function Experience() {
-  const [isVisible, setIsVisible] = useState(false)
-  const sectionRef = useRef<HTMLElement>(null)
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true)
-        }
-      },
-      { threshold: 0.1 },
-    )
-
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current)
-    }
-
-    return () => observer.disconnect()
-  }, [])
-
   const experiences = [
     {
       title: "Backend Developer Intern",
@@ -48,27 +25,33 @@ export function Experience() {
       ],
     },
     {
-      title: "Full Stack Developer (Contract)",
-      company: "A Serious Company",
-      location: "Bandar Sri Petaling, Malaysia",
-      period: "Apr 2024 – Jan 2025",
+      title: "Full Stack Developer",
+      company: "SuDu AI (formerly A Serious Company)",
+      location: "Kuala Lumpur, Malaysia",
+      period: "Apr 2024 – Feb 2025",
       description:
-        "Led the development of SuDu.AI v2, an AI-powered ERP integrated with SQL Accounting Software. Collaborated with stakeholders, managed a dev team, and delivered scalable, production-ready features.",
+        "Worked across part-time, internship, and full-time contract roles on SuDu.AI, an AI-powered ERP integrated with SQL Accounting Software. Contributed to the production-ready v1 release and led 1 of 3 development teams building SuDu.AI v2.",
       highlights: [
-        "Led a team of developers, reviewed code, and mentored interns",
-        "Refactored backend to TypeScript and improved frontend performance by 30%",
-        "Built reusable Vue.js components and custom Express.js middleware",
-        "Implemented secure user auth with RBAC and optimized PostgreSQL queries",
-        "Set up CI/CD pipelines, improving deployment speed and reliability",
+        "Led 1 of 3 development teams building SuDu.AI v2; established coding standards and mentored interns and junior developers",
+        "Refactored 20 backend modules (175 files) from JavaScript to TypeScript using MVC architecture",
+        "Implemented a caching system and optimised API calls, reducing page load time by 90% and speeding up a large API response from 3s to 225ms",
+        "Collaborated with developers and QA to resolve 227 bugs before the SuDu.AI v1 release, and built the PWA version with the UI/UX designer and business analyst",
+        "Developed Vue.js frontends (Bootstrap early on, Tailwind CSS later) and Node.js/Express.js backend services for core ERP modules",
       ],
       technologies: [
         "Vue.js",
+        "Tailwind CSS",
+        "JavaScript",
         "TypeScript",
+        "Node.js",
         "Express.js",
         "Prisma ORM",
         "PostgreSQL",
         "Redis",
-        "TailwindCSS",
+        "Docker",
+        "AWS Lightsail",
+        "AWS S3",
+        "Git",
       ],
     },
     {
@@ -77,9 +60,9 @@ export function Experience() {
       location: "Remote",
       period: "Aug 2021 – 2024",
       description:
-        "Seleted as an Autocode Community Hero to help moderate Discord support channels and assist community members. Part of a staff-picked volunteer program for professionals passionate about helping others learn and grow in the developer community.",
+        "Selected as an Autocode Community Hero to help moderate Discord support channels and assist community members. Part of a staff-picked volunteer program for professionals passionate about helping others learn and grow in the developer community.",
       highlights: [
-        "Helped over 250+ community members monthly, from all different skill levels, with their Autocode projects and questions",
+        "Helped community members of all skill levels with their Autocode projects and questions",
         "Answered coding questions and provided constructive feedback",
         "Contributed code snippets and open source 'App' repositories",
         "Reviewed community snippets and 'Apps' on behalf of Autocode staff",
@@ -97,11 +80,9 @@ export function Experience() {
   ];
 
   return (
-    <section ref={sectionRef} id="experience" className="py-20 px-4 sm:px-6 lg:px-8 bg-gray-950/50">
+    <section id="experience" className="py-20 px-4 sm:px-6 lg:px-8 bg-gray-950/50">
       <div className="max-w-6xl mx-auto">
-        <div
-          className={`transition-all duration-1000 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
-        >
+        <div>
           <h2 className="text-3xl sm:text-4xl font-bold text-center mb-16 bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
             Work Experience
           </h2>

@@ -2,23 +2,26 @@ import Link from "next/link";
 import {
   Archive,
   ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   Calendar,
   CheckCircle2,
-  ChevronDown,
   FileText,
   Globe,
-  List,
   Lock,
   Mail,
   User,
 } from "lucide-react";
 import { ArchitectureFlowDiagram } from "@/components/architecture-flow";
+import { CaseStudyBackToTop } from "@/components/case-study-back-to-top";
+import { CaseStudyMobileContents } from "@/components/case-study-mobile-contents";
+import { InnerSiteHeader } from "@/components/inner-site-header";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { SiteFooter } from "@/components/site-footer";
 import { cn } from "@/lib/utils";
 import {
+  caseStudies,
   getCaseStudy,
   type CaseStudy,
   type ContentSection,
@@ -26,6 +29,10 @@ import {
 } from "@/lib/case-studies";
 
 const CONTACT_EMAIL = "hi@notedwin.dev";
+
+// Section scroll offsets are handled once by the scroll-padding-top override
+// for [data-case-study-page] in app/globals.css.
+const SECTION_SCROLL_CLASS = "outline-none";
 
 const statusToneClasses: Record<CaseStudy["statusTone"], string> = {
   private: "border-sky-500/40 bg-sky-500/10 text-sky-200",
@@ -109,10 +116,10 @@ function SectionBody({ section }: { section: ContentSection }) {
               className="flex items-start gap-3 text-base leading-relaxed text-gray-300"
             >
               <CheckCircle2
-                className="mt-1 h-4 w-4 shrink-0 text-gray-500"
+                className="mt-1 h-4 w-4 shrink-0 text-gray-400"
                 aria-hidden="true"
               />
-              <span>{bullet}</span>
+              <span className="min-w-0">{bullet}</span>
             </li>
           ))}
         </ul>
@@ -137,7 +144,7 @@ function SectionBody({ section }: { section: ContentSection }) {
       )}
 
       {section.note && (
-        <p className="rounded-xl border border-gray-800 bg-gray-900/40 p-4 text-sm leading-relaxed text-gray-400">
+        <p className="rounded-xl border border-gray-800 bg-gray-900/40 p-4 text-sm leading-relaxed text-gray-300">
           {section.note}
         </p>
       )}
@@ -155,8 +162,9 @@ function ContentBlock({
   return (
     <section
       id={section.id}
+      tabIndex={-1}
       aria-labelledby={`${section.id}-heading`}
-      className="scroll-mt-24 space-y-4"
+      className={cn(SECTION_SCROLL_CLASS, "space-y-4")}
     >
       <h2
         id={`${section.id}-heading`}
@@ -190,11 +198,40 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
     })),
     { id: study.status.id, label: "Current status" },
     { id: "links", label: "Links & related work" },
+    { id: "sources", label: "Sources & disclosure" },
   ];
 
   const relatedStudies = study.related
     .map((slug) => getCaseStudy(slug))
     .filter((related): related is CaseStudy => Boolean(related));
+
+  const studyIndex = caseStudies.findIndex((item) => item.slug === study.slug);
+  const previousStudy =
+    caseStudies.length > 1 && studyIndex >= 0
+      ? caseStudies[(studyIndex - 1 + caseStudies.length) % caseStudies.length]
+      : undefined;
+  const nextStudy =
+    caseStudies.length > 1 && studyIndex >= 0
+      ? caseStudies[(studyIndex + 1) % caseStudies.length]
+      : undefined;
+
+  const statusMentionsSource = study.statusLabel
+    .toLowerCase()
+    .includes(study.sourceLabel.toLowerCase());
+
+  const metricCount = study.metrics?.length ?? 0;
+  const metricsGridClass =
+    metricCount <= 1
+      ? "grid-cols-1"
+      : metricCount === 2
+        ? "grid-cols-1 sm:grid-cols-2"
+        : metricCount === 3
+          ? "grid-cols-1 sm:grid-cols-3"
+          : "grid-cols-1 sm:grid-cols-2";
+  const metricValueClass =
+    metricCount === 3
+      ? "text-2xl lg:text-3xl"
+      : "text-2xl sm:text-3xl";
 
   const StatusIcon =
     study.statusTone === "archived"
@@ -202,10 +239,9 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
       : study.statusTone === "public"
         ? Globe
         : Lock;
-  const SourceIcon = study.statusTone === "public" ? Globe : Lock;
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div data-case-study-page className="min-h-screen bg-black text-white">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-black"
@@ -213,13 +249,19 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
         Skip to content
       </a>
 
-      <main id="main-content" className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-14 lg:px-8">
-        <nav aria-label="Breadcrumb" className="mb-6 sm:mb-8">
-          <ol className="flex flex-wrap items-center gap-2 text-sm text-gray-400">
+      <InnerSiteHeader active="projects" />
+
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto max-w-6xl px-4 pb-12 pt-6 focus:outline-none sm:px-6 sm:pb-16 sm:pt-10 lg:px-8"
+      >
+        <nav aria-label="Breadcrumb" className="mb-4 sm:mb-6">
+          <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-400">
             <li>
               <Link
                 href="/"
-                className="transition-colors hover:text-white"
+                className="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-white"
               >
                 Home
               </Link>
@@ -228,13 +270,16 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
             <li>
               <Link
                 href="/projects"
-                className="transition-colors hover:text-white"
+                className="inline-flex min-h-11 items-center transition-colors hover:text-white"
               >
                 Projects
               </Link>
             </li>
             <li aria-hidden="true">/</li>
-            <li aria-current="page" className="text-gray-200">
+            <li
+              aria-current="page"
+              className="inline-flex min-h-11 items-center text-gray-200"
+            >
               {study.name}
             </li>
           </ol>
@@ -249,12 +294,14 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
               >
                 {study.statusLabel}
               </Badge>
-              <Badge
-                variant="outline"
-                className="border-gray-700 bg-gray-900 text-gray-300"
-              >
-                Source access: {study.sourceLabel}
-              </Badge>
+              {!statusMentionsSource && (
+                <Badge
+                  variant="outline"
+                  className="border-gray-700 bg-gray-900 text-gray-300"
+                >
+                  Source access: {study.sourceLabel}
+                </Badge>
+              )}
             </div>
 
             <h1 className="mb-3 text-[1.75rem] font-bold leading-tight tracking-tight text-white sm:mb-4 sm:text-4xl lg:text-5xl">
@@ -264,9 +311,9 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
               {study.summary}
             </p>
 
-            <dl className="mt-7 grid grid-cols-1 gap-3.5 rounded-xl border border-gray-800 bg-gray-900/50 p-4 sm:mt-8 sm:grid-cols-2 sm:gap-4 sm:p-5 lg:grid-cols-4">
+            <dl className="mt-7 grid grid-cols-1 gap-3.5 rounded-xl border border-gray-800 bg-gray-900/50 p-4 sm:mt-8 sm:grid-cols-2 sm:gap-4 sm:p-5">
               <div>
-                <dt className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                <dt className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
                   <User className="h-3.5 w-3.5" aria-hidden="true" />
                   Role
                 </dt>
@@ -275,33 +322,15 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                 </dd>
               </div>
               <div>
-                <dt className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                <dt className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
                   <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                   Dates
                 </dt>
                 <dd className="text-sm leading-relaxed text-gray-200">
                   {study.dates}
                   {study.location ? (
-                    <span className="block text-gray-400">{study.location}</span>
+                    <span className="block text-gray-300">{study.location}</span>
                   ) : null}
-                </dd>
-              </div>
-              <div>
-                <dt className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                  <StatusIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                  Status
-                </dt>
-                <dd className="text-sm leading-relaxed text-gray-200">
-                  {study.statusLabel}
-                </dd>
-              </div>
-              <div>
-                <dt className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                  <SourceIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                  Source access
-                </dt>
-                <dd className="text-sm leading-relaxed text-gray-200">
-                  {study.sourceLabel}
                 </dd>
               </div>
             </dl>
@@ -313,7 +342,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                   link={link}
                   className={cn(
                     buttonVariants({ variant: "outline", size: "sm" }),
-                    "min-h-11 w-full justify-start border-gray-600 bg-transparent px-4 text-left text-white hover:bg-white hover:text-black sm:w-auto"
+                    "h-auto min-h-11 w-full justify-start whitespace-normal border-gray-600 bg-transparent px-4 py-2 text-left leading-snug text-white hover:bg-white hover:text-black sm:w-auto"
                   )}
                 />
               ))}
@@ -321,10 +350,10 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                 href="/#contact"
                 className={cn(
                   buttonVariants({ variant: "outline", size: "sm" }),
-                  "min-h-11 w-full justify-start border-gray-700 bg-gray-900 px-4 text-left text-gray-100 hover:bg-gray-800 hover:text-white sm:w-auto"
+                  "h-auto min-h-11 w-full justify-start whitespace-normal border-gray-700 bg-gray-900 px-4 py-2 text-left leading-snug text-gray-100 hover:bg-gray-800 hover:text-white sm:w-auto"
                 )}
               >
-                <Mail className="h-4 w-4" aria-hidden="true" />
+                <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
                 Contact Edwin about this work
               </Link>
             </div>
@@ -332,57 +361,26 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
             {study.statusTone === "archived" && (
               <p className="mt-5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm leading-relaxed text-amber-100 sm:mt-6">
                 <strong className="font-semibold">Archived project:</strong>{" "}
-                the bot is currently offline and no longer maintained. The
-                source repository is private, and no live demo or public
-                repository exists for this project.
+                the bot is offline and no longer maintained. The source is
+                private, and there is no live demo or public repository.
               </p>
             )}
           </header>
 
-          <div className="mt-6 lg:hidden">
-            <details className="group rounded-xl border border-gray-800 bg-gray-900/50">
-              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 [&::-webkit-details-marker]:hidden">
-                <span className="flex items-center gap-2">
-                  <List className="h-4 w-4 text-gray-400" aria-hidden="true" />
+          <CaseStudyMobileContents items={tocItems} studyName={study.name} />
+
+          <div className="mt-6 grid grid-cols-1 gap-8 sm:mt-8 lg:mt-10 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10">
+            <aside className="hidden lg:sticky lg:top-20 lg:block lg:self-start">
+              <nav aria-label="On this page">
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-400">
                   On this page
-                </span>
-                <ChevronDown
-                  className="h-4 w-4 text-gray-400 transition-transform duration-200 group-open:rotate-180"
-                  aria-hidden="true"
-                />
-              </summary>
-              <nav
-                aria-label="Case study sections"
-                className="border-t border-gray-800 px-4 py-1.5"
-              >
-                <ul className="divide-y divide-gray-800/80">
+                </p>
+                <ul className="flex flex-col gap-0.5">
                   {tocItems.map((item) => (
                     <li key={item.id}>
                       <a
                         href={`#${item.id}`}
-                        className="flex min-h-11 items-center py-2 text-sm text-gray-300 transition-colors hover:text-white focus-visible:text-white focus-visible:outline-none"
-                      >
-                        {item.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            </details>
-          </div>
-
-          <div className="mt-8 grid grid-cols-1 gap-8 lg:mt-10 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10">
-            <aside className="hidden lg:sticky lg:top-8 lg:block lg:self-start">
-              <nav aria-label="On this page">
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                  On this page
-                </p>
-                <ul className="flex flex-col gap-1">
-                  {tocItems.map((item) => (
-                    <li key={item.id} className="border-l border-gray-800">
-                      <a
-                        href={`#${item.id}`}
-                        className="block py-1.5 pl-4 text-sm leading-snug text-gray-400 transition-colors hover:text-white"
+                        className="flex min-h-11 items-center rounded-r-md border-l border-gray-800 py-1.5 pl-4 text-sm leading-snug text-gray-300 transition-colors hover:border-gray-500 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400"
                       >
                         {item.label}
                       </a>
@@ -395,8 +393,9 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
             <div className="min-w-0 space-y-10 sm:space-y-12">
               <section
                 id={study.overview.id}
+                tabIndex={-1}
                 aria-labelledby={`${study.overview.id}-heading`}
-                className="scroll-mt-24 space-y-4"
+                className={cn(SECTION_SCROLL_CLASS, "space-y-4")}
               >
                 <h2
                   id={`${study.overview.id}-heading`}
@@ -410,8 +409,9 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
               {study.metrics && (
                 <section
                   id="outcomes-snapshot"
+                  tabIndex={-1}
                   aria-labelledby="outcomes-snapshot-heading"
-                  className="scroll-mt-24 space-y-4"
+                  className={cn(SECTION_SCROLL_CLASS, "space-y-4")}
                 >
                   <h2
                     id="outcomes-snapshot-heading"
@@ -419,19 +419,24 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                   >
                     Outcome snapshot
                   </h2>
-                  <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                  <div className={cn("grid gap-3 sm:gap-4", metricsGridClass)}>
                     {study.metrics.map((metric) => (
                       <div
                         key={metric.label}
-                        className="rounded-xl border border-gray-800 bg-gray-900/50 p-4 sm:p-5"
+                        className="flex min-w-0 flex-col rounded-xl border border-gray-800 bg-gray-900/50 p-4 sm:p-5"
                       >
-                        <p className="text-2xl font-bold leading-tight tracking-tight text-white sm:text-3xl">
+                        <p
+                          className={cn(
+                            "break-words font-bold leading-tight tracking-tight text-white text-balance",
+                            metricValueClass
+                          )}
+                        >
                           {metric.value}
                         </p>
                         <p className="mt-1.5 text-[13px] leading-relaxed text-gray-300 sm:mt-2 sm:text-sm">
                           {metric.label}
                         </p>
-                        <p className="mt-2.5 text-[11px] font-medium uppercase leading-snug tracking-wide text-gray-500 sm:mt-3 sm:text-xs">
+                        <p className="mt-auto pt-2.5 text-[11px] font-medium uppercase leading-snug tracking-wide text-gray-400 sm:pt-3 sm:text-xs">
                           {metric.attribution}
                         </p>
                       </div>
@@ -443,8 +448,9 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
               {study.timeline && (
                 <section
                   id="timeline"
+                  tabIndex={-1}
                   aria-labelledby="timeline-heading"
-                  className="scroll-mt-24 space-y-4"
+                  className={cn(SECTION_SCROLL_CLASS, "space-y-4")}
                 >
                   <h2
                     id="timeline-heading"
@@ -479,10 +485,10 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                               className="flex items-start gap-3 text-sm leading-relaxed text-gray-300 sm:text-base"
                             >
                               <span
-                                className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gray-500"
+                                className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gray-400"
                                 aria-hidden="true"
                               />
-                              <span>{point}</span>
+                              <span className="min-w-0">{point}</span>
                             </li>
                           ))}
                         </ul>
@@ -494,8 +500,9 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
 
               <section
                 id="contributions"
+                tabIndex={-1}
                 aria-labelledby="contributions-heading"
-                className="scroll-mt-24 space-y-4"
+                className={cn(SECTION_SCROLL_CLASS, "space-y-4")}
               >
                 <h2
                   id="contributions-heading"
@@ -520,10 +527,10 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                           className="flex items-start gap-3 text-sm leading-relaxed text-gray-300 sm:text-base"
                         >
                           <CheckCircle2
-                            className="mt-1 h-4 w-4 shrink-0 text-gray-500"
+                            className="mt-1 h-4 w-4 shrink-0 text-gray-400"
                             aria-hidden="true"
                           />
-                          <span>{item}</span>
+                          <span className="min-w-0">{item}</span>
                         </li>
                       ))}
                     </ul>
@@ -539,10 +546,10 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                           className="flex items-start gap-3 text-sm leading-relaxed text-gray-300 sm:text-base"
                         >
                           <span
-                            className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gray-500"
+                            className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gray-400"
                             aria-hidden="true"
                           />
-                          <span>{item}</span>
+                          <span className="min-w-0">{item}</span>
                         </li>
                       ))}
                     </ul>
@@ -552,8 +559,9 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
 
               <section
                 id="stack"
+                tabIndex={-1}
                 aria-labelledby="stack-heading"
-                className="scroll-mt-24 space-y-4"
+                className={cn(SECTION_SCROLL_CLASS, "space-y-4")}
               >
                 <h2
                   id="stack-heading"
@@ -590,8 +598,9 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
 
               <section
                 id={study.status.id}
+                tabIndex={-1}
                 aria-labelledby={`${study.status.id}-heading`}
-                className="scroll-mt-24 space-y-4"
+                className={cn(SECTION_SCROLL_CLASS, "space-y-4")}
               >
                 <h2
                   id={`${study.status.id}-heading`}
@@ -642,8 +651,9 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
 
               <section
                 id="links"
+                tabIndex={-1}
                 aria-labelledby="links-heading"
-                className="scroll-mt-24 space-y-4"
+                className={cn(SECTION_SCROLL_CLASS, "space-y-4")}
               >
                 <h2
                   id="links-heading"
@@ -660,10 +670,10 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                     >
                       <ResourceAnchor
                         link={link}
-                        className="inline-flex items-center gap-2 break-words text-sm font-semibold text-white underline decoration-gray-600 underline-offset-4 transition-colors hover:text-gray-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 sm:text-base"
+                        className="inline-flex min-h-11 items-center gap-2 break-words py-1 text-sm font-semibold text-white underline decoration-gray-600 underline-offset-4 transition-colors hover:text-gray-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 sm:text-base"
                       />
                       {link.description && (
-                        <p className="mt-1 text-sm text-gray-400">
+                        <p className="mt-1 text-sm leading-relaxed text-gray-400">
                           {link.description}
                         </p>
                       )}
@@ -683,10 +693,10 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                             href={`/projects/${related.slug}`}
                             className="group block h-full rounded-xl border border-gray-800 bg-gray-900/50 p-4 transition-colors hover:bg-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 sm:p-5"
                           >
-                            <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-gray-500 sm:text-xs">
+                            <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-gray-400 sm:text-xs">
                               {related.category}
                             </span>
-                            <span className="mb-2 block text-base font-semibold text-white group-hover:text-gray-200 sm:text-lg">
+                            <span className="mb-2 block min-h-11 content-center text-base font-semibold text-white group-hover:text-gray-200 sm:text-lg">
                               {related.name}
                             </span>
                             <span className="block text-sm leading-relaxed text-gray-400">
@@ -702,7 +712,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                 <p className="text-sm text-gray-400">
                   <Link
                     href="/projects"
-                    className="font-medium text-gray-200 underline decoration-gray-600 underline-offset-4 transition-colors hover:text-white"
+                    className="inline-flex min-h-11 items-center font-medium text-gray-200 underline decoration-gray-600 underline-offset-4 transition-colors hover:text-white"
                   >
                     Browse all projects and case studies
                   </Link>
@@ -749,7 +759,11 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
 
               <details
                 id="sources"
-                className="group scroll-mt-24 rounded-xl border border-gray-800 bg-gray-900/40 p-4"
+                tabIndex={-1}
+                className={cn(
+                  SECTION_SCROLL_CLASS,
+                  "group rounded-xl border border-gray-800 bg-gray-900/40 p-4"
+                )}
               >
                 <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-md text-base font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400">
                   Sources &amp; disclosure
@@ -787,17 +801,59 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
           </div>
         </article>
 
-        <div className="mt-10 border-t border-gray-800 pt-5 sm:mt-12 sm:pt-6">
-          <Link
-            href="/projects"
-            className="inline-flex min-h-11 items-center gap-2 text-sm text-gray-400 transition-colors hover:text-white"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Back to projects and case studies
-          </Link>
+        <div className="mt-10 border-t border-gray-800 pt-6 sm:mt-12 sm:pt-8">
+          {(previousStudy || nextStudy) && (
+            <nav aria-label="More case studies" className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+              {previousStudy && (
+                <Link
+                  href={`/projects/${previousStudy.slug}`}
+                  className="group flex min-h-11 h-full flex-col gap-1.5 rounded-xl border border-gray-800 bg-gray-900/50 p-4 transition-colors hover:border-gray-700 hover:bg-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 sm:p-5"
+                >
+                  <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
+                    <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    Previous case study
+                  </span>
+                  <span className="text-base font-semibold text-white group-hover:text-gray-200 sm:text-lg">
+                    {previousStudy.name}
+                  </span>
+                  <span className="line-clamp-2 text-sm leading-relaxed text-gray-400">
+                    {previousStudy.summary}
+                  </span>
+                </Link>
+              )}
+              {nextStudy && (
+                <Link
+                  href={`/projects/${nextStudy.slug}`}
+                  className="group flex min-h-11 h-full flex-col gap-1.5 rounded-xl border border-gray-800 bg-gray-900/50 p-4 transition-colors hover:border-gray-700 hover:bg-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 sm:p-5 sm:col-start-2 sm:items-end sm:text-right"
+                >
+                  <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
+                    Next case study
+                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </span>
+                  <span className="text-base font-semibold text-white group-hover:text-gray-200 sm:text-lg">
+                    {nextStudy.name}
+                  </span>
+                  <span className="line-clamp-2 text-sm leading-relaxed text-gray-400">
+                    {nextStudy.summary}
+                  </span>
+                </Link>
+              )}
+            </nav>
+          )}
+
+          <div className={cn(previousStudy || nextStudy ? "mt-5" : "")}>
+            <Link
+              href="/projects"
+              className="inline-flex min-h-11 items-center gap-2 text-sm text-gray-400 transition-colors hover:text-white"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Back to projects and case studies
+            </Link>
+          </div>
         </div>
       </main>
 
+      <CaseStudyBackToTop />
       <SiteFooter />
     </div>
   );
