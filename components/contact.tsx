@@ -13,11 +13,18 @@ import { getProfile } from "@/lib/site"
 
 const FIELD_FOCUS_TOP_OFFSET = 96
 
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches
+}
+
 function handleFieldFocus(event: FocusEvent<HTMLElement>) {
   const element = event.currentTarget
   window.requestAnimationFrame(() => {
     if (element.getBoundingClientRect().top < FIELD_FOCUS_TOP_OFFSET) {
-      element.scrollIntoView({ behavior: "smooth", block: "center" })
+      element.scrollIntoView({
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+        block: "center",
+      })
     }
   })
 }

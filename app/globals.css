@@ -125,6 +125,16 @@ body {
   html {
     scroll-padding-top: 5rem;
   }
+  /* Case study pages have a sticky header plus a mobile contents bar, so the
+     container-level scroll padding is the single source of anchor offset. */
+  html:has([data-case-study-page]) {
+    scroll-padding-top: 8rem;
+  }
+  @media (min-width: 1024px) {
+    html:has([data-case-study-page]) {
+      scroll-padding-top: 6rem;
+    }
+  }
   body {
     @apply bg-background text-foreground;
   }
