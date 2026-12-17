@@ -1,0 +1,9 @@
+overrides:
+  next>postcss: 8.5.35
+  cross-spawn@<7.1.2: 7.1.2
+  brace-expansion@>=2.0.0 <2.1.8: 2.1.8
+  picomatch@<2.3.2: 2.3.2
+  yaml@>=2.0.0 <2.8.3: 2.8.3
+  postcss-selector-parser@<6.1.6: 6.1.6
+  minimatch@>=9.0.0 <9.0.9: 9.0.9
+  glob@>=10.0.0 <10.5.0: 10.5.0
