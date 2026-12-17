@@ -4,7 +4,7 @@ A modern, responsive portfolio website built with Next.js 15, showcasing the wor
 
 Live site: [https://notedwin.dev](https://notedwin.dev)
 
-> **Release status:** Production `main` is v0.2.4. Unreleased Wave 2/3 work on `staging` includes the AIMIS case study, dynamic Open Graph cards for `/`, `/projects`, and every case study, `/projects` `CollectionPage`/`BreadcrumbList` structured data, PWA manifest/icons, `/api/` robots disallow, the server-rendered homepage, the canonical SuDu.AI link, Vitest/production smoke tooling, and Wave 3 fixes (contact submission ordering/logging hardening, case study mobile UX/smoke check polish, and pnpm workspace dependency overrides for transitive security patches). None of it is live on production until a release is cut. See [docs/seo-manual-checklist.md](docs/seo-manual-checklist.md).
+> **Release status:** Production `main` is v0.3.0 (`https://notedwin.dev`), tagged `v0.3.0` and synced back to `staging`. The Wave 2/3 features are live: the AIMIS case study, dynamic Open Graph cards for `/`, `/projects`, and every case study, `/projects` `CollectionPage`/`BreadcrumbList` structured data, PWA manifest/icons, `/api/` robots disallow, the server-rendered homepage, the canonical SuDu.AI link, Vitest/production smoke tooling, contact submission ordering/logging hardening, case study mobile UX/smoke check polish, and pnpm workspace dependency overrides for transitive security patches. Owner-access and external follow-ups (Search Console/Bing verification and submission, profile cross-links, Cloudflare crawler policy, legacy listing/domain review) remain pending. See [docs/seo-manual-checklist.md](docs/seo-manual-checklist.md).
 
 ## Features
 
@@ -118,7 +118,7 @@ pnpm test         # Run the Vitest test suite (tests/unit/)
 pnpm test:watch   # Run Vitest in watch mode
 
 # Production smoke checks (read-only)
-node scripts/smoke-prod.mjs # Check production; pass --allow-missing=/projects/aimis pre-release
+node scripts/smoke-prod.mjs # Check production (strict; strict run passes on v0.3.0)
 ```
 
 If a script is unavailable in your checkout, run the underlying tool directly (for example `pnpm exec tsc --noEmit`) and note it in the pull request.
@@ -127,7 +127,7 @@ If a script is unavailable in your checkout, run the underlying tool directly (f
 
 `pnpm test` runs the Vitest suite in `tests/unit/` configured by `vitest.config.mts`. `node scripts/smoke-prod.mjs` performs read-only checks against production; `.github/workflows/prod-smoke.yml` runs it weekly and on manual dispatch and is not part of the PR gate. CI (`.github/workflows/ci.yml`) runs `pnpm test`, `pnpm typecheck`, `pnpm lint`, and `pnpm build` on Node 22.
 
-Production v0.2.4 does not yet include `/projects/aimis`, so a local strict smoke run fails on that route until the next release. Pass `--allow-missing=/projects/aimis` when checking pre-release; that mode skips the missing route in both the HTML and sitemap checks while still requiring every other canonical page and rejecting unknown sitemap URLs.
+Production v0.3.0 includes `/projects/aimis`, and the strict smoke run passes against production. The optional `--allow-missing=/projects/aimis` flag remains available only for pre-release checks when a route is not yet live; it skips the missing route in both the HTML and sitemap checks while still requiring every other canonical page and rejecting unknown sitemap URLs.
 
 ## Project Structure
 
@@ -231,7 +231,7 @@ edwin-portfolio/
 
 This site is deployed with Next.js on Vercel behind Cloudflare. Repository branch and release rules are documented in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-No release has been cut for Wave 2/3: `main` remains v0.2.4, and items marked unreleased above are not live on production until they reach `main` through the release flow.
+v0.3.0 is live on production (`main`), tagged `v0.3.0`, and synced back to `staging`. Post-release technical checks passed on production (strict smoke and supplemental live checks); owner-access and external follow-ups listed in [docs/seo-manual-checklist.md](docs/seo-manual-checklist.md) are still pending.
 
 ### Vercel
 
