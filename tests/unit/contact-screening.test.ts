@@ -71,6 +71,7 @@ describe("contact screening heuristics", () => {
     delete process.env.CONTACT_AI_DAILY_LIMIT
     delete process.env.GEMINI_DECISION_MODEL
     vi.unstubAllGlobals()
+    vi.useRealTimers()
   })
 
   it("rejects cold SEO outreach with the outreach reason", async () => {
@@ -352,6 +353,7 @@ describe("contact screening AI layer", () => {
     delete process.env.CONTACT_AI_DAILY_LIMIT
     delete process.env.GEMINI_DECISION_MODEL
     vi.unstubAllGlobals()
+    vi.useRealTimers()
   })
 
   it("blocks sales outreach classified by the AI with source ai", async () => {
@@ -539,6 +541,8 @@ describe("contact screening AI layer", () => {
   })
 
   it("respects the daily AI budget and falls back once exhausted", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] })
+    vi.setSystemTime(new Date("2026-01-15T12:00:00.000Z"))
     const fetchMock = vi
       .fn()
       .mockResolvedValue(aiChoiceResponse("genuine_inquiry", GENUINE))
@@ -562,6 +566,8 @@ describe("contact screening AI layer", () => {
   })
 
   it("does not call the AI when the daily budget is zero", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] })
+    vi.setSystemTime(new Date("2026-01-15T12:00:00.000Z"))
     const fetchMock = vi.fn()
     vi.stubGlobal("fetch", fetchMock)
     const { screenContactMessage } = await loadScreening({
