@@ -148,7 +148,7 @@ All pull requests should follow [`.github/pull_request_template.md`](.github/pul
 2. Make focused commits following the commit rules.
 3. Run validation before pushing:
 
-   Validation commands require Node.js 22.12+ (see `engines` in `package.json`; CI runs Node 22) and pnpm.
+   Validation commands require Node.js 22.12+ (supported ranges: Node 22.12+, Node 24, Node 26+; see `engines` in `package.json`; CI runs Node 22) and pnpm.
 
    ```bash
    pnpm typecheck          # or: pnpm exec tsc --noEmit
