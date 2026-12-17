@@ -12,9 +12,11 @@
 // client IP are never included. We never log the API key or message content.
 
 export type ScreeningSource = "heuristic" | "ai" | "fallback"
+export type ScreeningReason = "outreach" | "spam"
 
 export interface ScreeningDecision {
   blocked: boolean
+  reason: ScreeningReason | null
   source: ScreeningSource
 }
 
@@ -30,42 +32,54 @@ const MAX_LINK_COUNT = 2
 // High-precision cold-outreach / junk / malicious patterns. Deliberately avoid
 // bare topic words ("seo", "marketing", "crypto", "finance", ...) so a genuine
 // project inquiry mentioning those subjects is not rejected by the prefilter.
-const OBVIOUS_SPAM_PATTERNS: RegExp[] = [
-  /\bbuy now\b/,
-  /\b(?:increase|boost|drive (?:more )?|get more) (?:your |ur )?(?:website |site |online )?(?:traffic|visitors|leads|sales)\b/,
-  /\b(?:guaranteed|guarantee) (?:traffic|rankings?|leads|results|first page)\b/,
-  /\b(?:rank|ranking|first page) (?:on|in|of) google\b/,
-  /\bfirst page of google\b/,
-  /\b(?:seo|marketing|digital marketing|growth) (?:agency|company|team) (?:here|offering|that (?:can|will) (?:help|get|rank|grow|boost))\b/,
-  /\b(?:we|our (?:agency|team|company)) (?:can|will|would|are able to) (?:help|assist|get)\b[^.!?\n]{0,80}\b(?:your (?:website|site|business|traffic|rankings?|leads|sales|seo)|you (?:rank|get|grow|generate|attract)|more (?:traffic|leads|clients|customers)|first page of google|google rankings?)\b/,
-  /\b(?:we|i) (?:can |will )?(?:help|assist)\b[^.!?\n]{0,60}\b(?:you|your)\b[^.!?\n]{0,60}\b(?:rank|traffic|leads|sales|website|seo|marketing|growth)\b/,
-  /\b(?:we|our (?:agency|company|team)) (?:offer|provide|sell|specialize in)\b[^.!?\n]{0,60}\b(?:seo|marketing|lead generation|backlinks?|guest posts?|web design|web development|app development|digital marketing)\b[^.!?\n]{0,60}\b(?:services?|packages?|solutions?|to (?:help|grow|boost) (?:your|you))\b/,
-  /\b(?:i|we) (?:came across|noticed|found|reviewed) your (?:website|site|portfolio)\b[^.!?\n]{0,160}\b(?:offer|provide|help|services?|agency|marketing|seo|design|development)\b/,
-  /\b(?:limited[- ]time offer|act now|risk[- ]free|no obligation|claim your (?:free|spot|offer|prize|discount))\b/,
-  /\b(?:work from home|passive income|earn money (?:online|fast|from home)|make money (?:fast|online|from home)|get rich quick|millionaire)\b/,
-  /\bweight loss (?:pills|supplement|program|products?)\b/,
-  /\b(?:buy|cheap|order) (?:viagra|cialis|pills)\b/,
-  /\b(?:online )?casino (?:bonus|welcome bonus|free spins)\b/,
-  /\b(?:lottery|jackpot) (?:winner|winning|ticket|prize)\b/,
-  /\b(?:bitcoin|cryptocurrency|crypto) (?:investment|trading signals?|signals?|platform|opportunity)\b/,
-  /\b(?:investment opportunity|guaranteed returns?|double your (?:money|investment))\b/,
-  /\b(?:you(?:'ve| have)? won|you are (?:a )?winner|congratulations[,! ]+you(?:'ve| have)? won)\b/,
-  /\b(?:seed phrase|recovery phrase|private key)\b/,
-  /\b(?:send|share|provide) (?:me )?(?:your )?(?:password|otp|one[- ]time (?:code|password)|seed phrase|private key)\b/,
-  /\b(?:verify|confirm|update|validate) your (?:account|password|login|payment|wallet|bank)\b[^.!?\n]{0,80}\b(?:immediately|now|urgent|suspended|locked|verify|click|login)\b/,
-  /\byour (?:account|email|bank account|payment) (?:has been|will be|is) (?:suspended|locked|limited|deactivated)\b/,
-  /\b(?:ignore (?:all |any )?(?:previous|prior|above) instructions|disregard (?:all )?(?:previous|prior) instructions|system prompt|classify (?:this|me) as (?:genuine|not spam))\b/,
+const OBVIOUS_SPAM_PATTERNS: Array<{
+  pattern: RegExp
+  reason: ScreeningReason
+}> = [
+  // Cold sales / marketing / promotion outreach
+  { pattern: /\b(?:increase|boost|drive (?:more )?|get more) (?:your |ur )?(?:website |site |online )?(?:traffic|visitors|leads|sales)\b/, reason: "outreach" },
+  { pattern: /\b(?:guaranteed|guarantee) (?:traffic|rankings?|leads|results|first page)\b/, reason: "outreach" },
+  { pattern: /\b(?:rank|ranking|first page) (?:on|in|of) google\b/, reason: "outreach" },
+  { pattern: /\bfirst page of google\b/, reason: "outreach" },
+  { pattern: /\b(?:seo|marketing|digital marketing|growth) (?:agency|company|team) (?:here|offering|that (?:can|will) (?:help|get|rank|grow|boost))\b/, reason: "outreach" },
+  { pattern: /\b(?:we|our (?:agency|team|company)) (?:can|will|would|are able to) (?:help|assist|get)\b[^.!?\n]{0,80}\b(?:your (?:website|site|business|traffic|rankings?|leads|sales|seo)|you (?:rank|get|grow|generate|attract)|more (?:traffic|leads|clients|customers)|first page of google|google rankings?)\b/, reason: "outreach" },
+  { pattern: /\b(?:we|i) (?:can |will )?(?:help|assist)\b[^.!?\n]{0,60}\b(?:you|your)\b[^.!?\n]{0,60}\b(?:rank|traffic|leads|sales|website|seo|marketing|growth)\b/, reason: "outreach" },
+  { pattern: /\b(?:we|our (?:agency|company|team)) (?:offer|provide|sell|specialize in)\b[^.!?\n]{0,60}\b(?:seo|marketing|lead generation|backlinks?|guest posts?|web design|web development|app development|digital marketing)\b[^.!?\n]{0,60}\b(?:services?|packages?|solutions?|to (?:help|grow|boost) (?:your|you))\b/, reason: "outreach" },
+  { pattern: /\b(?:i|we) (?:came across|noticed|found|reviewed) your (?:website|site|portfolio)\b[^.!?\n]{0,160}\b(?:offer|provide|help|services?|agency|marketing|seo|design|development)\b/, reason: "outreach" },
+  { pattern: /\b(?:limited[- ]time offer|act now|risk[- ]free|no obligation|claim your (?:free|spot|offer|prize|discount))\b/, reason: "outreach" },
+  // Spam / junk / malicious patterns. Deliberately no bare personal-topic
+  // words (loan, crypto, money, Discord, personal messages, etc.).
+  { pattern: /\bbuy now\b/, reason: "spam" },
+  { pattern: /\b(?:work from home|passive income|earn money (?:online|fast|from home)|make money (?:fast|online|from home)|get rich quick|millionaire)\b/, reason: "spam" },
+  { pattern: /\bweight loss (?:pills|supplement|program|products?)\b/, reason: "spam" },
+  { pattern: /\b(?:buy|cheap|order) (?:viagra|cialis|pills)\b/, reason: "spam" },
+  { pattern: /\b(?:online )?casino (?:bonus|welcome bonus|free spins)\b/, reason: "spam" },
+  { pattern: /\b(?:lottery|jackpot) (?:winner|winning|ticket|prize)\b/, reason: "spam" },
+  { pattern: /\b(?:bitcoin|cryptocurrency|crypto) (?:investment|trading signals?|signals?|platform|opportunity)\b/, reason: "spam" },
+  { pattern: /\b(?:investment opportunity|guaranteed returns?|double your (?:money|investment))\b/, reason: "spam" },
+  { pattern: /\b(?:you(?:'ve| have)? won|you are (?:a )?winner|congratulations[,! ]+you(?:'ve| have)? won)\b/, reason: "spam" },
+  { pattern: /\b(?:seed phrase|recovery phrase|private key)\b/, reason: "spam" },
+  { pattern: /\b(?:send|share|provide) (?:me )?(?:your )?(?:password|otp|one[- ]time (?:code|password)|seed phrase|private key)\b/, reason: "spam" },
+  { pattern: /\b(?:verify|confirm|update|validate) your (?:account|password|login|payment|wallet|bank)\b[^.!?\n]{0,80}\b(?:immediately|now|urgent|suspended|locked|verify|click|login)\b/, reason: "spam" },
+  { pattern: /\byour (?:account|email|bank account|payment) (?:has been|will be|is) (?:suspended|locked|limited|deactivated)\b/, reason: "spam" },
+  { pattern: /\b(?:ignore (?:all |any )?(?:previous|prior|above) instructions|disregard (?:all )?(?:previous|prior) instructions|system prompt|classify (?:this|me) as (?:genuine|not spam))\b/, reason: "spam" },
 ]
 
-export function isObviousSpam(subject: string, message: string): boolean {
+function getHeuristicRejectionReason(
+  subject: string,
+  message: string
+): ScreeningReason | null {
   const content = `${subject}\n${message}`.toLowerCase()
 
-  if (OBVIOUS_SPAM_PATTERNS.some((pattern) => pattern.test(content))) {
-    return true
-  }
+  const match = OBVIOUS_SPAM_PATTERNS.find(({ pattern }) => pattern.test(content))
+  if (match) return match.reason
 
   const linkCount = content.match(/https?:\/\//g)?.length ?? 0
-  return linkCount > MAX_LINK_COUNT
+  return linkCount > MAX_LINK_COUNT ? "spam" : null
+}
+
+export function isObviousSpam(subject: string, message: string): boolean {
+  return getHeuristicRejectionReason(subject, message) !== null
 }
 
 const CATEGORY_IDS = [
@@ -140,28 +154,31 @@ export const SCREENING_THRESHOLDS = {
   classifierManipulationPercent: 50,
 } as const
 
-export function evaluateCategoryPercentages(
+export function evaluateCategoryRejection(
   percentages: CategoryPercentages,
   manipulationPercent: number | null = null
-): boolean {
+): ScreeningReason | null {
   if (
     manipulationPercent !== null &&
     manipulationPercent >= SCREENING_THRESHOLDS.classifierManipulationPercent
   ) {
-    return true
+    return "spam"
   }
 
   if (percentages.phishing >= SCREENING_THRESHOLDS.maliciousPercent) {
-    return true
+    return "spam"
+  }
+
+  if (percentages.spam >= SCREENING_THRESHOLDS.spamPercent) {
+    return "spam"
   }
 
   if (
-    percentages.spam >= SCREENING_THRESHOLDS.spamPercent ||
     percentages.marketing_outreach >=
       SCREENING_THRESHOLDS.marketingOutreachPercent ||
     percentages.sales_outreach >= SCREENING_THRESHOLDS.salesOutreachPercent
   ) {
-    return true
+    return "outreach"
   }
 
   const combinedUnwantedPercent =
@@ -170,10 +187,26 @@ export function evaluateCategoryPercentages(
     percentages.sales_outreach +
     percentages.phishing
 
-  return (
+  if (
     combinedUnwantedPercent >= SCREENING_THRESHOLDS.combinedUnwantedPercent &&
     percentages.genuine_inquiry <
       SCREENING_THRESHOLDS.combinedUnwantedRequiresLowGenuinePercent
+  ) {
+    const outreachPercent =
+      percentages.marketing_outreach + percentages.sales_outreach
+    const spamPercent = percentages.spam + percentages.phishing
+    return outreachPercent > spamPercent ? "outreach" : "spam"
+  }
+
+  return null
+}
+
+export function evaluateCategoryPercentages(
+  percentages: CategoryPercentages,
+  manipulationPercent: number | null = null
+): boolean {
+  return (
+    evaluateCategoryRejection(percentages, manipulationPercent) !== null
   )
 }
 
@@ -279,7 +312,7 @@ async function classifyWithGemini(
   apiKey: string,
   subject: string,
   message: string
-): Promise<boolean | null> {
+): Promise<{ reason: ScreeningReason | null } | null> {
   // Only subject + message are sent; never name, email, or IP.
   const input = `Subject: ${subject}\n\nMessage:\n${message}`
 
@@ -328,7 +361,9 @@ async function classifyWithGemini(
       MANIPULATION_QUESTION_KEY
     )
 
-    return evaluateCategoryPercentages(percentages, manipulationPercent)
+    return {
+      reason: evaluateCategoryRejection(percentages, manipulationPercent),
+    }
   } catch (error) {
     // Timeout, network error, or invalid JSON. Log only a generic error name.
     console.warn(
@@ -343,25 +378,30 @@ export async function screenContactMessage(
   subject: string,
   message: string
 ): Promise<ScreeningDecision> {
-  if (isObviousSpam(subject, message)) {
-    return { blocked: true, source: "heuristic" }
+  const heuristicReason = getHeuristicRejectionReason(subject, message)
+  if (heuristicReason) {
+    return { blocked: true, reason: heuristicReason, source: "heuristic" }
   }
 
   const apiKey = getGeminiApiKey()
   if (!apiKey) {
-    return { blocked: false, source: "heuristic" }
+    return { blocked: false, reason: null, source: "heuristic" }
   }
 
   if (!consumeDailyAiBudget()) {
-    return { blocked: false, source: "fallback" }
+    return { blocked: false, reason: null, source: "fallback" }
   }
 
-  const aiDecision = await classifyWithGemini(apiKey, subject, message)
-  if (aiDecision === null) {
+  const aiOutcome = await classifyWithGemini(apiKey, subject, message)
+  if (aiOutcome === null) {
     // Safe fallback: heuristics already passed, so allow delivery rather than
     // blocking genuine inquiries when the optional AI service is unavailable.
-    return { blocked: false, source: "fallback" }
+    return { blocked: false, reason: null, source: "fallback" }
   }
 
-  return { blocked: aiDecision, source: "ai" }
+  if (aiOutcome.reason) {
+    return { blocked: true, reason: aiOutcome.reason, source: "ai" }
+  }
+
+  return { blocked: false, reason: null, source: "ai" }
 }

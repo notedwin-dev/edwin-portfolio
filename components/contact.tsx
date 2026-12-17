@@ -196,6 +196,15 @@ export function Contact() {
                     className="space-y-6"
                     aria-busy={isPending}
                   >
+                    <p
+                      id="contact-intent-note"
+                      className="rounded-md border border-gray-800 bg-gray-950/40 px-3 py-2 text-xs leading-relaxed text-gray-300 sm:text-sm"
+                    >
+                      Use this form for project enquiries, hiring,
+                      collaborations, or a personal reply I&apos;ve invited.
+                      Cold sales pitches, marketing offers, and unrelated
+                      personal requests won&apos;t be answered.
+                    </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                       <div>
                         <label htmlFor="name" className="block text-sm font-medium text-gray-300 mb-2">
@@ -265,7 +274,7 @@ export function Contact() {
                         autoComplete="off"
                         disabled={isPending}
                         onFocus={handleFieldFocus}
-                        aria-describedby="message-hint"
+                        aria-describedby="contact-intent-note message-hint"
                         className="min-h-28 scroll-mt-28 bg-gray-800 border-gray-700 text-white focus:border-gray-600"
                         placeholder="Tell me about your project..."
                       />

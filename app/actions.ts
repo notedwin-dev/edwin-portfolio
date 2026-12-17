@@ -351,6 +351,12 @@ function readField(formData: FormData, key: string): string {
 const UNAVAILABLE_MESSAGE =
   "The contact form is temporarily unavailable. Please email hi@notedwin.dev directly."
 
+const OUTREACH_REJECTION_MESSAGE =
+  "Please use this contact form only for appropriate enquiries or opportunities — such as project work, hiring, collaborations, or a personal reply I've invited. Sales pitches, marketing offers, and unrelated promotions won't be answered."
+
+const SPAM_REJECTION_MESSAGE =
+  "This message couldn't be sent because it was flagged as spam or unsafe. If you believe this is a mistake, email hi@notedwin.dev directly."
+
 export async function submitContactForm(
   _prevState: ContactFormState | null,
   formData: FormData
@@ -462,11 +468,17 @@ export async function submitContactForm(
   // scores or provider details.
   const screening = await screenContactMessage(subject, message)
   if (screening.blocked) {
-    console.warn("Contact screening blocked submission:", screening.source)
+    console.warn(
+      "Contact screening blocked submission:",
+      screening.source,
+      screening.reason
+    )
     return {
       success: false,
       message:
-        "Your message could not be sent because it looked like promotional or automated outreach. If this is a genuine inquiry, please rephrase it in your own words and try again, or email hi@notedwin.dev directly.",
+        screening.reason === "outreach"
+          ? OUTREACH_REJECTION_MESSAGE
+          : SPAM_REJECTION_MESSAGE,
     }
   }
 
