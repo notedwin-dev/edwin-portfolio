@@ -1,5 +1,5 @@
 import type React from "react"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { Inter } from "next/font/google"
 import "./globals.css"
 import {
@@ -71,6 +71,10 @@ export const metadata: Metadata = {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   },
+}
+
+export const viewport: Viewport = {
+  themeColor: "#0a0a0a",
 }
 
 const personJsonLd = JSON.stringify(PERSON_JSON_LD).replace(/</g, "\\u003c")
