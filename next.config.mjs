@@ -34,8 +34,9 @@ const nextConfig = {
         headers: securityHeaders,
       },
       {
-        // Static app icons are content-addressed by filename and rarely
-        // change; keep them cacheable for a year.
+        // Static app icons use stable filenames (/icons/icon-192.png, etc.)
+        // rather than content hashes. Rename the files (or shorten this TTL)
+        // whenever the artwork changes so clients pick up new versions.
         source: "/icons/:path*",
         headers: [
           {
