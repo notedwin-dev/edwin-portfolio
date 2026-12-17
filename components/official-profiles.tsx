@@ -104,7 +104,7 @@ export function OfficialProfiles() {
                             <span className="block text-sm text-gray-300 break-words">
                               {profile.handle}
                             </span>
-                            <span className="mt-1 block text-sm text-gray-400">
+                            <span className="mt-2 block text-sm leading-relaxed text-gray-400 break-words">
                               {profile.description}
                               {profile.inactive ? " Inactive." : ""}
                             </span>

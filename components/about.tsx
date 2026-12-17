@@ -37,14 +37,14 @@ export function About() {
       icon: <Users className="h-6 w-6" />,
       title: "Community Leader",
       description:
-        "Helped over 200+ developers monthly as Community Hero at Autocode.com, creating templates and providing technical guidance.",
+        "Helped developers as Community Hero at Autocode.com, creating templates and providing technical guidance.",
       iconColor: "from-green-500 to-emerald-500",
     },
     {
       icon: <Lightbulb className="h-6 w-6" />,
       title: "Problem Solver",
       description:
-        "Led development teams, mentored junior developers, and delivered scalable solutions that improved performance by 30%.",
+        "Led development teams, mentored junior developers, and improved performance through caching and API optimisation — reducing page load time by 90%.",
       iconColor: "from-yellow-500 to-orange-500",
     },
     {
@@ -77,9 +77,9 @@ export function About() {
                 </p>
                 <p>
                   Through self-learning and hands-on experience, I progressed from creating simple automation scripts to
-                  leading development teams and building complex ERP systems. My experience helping over 200+ developers
-                  monthly taught me the importance of clean code, clear communication, and collaborative
-                  problem-solving.
+                  leading development teams and building complex ERP systems. My experience mentoring and supporting
+                  developers in the Autocode community taught me the importance of clean code, clear communication,
+                  and collaborative problem-solving.
                 </p>
                 <p>
                   Today, I specialize in building scalable web applications and automation tools, with a focus on

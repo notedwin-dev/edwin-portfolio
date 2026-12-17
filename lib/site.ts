@@ -56,7 +56,7 @@ export const PROFILE_GROUPS: readonly {
   {
     id: "youtube",
     title: "YouTube Channels",
-    description: "Official YouTube channels.",
+    description: "Music, coding, and creative tutorials on YouTube.",
   },
   {
     id: "social",
@@ -108,7 +108,8 @@ export const PROFILES: readonly ProfileLink[] = [
     handle: "@NotEdwinOfficial",
     url: "https://www.youtube.com/@NotEdwinOfficial",
     group: "youtube",
-    description: "YouTube channel.",
+    description:
+      "Music releases, artist updates, and official NotEdwin music videos.",
     visible: true,
     sameAs: true,
   },
@@ -118,7 +119,8 @@ export const PROFILES: readonly ProfileLink[] = [
     handle: "@NotEdwinDev",
     url: "https://www.youtube.com/@NotEdwinDev",
     group: "youtube",
-    description: "YouTube channel.",
+    description:
+      "Coding tutorials, tech content, and side-project breakdowns / behind-the-scenes.",
     visible: true,
     sameAs: true,
   },
@@ -128,7 +130,8 @@ export const PROFILES: readonly ProfileLink[] = [
     handle: "@EdwinCreatives",
     url: "https://www.youtube.com/@EdwinCreatives",
     group: "youtube",
-    description: "YouTube channel.",
+    description:
+      "Smartphone photography tutorials, video-editing behind the scenes, and occasional vlogs.",
     visible: true,
     sameAs: true,
   },
