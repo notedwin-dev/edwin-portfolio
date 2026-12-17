@@ -27,7 +27,9 @@ export interface PortfolioProject {
 
 /**
  * Verified independent projects. Every claim here was checked against the
- * public repository (README, source, commit history) and live HTTP responses.
+ * public repository (README, source, commit history) and live HTTP responses
+ * (December 2026). DevOverflow's hosted demo returned HTTP 401 with a Clerk
+ * interstitial, so only its public repository is linked.
  */
 export const featuredProjects: PortfolioProject[] = [
   {
@@ -113,7 +115,10 @@ export const featuredProjects: PortfolioProject[] = [
     id: "devoverflow",
     title: "DevOverflow",
     category: "independent",
-    status: { label: "Live demo · Public repository · Last active 2023", kind: "live" },
+    status: {
+      label: "Public repository · Live demo unavailable · Last active 2023",
+      kind: "repo",
+    },
     purpose:
       "A Stack Overflow-style community Q&A application where developers ask, answer, vote on and bookmark programming questions.",
     role: "Independent project — built the end-to-end application, including MongoDB data models, server actions, Clerk authentication and the responsive interface.",
@@ -132,7 +137,6 @@ export const featuredProjects: PortfolioProject[] = [
       "shadcn/ui",
     ],
     links: [
-      { label: "Live demo", href: "https://dev-overflow.notedwin.dev", kind: "demo" },
       {
         label: "Source code",
         href: "https://github.com/notedwin-dev/dev_overflow_nextjs13",
