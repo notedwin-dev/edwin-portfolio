@@ -20,18 +20,23 @@ import { SiteFooter } from "@/components/site-footer";
 import { cn } from "@/lib/utils";
 import {
   caseStudies,
+  getCaseStudyUrl,
   GITHUB_PROFILE_URL,
   type CaseStudy,
 } from "@/lib/case-studies";
-import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/site";
+import { PERSON_ID, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const CONTACT_EMAIL = "hi@notedwin.dev";
 const APSPACE_REPO_URL =
   "https://github.com/notedwin-dev/ApSpace-Discord-Bot";
 
+const PROJECTS_URL = `${SITE_URL}/projects`;
 const PROJECTS_TITLE = "Projects & Case Studies | Edwin Ng (NotEdwin)";
-const PROJECTS_DESCRIPTION =
-  "Curated projects and case studies by Edwin Ng: ZenFinance, a privacy-first finance tracker with public source, SuDu.AI, an AI-powered ERP, and Miss Valentina, an archived Discord bot.";
+const STUDY_NAME_LIST = new Intl.ListFormat("en", {
+  style: "long",
+  type: "conjunction",
+}).format(caseStudies.map((study) => study.name));
+const PROJECTS_DESCRIPTION = `Projects and case studies by Edwin Ng (NotEdwin): ${STUDY_NAME_LIST} — covering the problem, architecture, and source-code status of each build.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -40,22 +45,20 @@ export const metadata: Metadata = {
   },
   description: PROJECTS_DESCRIPTION,
   alternates: {
-    canonical: `${SITE_URL}/projects`,
+    canonical: PROJECTS_URL,
   },
   openGraph: {
     type: "website",
     title: PROJECTS_TITLE,
     description: PROJECTS_DESCRIPTION,
-    url: `${SITE_URL}/projects`,
+    url: PROJECTS_URL,
     siteName: SITE_NAME,
     locale: "en_US",
-    images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: PROJECTS_TITLE,
     description: PROJECTS_DESCRIPTION,
-    images: [DEFAULT_OG_IMAGE],
   },
 };
 
@@ -63,6 +66,96 @@ const statusToneClasses: Record<CaseStudy["statusTone"], string> = {
   private: "border-sky-500/40 bg-sky-500/10 text-sky-200",
   archived: "border-amber-500/40 bg-amber-500/10 text-amber-200",
   public: "border-emerald-500/40 bg-emerald-500/10 text-emerald-200",
+};
+
+const statusSummary = (
+  [
+    { tone: "public", label: "Live / public source" },
+    { tone: "private", label: "Private source" },
+    { tone: "archived", label: "Archived" },
+  ] as const
+).map((item) => ({
+  ...item,
+  count: caseStudies.filter((study) => study.statusTone === item.tone).length,
+}));
+
+const activeStatusSummary = statusSummary.filter((item) => item.count > 0);
+
+function serializeJsonLd(data: Record<string, unknown>) {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
+const collectionPageJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "@id": `${PROJECTS_URL}#webpage`,
+  url: PROJECTS_URL,
+  name: PROJECTS_TITLE,
+  description: PROJECTS_DESCRIPTION,
+  inLanguage: "en",
+  isPartOf: { "@id": `${SITE_URL}/#website` },
+  about: { "@id": PERSON_ID },
+  author: { "@id": PERSON_ID },
+  publisher: { "@id": PERSON_ID },
+  primaryImageOfPage: {
+    "@type": "ImageObject",
+    url: `${PROJECTS_URL}/opengraph-image`,
+    width: 1200,
+    height: 630,
+    caption: "Projects & Case Studies by Edwin Ng (NotEdwin)",
+  },
+  mainEntity: {
+    "@type": "ItemList",
+    "@id": `${PROJECTS_URL}#case-studies`,
+    name: "Case studies by Edwin Ng",
+    numberOfItems: caseStudies.length,
+    itemListElement: caseStudies.map((study, index) => {
+      const studyUrl = getCaseStudyUrl(study.slug);
+      return {
+        "@type": "ListItem",
+        position: index + 1,
+        url: studyUrl,
+        name: study.name,
+        item: {
+          "@type": "Article",
+          "@id": `${studyUrl}#article`,
+          url: studyUrl,
+          headline: study.title,
+          name: study.title,
+          description: study.metaDescription,
+          image: {
+            "@type": "ImageObject",
+            url: `${studyUrl}/opengraph-image`,
+            width: 1200,
+            height: 630,
+            caption: `${study.name} case study by Edwin Ng`,
+          },
+          author: { "@id": PERSON_ID },
+          isPartOf: { "@id": `${SITE_URL}/#website` },
+        },
+      };
+    }),
+  },
+};
+
+const projectsBreadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "@id": `${PROJECTS_URL}#breadcrumb`,
+  itemListElement: [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: "Home",
+      item: `${SITE_URL}/`,
+    },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: "Projects & Case Studies",
+      item: PROJECTS_URL,
+    },
+  ],
 };
 
 function StudyBadges({ study }: { study: CaseStudy }) {
@@ -142,7 +235,7 @@ function StudyActions({ study }: { study: CaseStudy }) {
         href={`/projects/${study.slug}`}
         className={cn(
           buttonVariants({ size: "sm" }),
-          "h-auto min-h-11 w-full justify-center whitespace-normal bg-white px-4 py-2.5 text-center leading-snug text-black hover:bg-gray-200 sm:justify-start sm:text-left"
+          "h-auto min-h-11 w-full justify-center whitespace-normal bg-white px-4 py-2.5 text-center leading-snug text-black hover:bg-gray-200 focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:justify-start sm:text-left"
         )}
       >
         <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -158,7 +251,7 @@ function StudyActions({ study }: { study: CaseStudy }) {
               rel="noopener noreferrer"
               className={cn(
                 buttonVariants({ variant: "outline", size: "sm" }),
-                "h-auto min-h-11 max-w-full whitespace-normal border-gray-600 bg-transparent px-3 py-2 text-left leading-snug text-white hover:bg-white hover:text-black"
+                "h-auto min-h-11 max-w-full whitespace-normal border-gray-600 bg-transparent px-3 py-2 text-left leading-snug text-white hover:bg-white hover:text-black focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
               )}
             >
               <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -290,7 +383,20 @@ export default function ProjectsPage() {
   const [featuredStudy, ...otherStudies] = caseStudies;
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(collectionPageJsonLd),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(projectsBreadcrumbJsonLd),
+        }}
+      />
+      <div className="min-h-screen bg-black text-white">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-black"
@@ -309,7 +415,7 @@ export default function ProjectsPage() {
             <li>
               <Link
                 href="/"
-                className="inline-flex min-h-11 items-center transition-colors hover:text-white"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
               >
                 Home
               </Link>
@@ -319,7 +425,7 @@ export default function ProjectsPage() {
               aria-current="page"
               className="inline-flex min-h-11 items-center text-gray-200"
             >
-              Projects
+              Projects &amp; Case Studies
             </li>
           </ol>
         </nav>
@@ -332,18 +438,26 @@ export default function ProjectsPage() {
             Projects &amp; Case Studies
           </h1>
           <p className="text-base leading-relaxed text-gray-300 sm:text-lg">
-            A closer look at the products I&apos;ve designed, built, and
-            maintained — from a live privacy-first finance app to professional
-            client work and an archived student project. Each write-up covers
-            the problem, what I built, and where the source code stands today.
+            A closer look at the {caseStudies.length} projects I&apos;ve
+            designed, built, and maintained: {STUDY_NAME_LIST}. Each write-up
+            covers the problem, what I built, the architecture, and where the
+            source code stands today.
           </p>
           <div className="mt-5 flex flex-wrap gap-2 text-xs text-gray-300">
             <span className="rounded-full border border-gray-800 bg-gray-900/60 px-3 py-1">
               Case studies: {caseStudies.length}
             </span>
-            <span className="rounded-full border border-gray-800 bg-gray-900/60 px-3 py-1">
-              Live apps, client work &amp; archive
-            </span>
+            {activeStatusSummary.map((item) => (
+              <span
+                key={item.tone}
+                className={cn(
+                  "rounded-full border px-3 py-1 font-medium",
+                  statusToneClasses[item.tone]
+                )}
+              >
+                {item.label}: {item.count}
+              </span>
+            ))}
           </div>
         </header>
 
@@ -370,7 +484,7 @@ export default function ProjectsPage() {
             <>
               <FeaturedCaseStudyCard study={featuredStudy} />
               {otherStudies.length > 0 && (
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                   {otherStudies.map((study) => (
                     <CaseStudyCard key={study.slug} study={study} />
                   ))}
@@ -451,7 +565,7 @@ export default function ProjectsPage() {
               rel="noopener noreferrer"
               className={cn(
                 buttonVariants({ variant: "outline", size: "sm" }),
-                "h-auto min-h-11 w-full max-w-full justify-start whitespace-normal border-gray-600 bg-transparent px-3 py-2 text-left leading-snug text-white hover:bg-white hover:text-black sm:w-auto"
+                "h-auto min-h-11 w-full max-w-full justify-start whitespace-normal border-gray-600 bg-transparent px-3 py-2 text-left leading-snug text-white hover:bg-white hover:text-black focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:w-auto"
               )}
             >
               <Github className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -488,7 +602,7 @@ export default function ProjectsPage() {
               rel="noopener noreferrer"
               className={cn(
                 buttonVariants({ variant: "outline", size: "sm" }),
-                "h-auto min-h-11 w-full shrink-0 justify-center whitespace-normal border-gray-600 bg-transparent px-3 py-2 text-white hover:bg-white hover:text-black sm:w-auto"
+                "h-auto min-h-11 w-full shrink-0 justify-center whitespace-normal border-gray-600 bg-transparent px-3 py-2 text-white hover:bg-white hover:text-black focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:w-auto"
               )}
             >
               <Github className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -519,7 +633,7 @@ export default function ProjectsPage() {
               href="/#contact"
               className={cn(
                 buttonVariants({ size: "sm" }),
-                "h-auto min-h-11 w-full justify-center whitespace-normal bg-white px-4 py-2.5 text-black hover:bg-gray-200 sm:w-auto"
+                "h-auto min-h-11 w-full justify-center whitespace-normal bg-white px-4 py-2.5 text-black hover:bg-gray-200 focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:w-auto"
               )}
             >
               <Mail className="h-4 w-4" aria-hidden="true" />
@@ -529,7 +643,7 @@ export default function ProjectsPage() {
               href={`mailto:${CONTACT_EMAIL}`}
               className={cn(
                 buttonVariants({ variant: "outline", size: "sm" }),
-                "h-auto min-h-11 w-full justify-center whitespace-normal border-gray-600 bg-transparent px-4 py-2.5 text-white hover:bg-white hover:text-black sm:w-auto"
+                "h-auto min-h-11 w-full justify-center whitespace-normal border-gray-600 bg-transparent px-4 py-2.5 text-white hover:bg-white hover:text-black focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:w-auto"
               )}
             >
               <Mail className="h-4 w-4" aria-hidden="true" />
@@ -541,7 +655,7 @@ export default function ProjectsPage() {
               rel="noopener noreferrer"
               className={cn(
                 buttonVariants({ variant: "outline", size: "sm" }),
-                "h-auto min-h-11 w-full justify-center whitespace-normal border-gray-600 bg-transparent px-4 py-2.5 text-white hover:bg-white hover:text-black sm:w-auto"
+                "h-auto min-h-11 w-full justify-center whitespace-normal border-gray-600 bg-transparent px-4 py-2.5 text-white hover:bg-white hover:text-black focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:w-auto"
               )}
             >
               <FileText className="h-4 w-4" aria-hidden="true" />
@@ -552,7 +666,8 @@ export default function ProjectsPage() {
         </section>
       </main>
 
-      <SiteFooter />
-    </div>
+        <SiteFooter />
+      </div>
+    </>
   );
 }

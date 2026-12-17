@@ -8,6 +8,7 @@ const SITE_UPDATED = "2026-12-17"
 const PROJECTS_UPDATED = "2026-12-17"
 const CASE_STUDY_UPDATED: Record<string, string> = {
   zenfinance: "2026-12-17",
+  aimis: "2026-12-17",
   "sudu-ai": "2026-12-17",
   "miss-valentina": "2026-12-17",
 }
