@@ -1,6 +1,6 @@
 # SEO, Routing, Metadata, and Deployment Audit (Historical Baseline)
 
-> **Historical document - no longer current.** This audit records the state of the repository and live site on 2026-12-17 **before** the SEO, identity, and case-study changes were implemented. It is kept for history, not as a description of the current site. The released state (v0.2.4) and current status of checks are tracked in [`docs/seo-manual-checklist.md`](seo-manual-checklist.md). Do not treat findings below as open work unless the checklist still lists them.
+> **Historical document - no longer current.** This audit records the state of the repository and live site on 2026-12-17 **before** the SEO, identity, and case-study changes were implemented. It is kept for history, not as a description of the current site. Production status (including the Wave 2/3 feature set introduced in release v0.3.0) and checks are tracked in [`docs/seo-manual-checklist.md`](seo-manual-checklist.md); the exact current version/tag is tracked in `package.json` and git tags. Do not treat findings below as open work unless the checklist still lists them.
 
 Date: 2026-12-17
 Branch: `feature/seo-identity` (based on `staging` at `25a2047`)
@@ -10,8 +10,8 @@ This audit records the baseline before any SEO or identity changes. It was produ
 
 ## Framework and tooling (at baseline)
 
-- Next.js `15.2.8` (App Router), React `19.1.0`, TypeScript `5.8.3`, Tailwind CSS `3.4.17`, shadcn/ui components. The currently released version is v0.2.4 on Next.js `15.5.31` with updated dependencies.
-- Scripts at baseline: `dev`, `build`, `start`, `lint` (`next lint`). There was no test script and no test files at baseline. Later work added `typecheck` and zero-warning `lint`, and the unreleased staging Wave 2 batch adds a Vitest `test` script. (Historical baseline, not current tooling; production v0.2.4 predates the test tooling.)
+- Next.js `15.2.8` (App Router), React `19.1.0`, TypeScript `5.8.3`, Tailwind CSS `3.4.17`, shadcn/ui components. At the time this historical note was written the released version was v0.2.4 on Next.js `15.5.31` with updated dependencies; the production feature set was introduced in release v0.3.0 (status and exact current version/tag tracked in the checklist and `package.json`/git tags).
+- Scripts at baseline: `dev`, `build`, `start`, `lint` (`next lint`). There was no test script and no test files at baseline. Later work added `typecheck` and zero-warning `lint`, and the Wave 2 batch (released in v0.3.0) added a Vitest `test` script. (Historical baseline, not current tooling; v0.2.4 predated the test tooling.)
 - At baseline, `next.config.mjs` set `eslint.ignoreDuringBuilds` and `typescript.ignoreBuildErrors` to `true`; quality checks therefore relied on running `typecheck`, `lint`, and `build` explicitly. Those ignores were removed in later staging work (Wave 1), and releases now enforce ESLint and TypeScript during `next build` with zero-warning lint. Image remote patterns cover project-related external hosts.
 - Deployment target is not declared in the repo. Live response headers show Vercel (`x-vercel-cache`, `x-vercel-id`) behind Cloudflare (`server: cloudflare`, `cf-cache-status`, `cf-ray`). DNS and platform configuration are outside the repository.
 
@@ -94,7 +94,7 @@ This audit records the baseline before any SEO or identity changes. It was produ
 
 ## Planned changes (historical plan, smallest safe set)
 
-The table below was the planned change set for the SEO/identity batch. It has since been implemented and released in v0.2.4; it is retained only to explain the original scope.
+The table below was the planned change set for the SEO/identity batch. It has since been implemented and released in v0.2.4 (carried forward in v0.3.0); it is retained only to explain the original scope.
 
 | File | Planned change |
 | --- | --- |
