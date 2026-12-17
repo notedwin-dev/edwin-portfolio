@@ -1,45 +1,50 @@
 // Optional external mailbox deliverability verification.
 //
-// Provider: ZeroBounce Email Validation API v2 (single real-time validator).
-// Free tier at time of implementation: 100 verification credits per month.
-// Endpoint: GET https://api.zerobounce.net/v2/validate
-//   ?api_key=<EMAIL_VALIDATION_API_KEY>&email=<address>
+// Provider: QuickEmailVerification REST API v1 (single real-time verifier).
+// Free tier at time of implementation: 100 verification credits per day
+// (daily reset, no card required).
+// Endpoint: GET https://api.quickemailverification.com/v1/verify
+//   ?email=<address>&apikey=<EMAIL_VALIDATION_API_KEY>
 //
 // Response fields used:
-//   status: "valid" | "invalid" | "catch-all" | "unknown" | "spamtrap" |
-//           "abuse" | "do_not_mail"
-//   sub_status: e.g. "disposable", "role_based", "mailbox_not_found",
-//               "global_suppression", "toxic", "possible_trap"
-//   mx_found: "true" | "false" | boolean
+//   result: "valid" | "invalid" | "unknown"
+//   reason: e.g. "accepted_email", "invalid_email", "invalid_domain",
+//           "rejected_email", "no_mx_record", "no_connect", "timeout",
+//           "unavailable_smtp", "temporarily_blocked", "exceeded_storage"
+//   disposable, accept_all, role, free, safe_to_send, success:
+//           booleans (or "true"/"false" strings)
+//   mx_record: preferred MX host, or empty string when no MX exists
+//   did_you_mean: suggested correction for likely typos
 //
 // Fallback policy when the optional provider is not configured, times out, or
-// fails (HTTP/network/quota errors, malformed response):
+// fails (HTTP/network/quota/non-JSON errors, success=false, malformed response):
 //   FAIL OPEN (allow) after local syntax + MX checks have already passed, so
 //   the contact form stays usable and genuine inquiries are not blocked by a
 //   third-party outage. Tradeoff: during an outage an undeliverable mailbox on
 //   a valid domain (e.g. nonexistent @gmail.com) cannot be confirmed and may be
 //   accepted; spam heuristics/AI screening, MX, rate limiting, and Turnstile
-//   remain active. When the provider responds, clearly invalid/disposable/
-//   abuse/spamtrap/do_not_mail addresses are rejected; catch-all/unknown/role
+//   remain active. When the provider responds, clearly invalid/undeliverable
+//   and disposable addresses (plus otherwise-unsafe addresses) are rejected;
+//   accept-all/catch-all, role, free-provider (e.g. Gmail), and unknown
 //   addresses are allowed conservatively to avoid blocking real users.
 //
 // Privacy: never log the email address or API key.
 
-const ZEROBOUNCE_ENDPOINT = "https://api.zerobounce.net/v2/validate"
-const VERIFICATION_TIMEOUT_MS = 3_500
+const QUICKEMAILVERIFICATION_ENDPOINT =
+  "https://api.quickemailverification.com/v1/verify"
+const VERIFICATION_TIMEOUT_MS = 4_000
 
 export type EmailVerificationReason =
   | "no_key"
   | "provider_valid"
+  | "provider_free"
   | "provider_role"
   | "provider_catch_all"
   | "provider_unknown"
   | "provider_unavailable"
   | "invalid"
   | "disposable"
-  | "spamtrap"
-  | "abuse"
-  | "do_not_mail"
+  | "unsafe"
   | "no_mx"
 
 export interface EmailVerificationResult {
@@ -47,21 +52,16 @@ export interface EmailVerificationResult {
   reason: EmailVerificationReason
 }
 
-const ALLOWED_ROLE_SUB_STATUSES = new Set([
-  "role_based",
-  "role_based_catch_all",
-])
-
-const REJECT_SUB_STATUSES = new Set([
-  "disposable",
-  "toxic",
-  "global_suppression",
-  "possible_trap",
-  "mailbox_not_found",
-  "failed_syntax_check",
-  "no_dns_entries",
-  "unroutable_ip_address",
-  "does_not_accept_mail",
+// Reasons that clearly mean the mailbox/domain cannot accept mail. Transient
+// reasons (no_connect, timeout, unavailable_smtp, temporarily_blocked,
+// unexpected_error) are intentionally excluded so unknown/transient results
+// stay deliverable.
+const HARD_INVALID_REASONS = new Set([
+  "invalid_email",
+  "invalid_domain",
+  "rejected_email",
+  "no_mx_record",
+  "exceeded_storage",
 ])
 
 function getApiKey(): string | null {
@@ -85,67 +85,93 @@ function interpretProviderResponse(payload: unknown): EmailVerificationResult {
   }
 
   const data = payload as {
-    status?: unknown
-    sub_status?: unknown
-    mx_found?: unknown
-    error?: unknown
+    result?: unknown
+    reason?: unknown
+    disposable?: unknown
+    accept_all?: unknown
+    role?: unknown
+    free?: unknown
+    safe_to_send?: unknown
+    success?: unknown
+    mx_record?: unknown
+    did_you_mean?: unknown
   }
 
-  // ZeroBounce can return an error object with HTTP 200 (bad key, no credits,
-  // etc.). Treat it as unavailable and fall back safely.
-  if (typeof data.error === "string" && data.error.trim()) {
+  // QuickEmailVerification can return success=false with HTTP 200 for API
+  // call failures (bad key, quota, etc.). Treat it as unavailable.
+  const success = parseBooleanFlag(data.success)
+  if (success === false) {
     return { deliverable: true, reason: "provider_unavailable" }
   }
 
-  if (typeof data.status !== "string") {
+  if (typeof data.result !== "string") {
     return { deliverable: true, reason: "provider_unavailable" }
   }
 
-  const status = data.status.trim().toLowerCase()
-  const subStatus =
-    typeof data.sub_status === "string"
-      ? data.sub_status.trim().toLowerCase()
-      : ""
-  const mxFound = parseBooleanFlag(data.mx_found)
+  const result = data.result.trim().toLowerCase()
+  const reasonCode =
+    typeof data.reason === "string" ? data.reason.trim().toLowerCase() : ""
+  const disposable = parseBooleanFlag(data.disposable)
+  const acceptAll = parseBooleanFlag(data.accept_all)
+  const role = parseBooleanFlag(data.role)
+  const free = parseBooleanFlag(data.free)
+  const safeToSend = parseBooleanFlag(data.safe_to_send)
+  const mxRecord =
+    typeof data.mx_record === "string" ? data.mx_record.trim() : ""
 
-  if (mxFound === false) {
-    return { deliverable: false, reason: "no_mx" }
+  if (disposable === true) {
+    return { deliverable: false, reason: "disposable" }
   }
 
-  if (subStatus === "disposable" || REJECT_SUB_STATUSES.has(subStatus)) {
+  if (result === "invalid") {
+    const missingMx =
+      reasonCode === "no_mx_record" || (reasonCode === "" && mxRecord === "")
     return {
       deliverable: false,
-      reason: subStatus === "disposable" ? "disposable" : "invalid",
+      reason: missingMx ? "no_mx" : "invalid",
     }
   }
 
-  switch (status) {
-    case "valid":
-      return subStatus === "role_based"
-        ? { deliverable: true, reason: "provider_role" }
-        : { deliverable: true, reason: "provider_valid" }
-    case "catch-all":
-      return { deliverable: true, reason: "provider_catch_all" }
-    case "unknown":
-      // Conservative: greylisting/timeouts/blocked SMTP should not block real
-      // users. ZeroBounce also does not charge credits for unknown results.
-      return { deliverable: true, reason: "provider_unknown" }
-    case "invalid":
-      return { deliverable: false, reason: "invalid" }
-    case "spamtrap":
-      return { deliverable: false, reason: "spamtrap" }
-    case "abuse":
-      return { deliverable: false, reason: "abuse" }
-    case "do_not_mail":
-      // Role-based shared inboxes (e.g. info@company.com) are legitimate for
-      // contact inquiries; other do_not_mail reasons are unsafe to accept.
-      if (ALLOWED_ROLE_SUB_STATUSES.has(subStatus)) {
-        return { deliverable: true, reason: "provider_role" }
-      }
-      return { deliverable: false, reason: "do_not_mail" }
-    default:
-      return { deliverable: true, reason: "provider_unavailable" }
+  if (
+    HARD_INVALID_REASONS.has(reasonCode) &&
+    (result === "valid" || result === "unknown" || result === "invalid")
+  ) {
+    return {
+      deliverable: false,
+      reason: reasonCode === "no_mx_record" ? "no_mx" : "invalid",
+    }
   }
+
+  if (result === "unknown") {
+    // Conservative: greylisting/timeouts/blocked SMTP should not block real
+    // users. QuickEmailVerification does not charge credits for unknown.
+    return { deliverable: true, reason: "provider_unknown" }
+  }
+
+  if (result !== "valid") {
+    return { deliverable: true, reason: "provider_unavailable" }
+  }
+
+  // Catch-all/accept-all and role inboxes are risky for bulk marketing but
+  // valid contact addresses for a personal portfolio form; allow them
+  // conservatively even when safe_to_send is false.
+  if (acceptAll === true) {
+    return { deliverable: true, reason: "provider_catch_all" }
+  }
+
+  if (role === true) {
+    return { deliverable: true, reason: "provider_role" }
+  }
+
+  if (free === true) {
+    return { deliverable: true, reason: "provider_free" }
+  }
+
+  if (safeToSend === false) {
+    return { deliverable: false, reason: "unsafe" }
+  }
+
+  return { deliverable: true, reason: "provider_valid" }
 }
 
 export async function verifyEmailDeliverability(
@@ -156,9 +182,9 @@ export async function verifyEmailDeliverability(
     return { deliverable: true, reason: "no_key" }
   }
 
-  const url = new URL(ZEROBOUNCE_ENDPOINT)
-  url.searchParams.set("api_key", apiKey)
+  const url = new URL(QUICKEMAILVERIFICATION_ENDPOINT)
   url.searchParams.set("email", email)
+  url.searchParams.set("apikey", apiKey)
 
   try {
     const response = await fetch(url, {
@@ -169,8 +195,9 @@ export async function verifyEmailDeliverability(
     })
 
     if (!response.ok) {
-      // 401/402/403/429 (auth/quota/rate limit) and 5xx all fall back safely.
-      // Never log response bodies, the email address, or the API key.
+      // 400/401/402/403/429 (bad request/auth/low credits/disabled/rate limit)
+      // and 5xx all fall back safely. Never log response bodies, the email
+      // address, or the API key.
       console.warn(
         "Email verification provider request failed:",
         response.status
@@ -178,7 +205,14 @@ export async function verifyEmailDeliverability(
       return { deliverable: true, reason: "provider_unavailable" }
     }
 
-    const payload: unknown = await response.json()
+    let payload: unknown
+    try {
+      payload = await response.json()
+    } catch {
+      console.warn("Email verification provider returned a non-JSON response")
+      return { deliverable: true, reason: "provider_unavailable" }
+    }
+
     return interpretProviderResponse(payload)
   } catch (error) {
     console.warn(

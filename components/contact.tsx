@@ -104,10 +104,10 @@ export function Contact() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
             {/* Contact Information */}
             <div>
-              <h3 className="text-2xl font-bold text-white mb-6">Let's Work Together</h3>
+              <h3 className="text-2xl font-bold text-white mb-6">Let&apos;s Work Together</h3>
               <p className="text-gray-300 mb-8 leading-relaxed">
-                I'm always interested in new opportunities and exciting projects. Whether you're looking for a
-                full-stack developer or need help with your next big idea, let's connect and discuss how we can work
+                I&apos;m always interested in new opportunities and exciting projects. Whether you&apos;re looking for a
+                full-stack developer or need help with your next big idea, let&apos;s connect and discuss how we can work
                 together.
               </p>
 
