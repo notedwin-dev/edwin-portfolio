@@ -17,7 +17,7 @@ Live site: [https://notedwin.dev](https://notedwin.dev)
   - Professional recommendations
   - Education
   - Featured projects
-  - Contact form with Cloudflare Turnstile protection, optional Gemini Decisions API spam screening (falls back to heuristics when unconfigured), and email delivery
+  - Contact form with Cloudflare Turnstile protection, optional Gemini Decisions API spam screening (falls back to heuristics when unconfigured), optional ZeroBounce email deliverability validation (syntax and MX checks still apply and fail open when unconfigured), and email delivery
 - **Projects and Case Studies**: `/projects` lists GitHub repositories and curated case studies; `/projects/[slug]` renders full case studies for ZenFinance, SuDu.AI, and Miss Valentina
 - **SEO**: Per-route metadata, canonical URLs, Open Graph and Twitter cards, Person JSON-LD, `robots.txt`, and `sitemap.xml`
 - **Smooth Animations**: Cascading entrance animations and hover effects
@@ -30,6 +30,8 @@ Live site: [https://notedwin.dev](https://notedwin.dev)
 - **UI Components**: shadcn/ui
 - **Icons**: Lucide React
 - **Email**: Nodemailer over SMTP
+- **Email Validation**: Syntax + MX checks with optional ZeroBounce API verification
+- **Spam Screening**: Heuristic checks with optional Google Gemini Decisions API screening
 - **Bot Protection**: Cloudflare Turnstile
 - **Image Optimization**: Next.js Image component with WebP/AVIF support
 - **Font**: Inter (Google Fonts)
@@ -73,13 +75,16 @@ Live site: [https://notedwin.dev](https://notedwin.dev)
    TURNSTILE_SECRET_KEY=your-turnstile-secret-key
 
    # Google Gemini Decisions API (optional contact spam screening)
-   # Message content is sent for screening; falls back to heuristics when unset.
+   # Subject/message content is sent for screening; falls back to heuristics when unset.
    GEMINI_API_KEY=
    GEMINI_DECISION_MODEL=gemini-decision-1
    CONTACT_AI_DAILY_LIMIT=1000
+
+   # ZeroBounce email validation (optional; syntax + MX checks still apply and fail open)
+   EMAIL_VALIDATION_API_KEY=
    ```
 
-   The contact form requires both Turnstile variables. `GITHUB_TOKEN` is optional; without it the GitHub API uses unauthenticated rate limits. Contact spam screening optionally uses the Gemini Decisions API (free-tier-friendly); when `GEMINI_API_KEY` is absent it falls back to heuristics. Message content is sent to Gemini for screening when enabled, and `.env.local` must never be committed.
+   The contact form requires both Turnstile variables. `GITHUB_TOKEN` is optional; without it the GitHub API uses unauthenticated rate limits. Contact spam screening optionally uses the Gemini Decisions API (free-tier-friendly); when `GEMINI_API_KEY` is absent it falls back to heuristics. Email deliverability is optionally checked through the ZeroBounce API; when `EMAIL_VALIDATION_API_KEY` is absent or the provider is unavailable, syntax and MX checks still apply and the check fails open. Never commit `.env.local` or real keys.
 
 4. **Run the development server**
 
@@ -184,18 +189,30 @@ To enable the contact form:
    - Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in `.env.local` (and in production).
 
 2. **Optional spam screening (Gemini Decisions API)**
-   - Set `GEMINI_API_KEY` to enable AI spam screening (free-tier-friendly; message content is sent for screening).
+   - Set `GEMINI_API_KEY` to enable AI spam screening (free-tier-friendly).
    - Optionally override `GEMINI_DECISION_MODEL` (default `gemini-decision-1`) and `CONTACT_AI_DAILY_LIMIT` (default `1000`).
    - Without `GEMINI_API_KEY`, screening falls back to heuristics. Never commit real keys.
 
-3. **SMTP (Gmail recommended)**
+3. **Optional email deliverability validation (ZeroBounce)**
+   - Set `EMAIL_VALIDATION_API_KEY` to enable ZeroBounce email verification.
+   - When the key is absent or ZeroBounce is unavailable, syntax and MX checks still apply and the check fails open.
+   - Validation reduces invalid addresses but does not guarantee delivery.
+
+4. **SMTP (Gmail recommended)**
    - Enable 2FA on the Gmail account.
    - Generate an App Password.
    - Use the App Password in `SMTP_PASS`.
 
-4. **Other email providers**
+5. **Other email providers**
    - Update `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, and `SMTP_PASS` in `.env.local`.
    - Ensure the provider allows SMTP access.
+
+### Contact form data and security notes
+
+- When enabled, contact messages (subject and message content) are sent to the Google Gemini Decisions API for spam screening. Free-tier Gemini data may be used to improve Google products.
+- When `EMAIL_VALIDATION_API_KEY` is configured, the sender's email address is sent to ZeroBounce to check deliverability.
+- Without these optional keys the form still runs with heuristic screening and syntax/MX checks.
+- Do not put secrets, tokens, or personal data in the repository or in contact-form test messages committed to the repository.
 
 ## Contributing
 
