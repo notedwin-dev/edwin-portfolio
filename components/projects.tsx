@@ -51,7 +51,7 @@ const statusIcons: Record<ProjectStatusKind, ComponentType<{ className?: string 
 
 function ProjectLinks({ project, heading }: { project: PortfolioProject; heading: string }) {
   return (
-    <div className="flex flex-wrap gap-3 pt-2">
+    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-3">
       {project.links.map((link) => (
         <ProjectLinkButton
           key={`${project.id}-${link.href}`}
@@ -74,7 +74,7 @@ function ProjectLinkButton({
   link: ProjectLink
 }) {
   const baseClass =
-    "inline-flex min-h-[44px] items-center gap-2 rounded-md border border-gray-600 bg-transparent px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-white hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
+    "inline-flex min-h-[44px] w-full max-w-full items-center justify-center gap-2 whitespace-normal rounded-md border border-gray-600 bg-transparent px-3 py-2 text-center text-sm font-medium leading-snug text-white transition-colors hover:bg-white hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 sm:w-auto sm:justify-start sm:text-left"
 
   if (link.kind === "case-study") {
     return (
@@ -84,7 +84,7 @@ function ProjectLinkButton({
         aria-label={`${link.label} — ${projectTitle}`}
       >
         {link.label}
-        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
       </Link>
     )
   }
@@ -99,7 +99,7 @@ function ProjectLinkButton({
       className={baseClass}
       aria-label={`${link.label} for ${projectTitle} (${heading}, opens in a new tab)`}
     >
-      <Icon className="h-4 w-4" aria-hidden="true" />
+      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
       {link.label}
     </a>
   )
@@ -110,7 +110,7 @@ function StatusBadge({ status }: { status: PortfolioProject["status"] }) {
   return (
     <Badge
       variant="outline"
-      className={`gap-1.5 whitespace-normal text-left text-xs font-medium ${statusStyles[status.kind]}`}
+      className={`max-w-full gap-1.5 whitespace-normal py-1 text-left text-xs font-medium leading-snug ${statusStyles[status.kind]}`}
     >
       <StatusIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span>{status.label}</span>
@@ -132,19 +132,17 @@ function ProjectCard({
 
   return (
     <Card className="flex h-full flex-col bg-gray-900/50 border-gray-800 hover:bg-gray-900/70 transition-all duration-300 overflow-hidden">
-      <CardContent className="flex h-full flex-col p-6">
-        <div className="mb-4 flex flex-col gap-3">
-          <div className="flex items-start gap-4">
-            <div className="shrink-0 rounded-lg bg-gray-800 p-3 text-white">
-              <Icon className="h-7 w-7" />
+      <CardContent className="flex h-full flex-col p-5 sm:p-6">
+        <div className="mb-4 space-y-3">
+          <div className="flex items-start gap-3.5">
+            <div className="shrink-0 rounded-lg bg-gray-800 p-2.5 text-white">
+              <Icon className="h-6 w-6" aria-hidden="true" />
             </div>
-            <div className="min-w-0">
-              <TitleTag className="text-xl font-bold leading-tight text-white">{project.title}</TitleTag>
-              <div className="mt-2">
-                <StatusBadge status={project.status} />
-              </div>
+            <div className="min-w-0 flex-1 pt-1.5">
+              <TitleTag className="break-words text-xl font-bold leading-tight text-white">{project.title}</TitleTag>
             </div>
           </div>
+          <StatusBadge status={project.status} />
         </div>
 
         <p className="mb-4 text-gray-300 leading-relaxed">{project.purpose}</p>
@@ -161,7 +159,7 @@ function ProjectCard({
           <ul className="space-y-2">
             {project.technicalChoices.map((choice) => (
               <li key={choice} className="flex items-start text-sm leading-relaxed text-gray-300">
-                <span className="mr-2 text-gray-500" aria-hidden="true">
+                <span className="mr-2 text-gray-400" aria-hidden="true">
                   •
                 </span>
                 <span>{choice}</span>
@@ -188,7 +186,7 @@ function ProjectCard({
           </ul>
         </div>
 
-        <div className="mt-auto">
+        <div className="mt-auto border-t border-gray-800/80 pt-4">
           <ProjectLinks project={project} heading={heading} />
         </div>
       </CardContent>
