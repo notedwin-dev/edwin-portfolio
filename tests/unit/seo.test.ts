@@ -89,11 +89,18 @@ describe("robots", () => {
     expect(result.sitemap).toBe(`${SITE_URL}/sitemap.xml`)
     expect(result.host).toBe(SITE_URL)
     const rules = Array.isArray(result.rules) ? result.rules : [result.rules]
-    expect(
-      rules.some(
-        (rule) => rule.userAgent === "*" && rule.allow === "/"
-      )
-    ).toBe(true)
+    const rootRule = rules.find(
+      (rule) => rule.userAgent === "*" && rule.allow === "/"
+    )
+    expect(rootRule).toBeDefined()
+    const disallow = rootRule?.disallow
+    const disallowedPaths = Array.isArray(disallow)
+      ? disallow
+      : disallow
+        ? [disallow]
+        : []
+    expect(disallowedPaths).toContain("/api/")
+    expect(disallowedPaths).not.toContain("/")
   })
 })
 
