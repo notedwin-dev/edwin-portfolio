@@ -4,7 +4,7 @@ A modern, responsive portfolio website built with Next.js 15, showcasing the wor
 
 Live site: [https://notedwin.dev](https://notedwin.dev)
 
-> **Release status:** Production `main` is v0.3.0 (`https://notedwin.dev`), tagged `v0.3.0` and synced back to `staging`. The Wave 2/3 features are live: the AIMIS case study, dynamic Open Graph cards for `/`, `/projects`, and every case study, `/projects` `CollectionPage`/`BreadcrumbList` structured data, PWA manifest/icons, `/api/` robots disallow, the server-rendered homepage, the canonical SuDu.AI link, Vitest/production smoke tooling, contact submission ordering/logging hardening, case study mobile UX/smoke check polish, and pnpm workspace dependency overrides for transitive security patches. Owner-access and external follow-ups (Search Console/Bing verification and submission, profile cross-links, Cloudflare crawler policy, legacy listing/domain review) remain pending. See [docs/seo-manual-checklist.md](docs/seo-manual-checklist.md).
+> **Release status:** Production (`main`, `https://notedwin.dev`) includes the Wave 2/3 feature set introduced in release `v0.3.0` (release merge `354ccc91830c90cc1bfaae6215c47f853598446a`, tag `v0.3.0`), synced back to `staging`. The current exact version/tag is tracked in `package.json` and git tags; a later patch release may supersede `v0.3.0`. The Wave 2/3 features are live: the AIMIS case study, dynamic Open Graph cards for `/`, `/projects`, and every case study, `/projects` `CollectionPage`/`BreadcrumbList` structured data, PWA manifest/icons, `/api/` robots disallow, the server-rendered homepage, the canonical SuDu.AI link, Vitest/production smoke tooling, contact submission ordering/logging hardening, case study mobile UX/smoke check polish, and pnpm workspace dependency overrides for transitive security patches. Owner-access and external follow-ups (Search Console/Bing verification and submission, profile cross-links, Cloudflare crawler policy, legacy listing/domain review) remain pending. See [docs/seo-manual-checklist.md](docs/seo-manual-checklist.md).
 
 ## Features
 
@@ -118,7 +118,7 @@ pnpm test         # Run the Vitest test suite (tests/unit/)
 pnpm test:watch   # Run Vitest in watch mode
 
 # Production smoke checks (read-only)
-node scripts/smoke-prod.mjs # Check production (strict; strict run passes on v0.3.0)
+node scripts/smoke-prod.mjs # Check production (strict; strict run passes)
 ```
 
 If a script is unavailable in your checkout, run the underlying tool directly (for example `pnpm exec tsc --noEmit`) and note it in the pull request.
@@ -127,7 +127,7 @@ If a script is unavailable in your checkout, run the underlying tool directly (f
 
 `pnpm test` runs the Vitest suite in `tests/unit/` configured by `vitest.config.mts`. `node scripts/smoke-prod.mjs` performs read-only checks against production; `.github/workflows/prod-smoke.yml` runs it weekly and on manual dispatch and is not part of the PR gate. CI (`.github/workflows/ci.yml`) runs `pnpm test`, `pnpm typecheck`, `pnpm lint`, and `pnpm build` on Node 22.
 
-Production v0.3.0 includes `/projects/aimis`, and the strict smoke run passes against production. The optional `--allow-missing=/projects/aimis` flag remains available only for pre-release checks when a route is not yet live; it skips the missing route in both the HTML and sitemap checks while still requiring every other canonical page and rejecting unknown sitemap URLs.
+Production includes `/projects/aimis` (introduced in v0.3.0), and the strict smoke run passes against production. The optional `--allow-missing=/projects/aimis` flag remains available only for pre-release checks when a route is not yet live; it skips the missing route in both the HTML and sitemap checks while still requiring every other canonical page and rejecting unknown sitemap URLs.
 
 ## Project Structure
 
@@ -231,7 +231,7 @@ edwin-portfolio/
 
 This site is deployed with Next.js on Vercel behind Cloudflare. Repository branch and release rules are documented in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-v0.3.0 is live on production (`main`), tagged `v0.3.0`, and synced back to `staging`. Post-release technical checks passed on production (strict smoke and supplemental live checks); owner-access and external follow-ups listed in [docs/seo-manual-checklist.md](docs/seo-manual-checklist.md) are still pending.
+Production (`main`) includes the Wave 2/3 feature set introduced in release `v0.3.0`, synced back to `staging`; the current exact version/tag is tracked in `package.json` and git tags (a later patch release may supersede `v0.3.0`). Dated v0.3.0 post-release technical checks passed on production (strict smoke and supplemental live checks); owner-access and external follow-ups listed in [docs/seo-manual-checklist.md](docs/seo-manual-checklist.md) are still pending.
 
 ### Vercel
 

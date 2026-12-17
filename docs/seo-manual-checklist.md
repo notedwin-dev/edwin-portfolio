@@ -4,7 +4,7 @@ Tracking issue: #7 (child of #2 - Improve Google search visibility and establish
 
 This document separates the code work delivered in this repository from manual actions that require owner access to external accounts, DNS/registrar, production infrastructure, or Google Search Console. It also defines the baseline and follow-up measurements to track after deployment.
 
-> **Status refresh (2026-12-17, v0.3.0 production):** Production `main` is v0.3.0 (release merge `354ccc91830c90cc1bfaae6215c47f853598446a`, annotated tag `v0.3.0`; `staging` synced), deployed on Vercel production deployment `8620241668` at SHA `354ccc91830c`. The technical code work from issues #4, #5, and #6 and the Wave 2 + Wave 3 batch (including the AIMIS case study, dynamic Open Graph cards, `/projects` structured data, PWA manifest/icons, `/api/` robots disallow, server-rendered homepage, canonical SuDu.AI link, test/smoke tooling, contact hardening, and case study UX fixes) are live. Post-release technical verification on production completed: strict production smoke passed (exit 0, 78 passed / 0 failed / 0 skipped), supplemental production checks passed (125 passed / 0 failed), and browser checks on `/` and `/projects/aimis` showed no app-origin errors. See §1.2, §1.3, and §6.1.
+> **Status refresh (2026-12-17, v0.3.0 release verification record):** Production (`main`) includes the Wave 2/3 feature set introduced in release `v0.3.0` (release merge `354ccc91830c90cc1bfaae6215c47f853598446a`, annotated tag `v0.3.0`; synced to `staging`). The current exact version/tag is tracked in `package.json` and git tags; a later patch release may supersede `v0.3.0`. The technical code work from issues #4, #5, and #6 and the Wave 2 + Wave 3 batch (including the AIMIS case study, dynamic Open Graph cards, `/projects` structured data, PWA manifest/icons, `/api/` robots disallow, server-rendered homepage, canonical SuDu.AI link, test/smoke tooling, contact hardening, and case study UX fixes) are live. Dated v0.3.0 post-deploy verification on Vercel production deployment `8620241668` at SHA `354ccc91830c` completed: strict production smoke passed (exit 0, 78 passed / 0 failed / 0 skipped), supplemental production checks passed (125 passed / 0 failed), and browser checks on `/` and `/projects/aimis` showed no app-origin errors. See §1.2, §1.3, and §6.1.
 >
 > **Owner-access and external actions still pending:** Sections §2-§5 (Google Search Console/Bing verification and sitemap submission, external profile cross-linking, legacy listing/domain review, Cloudflare crawler policy, and external schema/contact-form validation) are **still outstanding** and have **not** been performed. Nothing in those sections should be treated as done.
 >
@@ -18,19 +18,19 @@ This document separates the code work delivered in this repository from manual a
 
 ### 1.1 Code-side batch (issues #4, #5, #6)
 
-The technical SEO changes below were implemented and released (v0.2.4, carried forward in v0.3.0; deployed at `https://notedwin.dev`). This document remains the owner checklist for external actions.
+The technical SEO changes below were implemented and released (v0.2.4, carried forward and extended in the Wave 2/3 release v0.3.0; deployed at `https://notedwin.dev`). This document remains the owner checklist for external actions.
 
 | Issue | Code-side scope | Status | Post-deployment verification |
 | --- | --- | --- | --- |
-| #4 | Audit of current SEO, routing, metadata, and deployment behavior | **Completed** - historical baseline recorded in [`docs/seo-audit.md`](seo-audit.md) | Historical document; current live checks recorded in §1.2, §6.1, and §6.2. |
-| #5 | Edwin Ng / NotEdwin identity copy and official profile directory (visible directory kept separate from `sameAs`) | **Completed and released** (v0.2.4; live in v0.3.0) | Verified read-only on 2026-12-17 in the v0.2.4 snapshot and again in the v0.3.0 checks: homepage shows "known online as NotEdwin" copy and the "Find Me Online" directory with public profiles; Reddit is not shown publicly. See §1.2. |
-| #6 | Canonical metadata, Open Graph/Twitter cards, sitemap, robots, and JSON-LD `Person` structured data | **Completed and released** (v0.2.4; extended and live in v0.3.0) | Verified read-only on 2026-12-17 in the v0.3.0 production checks: live `robots.txt` (with `/api/` disallow), 6-URL `sitemap.xml`, canonicals, OG/Twitter tags, six dynamic 1200x630 OG images, and Person JSON-LD are present. See §1.2 and §6.1. |
+| #4 | Audit of current SEO, routing, metadata, and deployment behavior | **Completed** - historical baseline recorded in [`docs/seo-audit.md`](seo-audit.md) | Historical document; dated live checks recorded in §1.2, §6.1, and §6.2. |
+| #5 | Edwin Ng / NotEdwin identity copy and official profile directory (visible directory kept separate from `sameAs`) | **Completed and released** (v0.2.4; live in production) | Verified read-only on 2026-12-17 in the v0.2.4 snapshot and again in the dated v0.3.0 checks: homepage shows "known online as NotEdwin" copy and the "Find Me Online" directory with public profiles; Reddit is not shown publicly. See §1.2. |
+| #6 | Canonical metadata, Open Graph/Twitter cards, sitemap, robots, and JSON-LD `Person` structured data | **Completed and released** (v0.2.4; extended and live in production) | Verified read-only on 2026-12-17 in the dated v0.3.0 production checks: live `robots.txt` (with `/api/` disallow), 6-URL `sitemap.xml`, canonicals, OG/Twitter tags, six dynamic 1200x630 OG images, and Person JSON-LD are present. See §1.2 and §6.1. |
 
-The repository-side work from issues #4, #5, and #6 is complete and released; Wave 2/3 is live in v0.3.0. Remaining items in this document are owner-authorized external actions or optional external validations.
+The repository-side work from issues #4, #5, and #6 is complete and released; the Wave 2/3 feature set introduced in v0.3.0 is live in production. Remaining items in this document are owner-authorized external actions or optional external validations.
 
-### 1.2 Post-deployment code verification (completed read-only on 2026-12-17 against live v0.3.0)
+### 1.2 Post-deployment code verification (dated record: completed read-only on 2026-12-17 against the v0.3.0 production deployment)
 
-These checks were run read-only on the live v0.3.0 production deployment (Vercel deployment `8620241668`, SHA `354ccc91830c`). They include the strict production smoke run and supplemental checks; unchecked items remain unverified or require owner access/external tools.
+These checks were run read-only on the v0.3.0 production deployment (Vercel deployment `8620241668`, SHA `354ccc91830c`). This is a dated verification record for the v0.3.0 release; the current exact production version/tag is tracked in `package.json` and git tags. Unchecked items remain unverified or require owner access/external tools.
 
 - [x] `https://notedwin.dev/robots.txt` returns `200` (`text/plain`) with `User-Agent: *`, `Allow: /`, `Disallow: /api/`, `Host: https://notedwin.dev`, and `Sitemap: https://notedwin.dev/sitemap.xml`; no staging `noindex`. Response header `x-matched-path: /robots.txt` shows the app route is served (the earlier Cloudflare-only comment block is gone). Whether Cloudflare could override future edge behavior still needs owner dashboard confirmation (§3.1).
 - [x] `https://notedwin.dev/sitemap.xml` returns `200` (`application/xml`) and lists 6 canonical public `https://notedwin.dev/...` URLs: `/`, `/projects`, `/projects/zenfinance`, `/projects/aimis`, `/projects/sudu-ai`, and `/projects/miss-valentina`. No legacy `notedwin.codes`, staging, or API routes.
@@ -52,9 +52,9 @@ These checks were run read-only on the live v0.3.0 production deployment (Vercel
 - [x] Strict production smoke `node scripts/smoke-prod.mjs` on `https://notedwin.dev` exited 0 (78 passed / 0 failed / 0 skipped); supplemental production verification passed 125/125; browser checks on `/` and `/projects/aimis` showed no app-origin errors.
 - [ ] Contact-form end-to-end test was not run (SMTP/Turnstile secrets were not read or used); owner can run this separately with real secrets. This is unrelated to the SEO checks.
 
-### 1.3 Wave 2 + Wave 3 batch (released and live in v0.3.0)
+### 1.3 Wave 2 + Wave 3 batch (released and live; introduced in v0.3.0)
 
-These code-side items were released in v0.3.0 (tag `v0.3.0`, main release merge `354ccc91830c90cc1bfaae6215c47f853598446a`, Vercel production deployment `8620241668` at SHA `354ccc91830c`) and verified in production.
+These code-side items were introduced in release v0.3.0 (tag `v0.3.0`, main release merge `354ccc91830c90cc1bfaae6215c47f853598446a`) and verified in production on Vercel deployment `8620241668` at SHA `354ccc91830c`. They remain part of production after any subsequent patch release; the exact current version/tag is tracked in `package.json` and git tags.
 
 | Item | Code-side state | Production state | Verification |
 | --- | --- | --- | --- |
@@ -66,8 +66,8 @@ These code-side items were released in v0.3.0 (tag `v0.3.0`, main release merge 
 | Server-rendered homepage | `app/page.tsx` is a Server Component with `components/home-shell.tsx` as the home shell client island and `components/contact.tsx` as the form client island; sections render in the initial HTML without reveal gating | **Live** | Initial HTML includes server-rendered sections; browser check on `/` clean of app-origin errors |
 | Canonical SuDu.AI link | Case study link and source use `https://www.sudu.ai` | **Live** | Live SuDu.AI link verified to point to `https://www.sudu.ai`; no dead DevOverflow demo link or legacy domains |
 | Test and quality tooling | `tests/unit/` (including contact actions/screening, email verification, SEO, and smoke tests), `vitest.config.mts`, CI test step, `scripts/smoke-prod.mjs`, and `.github/workflows/prod-smoke.yml` | Repository tooling; strict smoke passed on production | Strict production smoke: 78 passed / 0 failed / 0 skipped; supplemental checks: 125 passed / 0 failed |
-| Contact submission security hardening (Wave 3, PR #58) | Zero-cost local checks before external calls; per-IP attempt accounting; Turnstile before MX/QuickEmailVerification/Gemini/SMTP and before consuming the Gemini daily budget; global verified quota counted only after Turnstile success; trusted-IP resolution precedence; metadata-only safe error logging; transient QuickEmailVerification failures fail open | **Live** | Released in v0.3.0; end-to-end contact form submission with real SMTP/Turnstile secrets remains an owner check and is not claimed complete |
-| Case study UX and smoke fixes (Wave 3, PR #59) | Deferred mobile contents scroll/focus with hardened focus trap, inert background and scroll lock; reduced-motion contact field scrolling; single case-study scroll-padding offset; sources included in case-study ToC; `--allow-missing` remains for pre-release checks only, with unit tests | **Live** | Released in v0.3.0; strict smoke passes on production without `--allow-missing`; browser check on `/projects/aimis` clean |
+| Contact submission security hardening (Wave 3, PR #58) | Zero-cost local checks before external calls; per-IP attempt accounting; Turnstile before MX/QuickEmailVerification/Gemini/SMTP and before consuming the Gemini daily budget; global verified quota counted only after Turnstile success; trusted-IP resolution precedence; metadata-only safe error logging; transient QuickEmailVerification failures fail open | **Live** | Included since v0.3.0; end-to-end contact form submission with real SMTP/Turnstile secrets remains an owner check and is not claimed complete |
+| Case study UX and smoke fixes (Wave 3, PR #59) | Deferred mobile contents scroll/focus with hardened focus trap, inert background and scroll lock; reduced-motion contact field scrolling; single case-study scroll-padding offset; sources included in case-study ToC; `--allow-missing` remains for pre-release checks only, with unit tests | **Live** | Included since v0.3.0; strict smoke passes on production without `--allow-missing`; browser check on `/projects/aimis` clean |
 | Documentation and quality-gate refresh | README, AGENTS, CONTRIBUTING, PR template, environment docs, and SEO docs refreshed for Wave 2/3 and post-release status | Release docs updated | Owner actions remain pending in §2-§5 |
 
 ---
@@ -86,18 +86,18 @@ GSC property verification and data access require the owner's Google account. Do
 
 ### 2.2 URL Inspection
 
-Now that v0.3.0 is deployed, and only once the owner authorizes GSC actions:
+Now that the Wave 2/3 release is deployed, and only once the owner authorizes GSC actions:
 
 - [ ] Inspect the homepage `https://notedwin.dev/` via URL Inspection. Confirm "URL is on Google" or request indexing if not indexed; record the reported canonical URL, crawl date, and any coverage issue.
 - [ ] Inspect `/projects`.
-- [ ] Inspect each public case-study route (`/projects/zenfinance`, `/projects/aimis`, `/projects/sudu-ai`, `/projects/miss-valentina`), `/sitemap.xml`, `/robots.txt` where appropriate. `/projects/aimis` is now live in production v0.3.0 and included in the production sitemap.
+- [ ] Inspect each public case-study route (`/projects/zenfinance`, `/projects/aimis`, `/projects/sudu-ai`, `/projects/miss-valentina`), `/sitemap.xml`, `/robots.txt` where appropriate. `/projects/aimis` is now live in production (introduced in v0.3.0) and included in the production sitemap.
 - [ ] Use "Test live URL" to confirm Googlebot can fetch the rendered content and sees the expected canonical and indexable status.
 - [ ] Do not use "Request indexing" repeatedly for the same URL; use it once for genuinely new/changed canonical pages and record the date.
 - [ ] Note any "Crawled - currently not indexed", "Discovered - currently not indexed", duplicate/canonical mismatch, or blocked-by-robots issues as follow-up items rather than assuming success.
 
 ### 2.3 Sitemap submission
 
-- [ ] Confirm `https://notedwin.dev/sitemap.xml` is valid XML, returns `200`, and contains only canonical `https://notedwin.dev` URLs. (Live check on 2026-12-17 confirmed 6 URLs for v0.3.0: `/`, `/projects`, and the four case studies including `/projects/aimis`; re-confirm immediately before submission.)
+- [ ] Confirm `https://notedwin.dev/sitemap.xml` is valid XML, returns `200`, and contains only canonical `https://notedwin.dev` URLs. (Live check on 2026-12-17 against the v0.3.0 deployment confirmed 6 URLs: `/`, `/projects`, and the four case studies including `/projects/aimis`; re-confirm immediately before submission.)
 - [ ] Confirm `/projects/aimis` and current last-modified dates are present in the sitemap at submission time (verified 6 URLs in production on 2026-12-17).
 - [ ] In GSC -> Sitemaps, submit `https://notedwin.dev/sitemap.xml` (or `sitemap.xml` under the property). Record submission date and reported status.
 - [ ] Wait for processing; check "Pages" and "Sitemaps" reports after a few days and record discovered/indexed counts.
@@ -125,7 +125,7 @@ Record one row per capture. Keep exports/screenshots in the owner's private stor
 
 | Capture | Date (UTC) | Property | Trigger / release | Indexed pages | Sitemap discovered / submitted | Impressions | Clicks | CTR | Avg. position | Top queries (summary) | Top pages (summary) | Referring domains/pages (summary) | Notes / blocking issues |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Baseline (pre-GSC) | _not yet captured_ | `notedwin.dev` | v0.3.0 deployed; GSC not verified | _blocked - GSC not verified_ | _blocked_ | _blocked_ | _blocked_ | _blocked_ | _blocked_ | _blocked_ | _blocked_ | _blocked_ | Awaiting owner GSC access |
+| Baseline (pre-GSC) | _not yet captured_ | `notedwin.dev` | Wave 2/3 release (v0.3.0) deployed; GSC not verified | _blocked - GSC not verified_ | _blocked_ | _blocked_ | _blocked_ | _blocked_ | _blocked_ | _blocked_ | _blocked_ | _blocked_ | Awaiting owner GSC access |
 | Baseline (earliest available) | _TBD_ | `notedwin.dev` | First GSC capture after verification | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | |
 | Follow-up 1 | _TBD_ | `notedwin.dev` | 24-72h after GSC baseline | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | |
 | Follow-up 2 | _TBD_ | `notedwin.dev` | 1 week after baseline | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | |
@@ -144,7 +144,7 @@ Distinguish measured facts from assumptions in every report:
 | Live `robots.txt` | **Measured** on 2026-12-17 (§6.1) | Returned `200` with `User-Agent: *`, `Allow: /`, `Disallow: /api/`, `Host`, and `Sitemap: https://notedwin.dev/sitemap.xml`, served by the app route (`x-matched-path: /robots.txt`). Pre-deployment Cloudflare comment block no longer present. |
 | Live `sitemap.xml` | **Measured** on 2026-12-17 (§6.1) | Returned `200` XML listing 6 canonical `https://notedwin.dev/...` URLs including `/projects/aimis`. |
 | Live metadata and JSON-LD | **Measured** on 2026-12-17 (§6.1) | Canonical, Open Graph/Twitter tags, Person JSON-LD, and `/projects` `CollectionPage`/`BreadcrumbList` JSON-LD present; six dynamic 1200x630 OG images; manifest/icons/resume present; canonical SuDu.AI link; no dead DevOverflow demo link or legacy domains. External schema validators not run. |
-| Wave 2/3 additions (AIMIS case study, dynamic OG cards including `/projects`, PWA manifest/icons, `/projects` structured data, server-rendered homepage, canonical SuDu.AI link, test/smoke tooling, contact submission ordering/logging hardening, case study mobile UX/smoke fixes) | **Released and verified** | Live in production v0.3.0 (deployment `8620241668`, SHA `354ccc91830c`); strict smoke 78/78 passed, supplemental checks 125/125 passed; see §1.2, §1.3, and §6.1. |
+| Wave 2/3 additions (AIMIS case study, dynamic OG cards including `/projects`, PWA manifest/icons, `/projects` structured data, server-rendered homepage, canonical SuDu.AI link, test/smoke tooling, contact submission ordering/logging hardening, case study mobile UX/smoke fixes) | **Released and verified** | Included in production since v0.3.0; dated verification on deployment `8620241668`, SHA `354ccc91830c`: strict smoke 78/78 passed, supplemental checks 125/125 passed; see §1.2, §1.3, and §6.1. |
 | OAI-SearchBot access | **Not fully verified** | A spoofed `OAI-SearchBot/1.0` request returned `200` on 2026-12-17; this does not prove Cloudflare/WAF/bot-management allows the real crawler. Verify via server/CDN logs or firewall analytics where available. |
 | Owner control of `notedwin.codes`, Top.gg listing, and each social account | **Assumption - must be confirmed** | Do not assume owner control or access. No DNS, registrar, account, or profile changes were made. |
 | Indexing/ranking outcomes | **Not guaranteed** | No ranking, citation, or ChatGPT recommendation outcome can be guaranteed. |
@@ -161,7 +161,7 @@ Distinguish measured facts from assumptions in every report:
 
 ### 3.1 `robots.txt` and edge behavior
 
-- [x] After deployment, fetch `https://notedwin.dev/robots.txt` directly and confirm the full body (not only headers). Verified 2026-12-17 in v0.3.0: `User-Agent: *`, `Allow: /`, `Disallow: /api/`, `Host: https://notedwin.dev`, `Sitemap: https://notedwin.dev/sitemap.xml`.
+- [x] After deployment, fetch `https://notedwin.dev/robots.txt` directly and confirm the full body (not only headers). Verified 2026-12-17 on the v0.3.0 deployment: `User-Agent: *`, `Allow: /`, `Disallow: /api/`, `Host: https://notedwin.dev`, `Sitemap: https://notedwin.dev/sitemap.xml`.
 - [x] Confirm `Sitemap: https://notedwin.dev/sitemap.xml` is present, public routes are crawlable, and no `noindex` header/meta is sent in production for checked public routes. Verified 2026-12-17 for `/`, `/projects`, and all four case-study routes including `/projects/aimis`.
 - [ ] Investigate in the Cloudflare dashboard whether a Cloudflare-managed robots.txt or content-signals feature could override or merge with the app-generated file (`x-matched-path: /robots.txt` on 2026-12-17 suggests the app response is currently served; the pre-deployment Cloudflare comment block is gone). **Do not change CDN/WAF settings without explicit owner authorization.**
 - [x] Check response headers on `/robots.txt`, `/sitemap.xml`, homepage, and public routes for unexpected `X-Robots-Tag: noindex`, auth challenges, or cache behavior that blocks crawlers. Observed 2026-12-17: no unexpected `noindex` or auth challenges on checked public routes (`x-matched-path` matched the expected route).
@@ -249,13 +249,13 @@ Do not assume access or ownership. These items are intentionally gated on explic
 
 ## 6. Lightweight live checks
 
-### 6.1 Post-v0.3.0 release verification (read-only, 2026-12-17, live v0.3.0)
+### 6.1 Post-v0.3.0 release verification (dated record: read-only, 2026-12-17, v0.3.0 deployment)
 
-Performed read-only against the live v0.3.0 production deployment (Vercel deployment `8620241668`, SHA `354ccc91830c`; main release merge `354ccc91830c90cc1bfaae6215c47f853598446a`, tag `v0.3.0`). These are point-in-time observations, not proof of search indexing or crawler allowlisting. Owner-access/external items in §2-§5 remain pending.
+Performed read-only against the v0.3.0 production deployment (Vercel deployment `8620241668`, SHA `354ccc91830c`; main release merge `354ccc91830c90cc1bfaae6215c47f853598446a`, tag `v0.3.0`). This is the dated verification record for the v0.3.0 release; the current exact production version/tag is tracked in `package.json` and git tags and may be a later patch release. These are point-in-time observations, not proof of search indexing or crawler allowlisting. Owner-access/external items in §2-§5 remain pending.
 
 | Check | Observed result (2026-12-17) | Interpretation |
 | --- | --- | --- |
-| Release and deployment | Main release merge `354ccc91830c90cc1bfaae6215c47f853598446a`, annotated tag `v0.3.0`, version `0.3.0` on `main`/`staging`; Vercel production deployment `8620241668` at SHA `354ccc91830c` succeeded. | v0.3.0 is live; `staging` synced. |
+| Release and deployment | Main release merge `354ccc91830c90cc1bfaae6215c47f853598446a`, annotated tag `v0.3.0`, version `0.3.0` on `main`/`staging`; Vercel production deployment `8620241668` at SHA `354ccc91830c` succeeded. | Wave 2/3 feature release v0.3.0 deployed; `staging` synced at release. Current exact version/tag is tracked in `package.json` and git tags. |
 | Strict production smoke | `node scripts/smoke-prod.mjs` on `https://notedwin.dev`: exit 0, 78 passed / 0 failed / 0 skipped. | Strict smoke passed without `--allow-missing`. |
 | Supplemental production verification | 125 passed / 0 failed across public routes, robots, sitemap, OG images, manifest/icons/resume, metadata/JSON-LD/headers, links, and legacy-domain checks. | Broader technical checks passed. |
 | Public routes and 404 | Six public routes (`/`, `/projects`, four case studies including `/projects/aimis`) returned `200`; branded 404 verified. | All expected routes live. |
