@@ -82,12 +82,30 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(",");
 
+function scrollToElement(id: string) {
+  const element = document.getElementById(id);
+  if (!element) return;
+
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+  const rect = element.getBoundingClientRect();
+  const elementTop = window.scrollY + rect.top;
+  const targetPosition = Math.max(0, elementTop - 20);
+
+  window.scrollTo({
+    top: targetPosition,
+    behavior: prefersReducedMotion ? "auto" : "smooth",
+  });
+}
+
 export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const [isPinned, setIsPinned] = useState(false);
   const [activeSection, setActiveSection] = useState("hero");
   const drawerRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
+  const pendingScrollIdRef = useRef<string | null>(null);
   const onCloseRef = useRef(onClose);
 
   useEffect(() => {
@@ -97,29 +115,12 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const scrollToSection = (id: string, closeDrawer = false) => {
     setActiveSection(id);
 
-    const doScroll = () => {
-      const element = document.getElementById(id);
-      if (!element) return;
-
-      const prefersReducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
-      const rect = element.getBoundingClientRect();
-      const elementTop = window.scrollY + rect.top;
-      const targetPosition = Math.max(0, elementTop - 20);
-
-      window.scrollTo({
-        top: targetPosition,
-        behavior: prefersReducedMotion ? "auto" : "smooth",
-      });
-    };
-
     if (closeDrawer) {
+      // Scroll after the drawer unmounts and releases the body scroll lock.
+      pendingScrollIdRef.current = id;
       onCloseRef.current();
-      // Wait for the drawer to unmount and release the body scroll lock.
-      window.setTimeout(doScroll, 0);
     } else {
-      doScroll();
+      scrollToElement(id);
     }
   };
 
@@ -257,6 +258,12 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
       const focusTarget = hasValidOpener ? opener : fallbackOpener;
       if (focusTarget instanceof HTMLElement) {
         focusTarget.focus();
+      }
+
+      const pendingScrollId = pendingScrollIdRef.current;
+      if (pendingScrollId) {
+        pendingScrollIdRef.current = null;
+        scrollToElement(pendingScrollId);
       }
     };
   }, [isOpen]);

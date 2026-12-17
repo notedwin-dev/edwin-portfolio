@@ -947,7 +947,7 @@ export const caseStudies: CaseStudy[] = [
     links: [
       {
         label: "Official SuDu.AI product site",
-        href: "https://sudu.ai",
+        href: "https://www.sudu.ai",
         kind: "external",
         description: "The company's website — included for product context only.",
       },
@@ -1190,7 +1190,7 @@ export const caseStudies: CaseStudy[] = [
     sources: [
       "My public resume (public/Edwin-Ng-Resume.pdf)",
       "Current portfolio copy (experience and projects sections)",
-      "Public product site https://sudu.ai, checked for availability only",
+      "Public product site https://www.sudu.ai, checked for availability only",
     ],
     disclosure:
       "Only information I can publicly share is included. No company source code, internal URLs, credentials, customer data, or confidential architecture details are published. Metrics are reproduced from my public resume and are not independent audit results.",
