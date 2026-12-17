@@ -4,7 +4,7 @@ A modern, responsive portfolio website built with Next.js 15, showcasing the wor
 
 Live site: [https://notedwin.dev](https://notedwin.dev)
 
-> **Release status:** Production `main` is v0.2.4. Unreleased Wave 2/3 work on `staging` includes the AIMIS case study, dynamic Open Graph cards for `/`, `/projects`, and every case study, `/projects` `CollectionPage`/`BreadcrumbList` structured data, PWA manifest/icons, `/api/` robots disallow, the server-rendered homepage, the canonical SuDu.AI link, Vitest/production smoke tooling, and Wave 3 fixes (contact submission ordering/logging hardening and case study mobile UX/smoke check polish). None of it is live on production until a release is cut. See [docs/seo-manual-checklist.md](docs/seo-manual-checklist.md).
+> **Release status:** Production `main` is v0.2.4. Unreleased Wave 2/3 work on `staging` includes the AIMIS case study, dynamic Open Graph cards for `/`, `/projects`, and every case study, `/projects` `CollectionPage`/`BreadcrumbList` structured data, PWA manifest/icons, `/api/` robots disallow, the server-rendered homepage, the canonical SuDu.AI link, Vitest/production smoke tooling, and Wave 3 fixes (contact submission ordering/logging hardening, case study mobile UX/smoke check polish, and pnpm workspace dependency overrides for transitive security patches). None of it is live on production until a release is cut. See [docs/seo-manual-checklist.md](docs/seo-manual-checklist.md).
 
 ## Features
 
@@ -220,6 +220,7 @@ edwin-portfolio/
 |-- next.config.mjs                   # Next.js config (type/lint errors fail builds)
 |-- package.json                      # Scripts, dependencies, and Node engines
 |-- pnpm-lock.yaml                    # Locked dependency graph
+|-- pnpm-workspace.yaml               # pnpm 12 dependency overrides for transitive security patches
 |-- postcss.config.mjs                # PostCSS/Tailwind pipeline
 |-- tailwind.config.ts                # Tailwind theme and content paths
 |-- tsconfig.json                     # TypeScript configuration
