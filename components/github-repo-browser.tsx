@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Calendar,
   ChevronLeft,
@@ -26,7 +26,7 @@ interface GitHubRepo {
   forks_count: number;
   created_at: string;
   updated_at: string;
-  topics: string[];
+  topics?: string[];
   archived: boolean;
 }
 
@@ -41,6 +41,11 @@ interface PaginationInfo {
 interface ApiResponse {
   repos: GitHubRepo[];
   pagination: PaginationInfo;
+}
+
+interface FetchErrorInfo {
+  message: string;
+  rateLimited?: boolean;
 }
 
 const languageColors: Record<string, string> = {
@@ -62,7 +67,9 @@ const languageColors: Record<string, string> = {
 };
 
 function formatDate(dateString: string) {
-  return new Date(dateString).toLocaleDateString("en-US", {
+  const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) return "recently";
+  return date.toLocaleDateString("en-US", {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -80,10 +87,18 @@ export function GitHubRepoBrowser() {
   });
   const [loading, setLoading] = useState(true);
   const [pageLoading, setPageLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<FetchErrorInfo | null>(null);
   const [requestedPage, setRequestedPage] = useState(1);
 
+  const requestIdRef = useRef(0);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
   const fetchRepos = useCallback(async (page: number) => {
+    const requestId = ++requestIdRef.current;
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     try {
       setRequestedPage(page);
       setError(null);
@@ -94,30 +109,78 @@ export function GitHubRepoBrowser() {
       }
 
       const response = await fetch(
-        `/api/github/repos?username=notedwin-dev&per_page=9&page=${page}`
+        `/api/github/repos?username=notedwin-dev&per_page=9&page=${page}`,
+        { signal: controller.signal }
       );
 
       if (!response.ok) {
-        throw new Error(`GitHub API request failed (${response.status})`);
+        let apiError: string | undefined;
+        try {
+          const payload = await response.json();
+          if (payload && typeof payload.error === "string") {
+            apiError = payload.error;
+          }
+        } catch {
+          // Ignore non-JSON error bodies.
+        }
+
+        let message: string;
+        let rateLimited = false;
+        if (response.status === 429) {
+          rateLimited = true;
+          const retryAfter = response.headers.get("Retry-After");
+          message = retryAfter
+            ? `GitHub's request limit was reached. Please try again in about ${retryAfter} seconds, or browse the repositories on GitHub.`
+            : "GitHub's request limit was reached. Please try again in a few minutes, or browse the repositories on GitHub.";
+        } else if (response.status === 404) {
+          message = "The GitHub profile could not be found. Please browse the repositories on GitHub instead.";
+        } else if (response.status >= 500) {
+          message = apiError
+            ? `${apiError} Please try again shortly.`
+            : "GitHub is temporarily unavailable. Please try again shortly.";
+        } else {
+          message = apiError || `Request failed (${response.status}).`;
+        }
+        throw Object.assign(new Error(message), { rateLimited });
       }
 
       const data: ApiResponse = await response.json();
-      setRepos(data.repos);
-      setPagination(data.pagination);
+      if (requestId !== requestIdRef.current) return;
+
+      setRepos(Array.isArray(data.repos) ? data.repos : []);
+      if (data.pagination) {
+        setPagination(data.pagination);
+      }
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to load public repositories."
-      );
+      if (controller.signal.aborted || requestId !== requestIdRef.current) {
+        return;
+      }
+      const rateLimited =
+        typeof err === "object" &&
+        err !== null &&
+        "rateLimited" in err &&
+        Boolean((err as { rateLimited?: boolean }).rateLimited);
+      setError({
+        message:
+          err instanceof Error
+            ? err.message
+            : "Failed to load public repositories.",
+        rateLimited,
+      });
     } finally {
-      setLoading(false);
-      setPageLoading(false);
+      if (requestId === requestIdRef.current) {
+        setLoading(false);
+        setPageLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
     fetchRepos(1);
+    return () => {
+      requestIdRef.current += 1;
+      abortControllerRef.current?.abort();
+    };
   }, [fetchRepos]);
 
   if (loading) {
@@ -143,16 +206,18 @@ export function GitHubRepoBrowser() {
         className="rounded-xl border border-red-900/60 bg-red-950/30 p-6 text-center"
       >
         <p className="text-red-200">
-          Could not load repositories from GitHub right now.
+          {error.rateLimited
+            ? "GitHub's rate limit was reached."
+            : "Could not load repositories from GitHub right now."}
         </p>
-        <p className="mt-1 text-sm text-red-300/80">{error}</p>
+        <p className="mt-1 text-sm text-red-300/80">{error.message}</p>
         <div className="mt-4 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={() => fetchRepos(requestedPage)}
-            className="border-gray-600 bg-transparent text-white hover:bg-white hover:text-black"
+            className="min-h-11 border-gray-600 bg-transparent text-white hover:bg-white hover:text-black"
           >
             Try again
           </Button>
@@ -160,7 +225,7 @@ export function GitHubRepoBrowser() {
             href={`${GITHUB_PROFILE_URL}?tab=repositories`}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm text-gray-300 underline decoration-gray-600 underline-offset-4 hover:text-white"
+            className="inline-flex min-h-11 items-center text-sm text-gray-300 underline decoration-gray-600 underline-offset-4 hover:text-white"
           >
             Browse repositories on GitHub
             <span className="sr-only"> (opens in new tab)</span>
@@ -179,7 +244,7 @@ export function GitHubRepoBrowser() {
             href={`${GITHUB_PROFILE_URL}?tab=repositories`}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-gray-200 underline decoration-gray-600 underline-offset-4 hover:text-white"
+            className="inline-flex min-h-11 items-center text-gray-200 underline decoration-gray-600 underline-offset-4 hover:text-white"
           >
             View the GitHub profile instead
             <span className="sr-only"> (opens in new tab)</span>
@@ -191,7 +256,9 @@ export function GitHubRepoBrowser() {
           className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"
           aria-busy={pageLoading}
         >
-          {repos.map((repo) => (
+          {repos.map((repo) => {
+            const topics = Array.isArray(repo.topics) ? repo.topics : [];
+            return (
             <li key={repo.id} className="h-full">
               <article className="flex h-full flex-col rounded-xl border border-gray-800 bg-gray-900/50 p-5 transition-colors hover:bg-gray-900/70">
                 <div className="mb-3 flex items-start justify-between gap-3">
@@ -242,7 +309,7 @@ export function GitHubRepoBrowser() {
                       {repo.language}
                     </Badge>
                   )}
-                  {repo.topics.slice(0, 2).map((topic) => (
+                  {topics.slice(0, 2).map((topic) => (
                     <Badge
                       key={topic}
                       variant="secondary"
@@ -277,7 +344,7 @@ export function GitHubRepoBrowser() {
                     href={repo.html_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-200 underline decoration-gray-600 underline-offset-4 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400"
+                    className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-gray-200 underline decoration-gray-600 underline-offset-4 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400"
                   >
                     <Github className="h-4 w-4" aria-hidden="true" />
                     View repository
@@ -291,7 +358,7 @@ export function GitHubRepoBrowser() {
                       href={repo.homepage}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-400 underline decoration-gray-700 underline-offset-4 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400"
+                      className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-gray-400 underline decoration-gray-700 underline-offset-4 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400"
                     >
                       <ExternalLink className="h-4 w-4" aria-hidden="true" />
                       External link
@@ -304,7 +371,8 @@ export function GitHubRepoBrowser() {
                 </div>
               </article>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
 
@@ -323,7 +391,7 @@ export function GitHubRepoBrowser() {
               size="sm"
               disabled={!pagination.hasPrevPage || pageLoading}
               onClick={() => fetchRepos(pagination.currentPage - 1)}
-              className="border-gray-600 bg-transparent text-white hover:bg-white hover:text-black disabled:opacity-50"
+              className="min-h-11 border-gray-600 bg-transparent text-white hover:bg-white hover:text-black disabled:opacity-50"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               Previous page
@@ -334,7 +402,7 @@ export function GitHubRepoBrowser() {
               size="sm"
               disabled={!pagination.hasNextPage || pageLoading}
               onClick={() => fetchRepos(pagination.currentPage + 1)}
-              className="border-gray-600 bg-transparent text-white hover:bg-white hover:text-black disabled:opacity-50"
+              className="min-h-11 border-gray-600 bg-transparent text-white hover:bg-white hover:text-black disabled:opacity-50"
             >
               Next page
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
