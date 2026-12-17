@@ -10,15 +10,17 @@ Branches are split into two kinds: **deployment branches** and **working branche
 
 Deployment branches do **not** contain a `/` in their name:
 
-- `main` — production. Protected: changes must arrive through a pull request; direct pushes and force-pushes are blocked.
-- `staging` — integration branch for completed feature work.
+- `main` - production. Protected: changes must arrive through a pull request; direct pushes and force-pushes are blocked.
+- `staging` - integration branch for completed feature work.
 
 ### Working branches
 
 Working branches must start with one of these prefixes:
 
-- `feature/<scope>` — new features, enhancements, content, and refactors. Branch from `staging` and open a pull request back into `staging`.
-- `hotfix/<scope>` — urgent fixes for production. Branch from `main` and open a pull request back into `main`; afterwards sync the fix back into `staging` so it is not lost in the next batch.
+- `feature/<scope>` - new features, enhancements, content, refactors, and release version bumps. Branch from `staging` and open a pull request back into `staging`.
+- `hotfix/<scope>` - urgent fixes for production. Branch from `main` and open a pull request back into `main`; afterwards sync the fix back into `staging` so it is not lost in the next batch.
+
+Release version bumps use a `feature/` branch with the `release-v<version>` scope, for example `feature/release-v0.2.3`. Staging syncs after a release also use a `feature/` branch, for example `feature/sync-staging-v0.2.4`.
 
 Examples:
 
@@ -26,12 +28,15 @@ Examples:
 feature/case-studies
 feature/seo-identity
 feature/featured-projects
-hotfix/contact-turnstile
+feature/release-v0.2.3
+feature/sync-staging-v0.2.4
+hotfix/security-deps
 ```
 
 Rules:
 
 - Never push directly to `main` or `staging`. Open a pull request.
+- Never force-push `main` or `staging`; use merge commits and sync pull requests to keep history intact.
 - Keep one logical unit of work per branch and keep the scope in the branch name short and lowercase.
 - Rebase or merge the latest `staging` into your feature branch before requesting review.
 - If a change is a fix or follow-up to an existing feature branch, commit it on that same feature branch instead of creating a new branch.
@@ -67,6 +72,7 @@ chore(readme): update information in readme
 fix(accounts): patch account duplicating bug
 feat(history): add a new history search
 docs(contributing): document branching and release rules
+chore(release): bump version to 0.2.4
 ```
 
 Commit message guidance:
@@ -80,27 +86,55 @@ Commit message guidance:
 
 This project follows [Semantic Versioning](https://semver.org/): `v<major>.<minor>.<patch>`.
 
-- **MAJOR** — breaking changes, a major redesign, or a major architectural change.
-- **MINOR** — a completed feature batch (normally when `staging` is merged into `main`).
-- **PATCH** — backwards-compatible fixes, including hotfixes.
+- **MAJOR** - breaking changes, a major redesign, or a major architectural change.
+- **MINOR** - a completed feature batch (normally when `staging` is merged into `main`).
+- **PATCH** - backwards-compatible fixes, including hotfixes.
 
-Release flow:
+### Release flow
 
 1. Feature work lands in `staging` through `feature/*` pull requests. Feature branches do **not** bump the version in `package.json`.
-2. When a substantial feature batch is ready, open a pull request from `staging` into `main`.
-3. As part of that release pull request (or a release commit on `staging` before opening it), bump `"version"` in `package.json` to the next semantic version.
-4. Merge the pull request into `main`, then tag the release from `main`:
+2. When a substantial feature batch is ready, create a release branch from the latest `staging`:
+
+   ```bash
+   git fetch origin
+   git checkout -b feature/release-v0.2.3 origin/staging
+   ```
+
+3. Bump `"version"` in `package.json` to the next semantic version and commit it as:
+
+   ```text
+   chore(release): bump version to 0.2.3
+   ```
+
+4. Open a pull request from `feature/release-v0.2.3` into `staging` and merge it after validation. Do not commit the version bump directly to `staging`.
+5. Open a pull request from `staging` into `main` and merge it when the batch is complete and validated.
+6. Tag the release from `main` and push the tag:
 
    ```bash
    git checkout main
    git pull
-   git tag -a v0.2.0 -m "v0.2.0"
-   git push origin v0.2.0
+   git tag -a v0.2.3 -m "v0.2.3"
+   git push origin v0.2.3
    ```
 
-5. Patch fixes should be committed on their respective feature branch (or `hotfix/*` if the fix is urgent and already in production) and released as a `PATCH` bump when they reach `main`.
+7. **Sync `main` back into `staging` after the release.** The `staging` to `main` merge and release tag live on `main`; bring them back so `staging` is not behind production. Use a sync branch and pull request, not a direct push:
+
+   ```bash
+   git fetch origin
+   git checkout -b feature/sync-staging-v0.2.3 origin/staging
+   git merge origin/main
+   # resolve any conflicts, commit the merge, then push and open a PR into staging
+   git push -u origin feature/sync-staging-v0.2.3
+   gh pr create --base staging --head feature/sync-staging-v0.2.3
+   ```
+
+   A fast-forward is acceptable when `staging` has no commits missing from `main`, but it still goes through a pull request because direct pushes to `staging` are not allowed.
+
+8. Non-urgent patch fixes are committed on their feature branch and released with the next `PATCH` bump. Urgent production fixes use the hotfix flow below.
 
 ## Pull request workflow
+
+All pull requests should follow [`.github/pull_request_template.md`](.github/pull_request_template.md).
 
 ### Feature pull requests
 
@@ -115,12 +149,13 @@ Release flow:
 3. Run validation before pushing:
 
    ```bash
-   pnpm exec tsc --noEmit
+   pnpm typecheck          # or: pnpm exec tsc --noEmit
    pnpm lint
    pnpm build
+   git diff --check
    ```
 
-   If a command cannot run because of missing environment variables or external services, say so in the pull request.
+   `next.config.mjs` ignores TypeScript and ESLint errors during `next build`, so `pnpm typecheck` and `pnpm lint` must be run explicitly. If a command cannot run because of missing environment variables or external services, say so in the pull request. For docs-only changes, `pnpm build` may be skipped if you state that in the pull request.
 4. Push the branch and open a pull request targeting `staging`:
 
    ```bash
@@ -131,14 +166,15 @@ Release flow:
 5. In the pull request description include:
    - A short summary of the change and why it is needed.
    - References to related issues, for example `Refs #8` or `Addresses #4, #5, #6`.
-   - Screenshots or notes for any visible UI change.
+   - Screenshots or notes for any visible UI change (write "Not applicable" for docs-only or non-visual changes).
    - Validation results and known limitations or follow-ups.
 
 ### Staging to main releases
 
 - Only merge `staging` into `main` when a substantial feature batch is complete and validated.
-- Bump `package.json` according to the versioning rules above.
-- After merging, tag the release on `main` and push the tag.
+- The version bump must already be merged into `staging` through a `feature/release-vX.Y.Z` pull request; do not push bumps directly to `staging` or `main`.
+- After merging `staging` into `main`, tag the release on `main` and push the tag.
+- Sync `main` back into `staging` through a sync pull request (for example `feature/sync-staging-vX.Y.Z`) after every release.
 
 ### Hotfixes
 
@@ -149,9 +185,22 @@ Release flow:
    git checkout -b hotfix/<scope> origin/main
    ```
 
-2. Commit with `fix(<feature>): ...`.
-3. Open a pull request targeting `main`, then merge and tag a `PATCH` release.
-4. Bring the fix back into `staging` as well.
+2. Commit the fix with `fix(<feature>): ...`.
+3. Bump `"version"` in `package.json` for the `PATCH` release on the same hotfix branch, for example `chore(release): bump version to 0.2.4`.
+4. Open a pull request targeting `main`, run the validation commands above, then merge it, tag the `PATCH` release from `main`, and push the tag:
+
+   ```bash
+   git checkout main
+   git pull
+   git tag -a v0.2.4 -m "v0.2.4"
+   git push origin v0.2.4
+   ```
+
+5. Bring the fix and version bump back into `staging` through a sync pull request (merge `main` into a `feature/sync-staging-vX.Y.Z` branch and open it against `staging`). Update the next release bump accordingly so it does not duplicate or downgrade the hotfix version.
+
+## Dependency updates
+
+Dependabot opens grouped monthly updates for npm dependencies and GitHub Actions in `.github/dependabot.yml`. Review and validate dependency pull requests with the same workflow as any other change.
 
 ## Code and content standards
 
@@ -159,4 +208,5 @@ Release flow:
 - Keep content factual. Do not publish confidential client information, private source details, credentials, or unsupported metrics and claims.
 - Make accessibility and mobile responsiveness part of the definition of done (keyboard access, heading hierarchy, descriptive links, image alt text).
 - Avoid adding dependencies unless they are clearly justified.
+- Never commit secrets or `.env.local`; keep `.env.example` in sync with variables referenced by the code.
 - Do not make deployment, DNS, external account, or third-party service changes without explicit authorisation.
