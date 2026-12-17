@@ -4,6 +4,12 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    # Major lucide-react releases removed brand icon exports (Github, Linkedin,
+    # Instagram, Youtube), so they require a manual icon migration first.
+    ignore:
+      - dependency-name: "lucide-react"
+        update-types:
+          - "version-update:semver-major"
     groups:
       npm-dependencies:
         patterns:
