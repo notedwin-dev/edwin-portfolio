@@ -253,14 +253,15 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
 
       <main
         id="main-content"
-        className="mx-auto max-w-6xl px-4 pb-12 pt-6 sm:px-6 sm:pb-16 sm:pt-10 lg:px-8"
+        tabIndex={-1}
+        className="mx-auto max-w-6xl px-4 pb-12 pt-6 focus:outline-none sm:px-6 sm:pb-16 sm:pt-10 lg:px-8"
       >
         <nav aria-label="Breadcrumb" className="mb-4 sm:mb-6">
           <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-400">
             <li>
               <Link
                 href="/"
-                className="inline-flex min-h-11 items-center transition-colors hover:text-white"
+                className="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-white"
               >
                 Home
               </Link>

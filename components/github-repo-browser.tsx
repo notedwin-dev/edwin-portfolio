@@ -445,7 +445,7 @@ export function GitHubRepoBrowser() {
                     ))}
                   </div>
 
-                  <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500">
+                  <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-400">
                     <span className="inline-flex items-center gap-1">
                       <Calendar className="h-3 w-3" aria-hidden="true" />
                       Updated {formatDate(repo.updated_at)}
@@ -524,10 +524,17 @@ export function GitHubRepoBrowser() {
               type="button"
               variant="outline"
               size="sm"
-              disabled={!pagination.hasPrevPage || pageLoading}
-              onClick={() => fetchRepos(pagination.currentPage - 1)}
+              disabled={!pagination.hasPrevPage}
+              aria-disabled={!pagination.hasPrevPage || pageLoading}
+              onClick={() => {
+                if (pageLoading) return;
+                fetchRepos(pagination.currentPage - 1);
+              }}
               aria-controls="github-repo-list"
-              className={cn(actionButtonClasses, "disabled:opacity-50")}
+              className={cn(
+                actionButtonClasses,
+                "disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent aria-disabled:hover:text-white"
+              )}
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               Previous page
@@ -536,10 +543,17 @@ export function GitHubRepoBrowser() {
               type="button"
               variant="outline"
               size="sm"
-              disabled={!pagination.hasNextPage || pageLoading}
-              onClick={() => fetchRepos(pagination.currentPage + 1)}
+              disabled={!pagination.hasNextPage}
+              aria-disabled={!pagination.hasNextPage || pageLoading}
+              onClick={() => {
+                if (pageLoading) return;
+                fetchRepos(pagination.currentPage + 1);
+              }}
               aria-controls="github-repo-list"
-              className={cn(actionButtonClasses, "disabled:opacity-50")}
+              className={cn(
+                actionButtonClasses,
+                "disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent aria-disabled:hover:text-white"
+              )}
             >
               Next page
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
