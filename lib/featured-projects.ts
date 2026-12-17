@@ -79,23 +79,28 @@ export const featuredProjects: PortfolioProject[] = [
     status: { label: "Live demo · Public repository", kind: "live" },
     purpose:
       "A voice-based mock interview platform where candidates practise against an AI interviewer and receive criteria-based feedback reports, while recruiters can discover candidates who opt in to public profiles.",
-    role: "Independent final-year project — designed and built the full-stack app, database schema, provider integrations and LiveKit voice agent worker.",
+    role: "Solo developer — final-year project; designed and built the full-stack app, database schema, provider integrations, and LiveKit voice agent worker.",
     technicalChoices: [
       "Bring-your-own-key setup: candidates configure speech recognition, interviewer LLM, text-to-speech and feedback scoring independently, with keys encrypted at rest (AES-256-GCM).",
       "Real-time voice interviews using LiveKit WebRTC rooms and an AI agent worker, with live transcripts, adaptive follow-up questions and a typed-answer fallback.",
-      "Structured evaluation across five weighted criteria, built on Next.js App Router, PostgreSQL with Prisma and Auth.js sessions.",
+      "Structured evaluation across five weighted criteria and three evaluation styles, with weighted scores computed server-side on Next.js App Router, PostgreSQL with Prisma and Auth.js sessions.",
     ],
     stack: [
       "Next.js 16",
       "React 19",
       "TypeScript",
-      "PostgreSQL",
-      "Prisma",
+      "PostgreSQL 17",
+      "Prisma 7",
       "LiveKit",
       "Vercel AI SDK",
       "Tailwind CSS v4",
     ],
     links: [
+      {
+        label: "Read the AIMIS case study",
+        href: "/projects/aimis",
+        kind: "case-study",
+      },
       { label: "Live demo", href: "https://aimis.notedwin.dev", kind: "demo" },
       {
         label: "Source code",
