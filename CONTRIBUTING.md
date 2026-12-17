@@ -207,6 +207,19 @@ All pull requests should follow [`.github/pull_request_template.md`](.github/pul
 
 Dependabot opens grouped monthly updates for npm dependencies and GitHub Actions in `.github/dependabot.yml`. Review and validate dependency pull requests with the same workflow as any other change.
 
+pnpm 12 dependency overrides live in `pnpm-workspace.yaml` (`overrides:`), not in a `pnpm` field in `package.json` (pnpm 12 ignores that field). The overrides pin patched versions in transitive dependency chains (the PostCSS chain and safe dev tooling) to cover security advisories. When changing dependencies or overrides, validate with:
+
+```bash
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm audit --prod
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm build
+```
+
+Do not hard-code advisory counts in docs; describe the current override policy instead.
+
 ## Code and content standards
 
 - Match the existing Next.js App Router, TypeScript, Tailwind CSS, and shadcn/ui conventions. See [AGENTS.md](AGENTS.md) for architecture, content data modules, SEO patterns, and the contact security pipeline.
