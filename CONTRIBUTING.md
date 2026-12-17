@@ -148,17 +148,19 @@ All pull requests should follow [`.github/pull_request_template.md`](.github/pul
 2. Make focused commits following the commit rules.
 3. Run validation before pushing:
 
+   Validation commands require Node.js 22.12+ (see `engines` in `package.json`; CI runs Node 22) and pnpm.
+
    ```bash
    pnpm typecheck          # or: pnpm exec tsc --noEmit
    pnpm lint               # eslint . --max-warnings=0
-   pnpm test               # Vitest test suite
+   pnpm test               # Vitest test suite (tests/unit/)
    pnpm build
    git diff --check
    ```
 
    ESLint and TypeScript errors are enforced during `next build` (ignores have been removed from `next.config.mjs`), and `pnpm lint` runs with `--max-warnings=0`, so **zero lint warnings are allowed**. Run the full quality gate above before pushing. If a command cannot run because of missing environment variables or external services, say so in the pull request. For docs-only changes, `pnpm build` and `pnpm test` may be skipped if you state that in the pull request; still run `pnpm typecheck`, `pnpm lint` when tooling is available, and `git diff --check`.
 
-   CI (`.github/workflows/ci.yml`) runs the quality gate (typecheck, lint, test, build). **CI must pass before merge**; do not merge a pull request with failing CI, failing checks, or lint warnings.
+   CI (`.github/workflows/ci.yml`) runs the quality gate (typecheck, lint, test, build) on Node 22. **CI must pass before merge**; do not merge a pull request with failing CI, failing checks, or lint warnings. `.github/workflows/prod-smoke.yml` runs read-only production smoke checks (`scripts/smoke-prod.mjs`) on manual dispatch and a weekly schedule. It is not part of the PR gate; before the next release includes `/projects/aimis`, a local strict run can fail on that route unless `--allow-missing=/projects/aimis` is passed.
 4. Push the branch and open a pull request targeting `staging`:
 
    ```bash

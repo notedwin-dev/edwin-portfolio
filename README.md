@@ -4,13 +4,15 @@ A modern, responsive portfolio website built with Next.js 15, showcasing the wor
 
 Live site: [https://notedwin.dev](https://notedwin.dev)
 
+> **Release status:** Production `main` is v0.2.4. Unreleased Wave 2 work (on `staging` and in open Wave 2 pull requests) includes the AIMIS case study, dynamic Open Graph cards, `/projects` structured data, PWA manifest/icons, the server-rendered homepage, the canonical SuDu.AI link, and Vitest/production smoke tooling. None of it is live on production until a release is cut. See [docs/seo-manual-checklist.md](docs/seo-manual-checklist.md).
+
 ## Features
 
 - **Modern Design**: Clean, professional aesthetic with dark theme and gradient accents
-- **Timeline Navigation**: Interactive sidebar with smooth scroll detection and section highlighting
+- **Timeline Navigation**: Interactive sidebar with scroll-spy section highlighting and smooth scrolling (reduced-motion aware)
 - **Responsive Layout**: Adaptive margins for sidebar visibility on different screen sizes
-- **Interactive Home Sections**:
-  - Hero with animated profile photo
+- **Server-Rendered Home Sections**: `app/page.tsx` is a Server Component with `components/home-shell.tsx` as the shell client island and `components/contact.tsx` as the form client island; all sections render in the initial HTML without scroll-reveal gating
+  - Hero with profile photo and gradient ring
   - About with skills showcase
   - Official profiles directory (professional, YouTube, and social links)
   - Experience timeline
@@ -18,15 +20,16 @@ Live site: [https://notedwin.dev](https://notedwin.dev)
   - Education
   - Featured projects
   - Contact form with Cloudflare Turnstile protection, optional Gemini Decisions API spam screening (category probabilities plus heuristics, falling back to heuristics when unconfigured or unavailable), optional QuickEmailVerification deliverability validation (local syntax and MX checks still apply; the provider check fails open when unconfigured or unavailable), and email delivery
-- **Projects and Case Studies**: `/projects` lists GitHub repositories and curated case studies; `/projects/[slug]` renders full case studies for ZenFinance, AIMIS, SuDu.AI, and Miss Valentina
-- **SEO**: Per-route metadata, canonical URLs, Open Graph and Twitter cards, dynamic Open Graph images, Person and WebSite JSON-LD, Article and BreadcrumbList JSON-LD on case studies, `robots.txt`, and `sitemap.xml`
-- **Quality Gate**: TypeScript check, zero-warning ESLint, Vitest tests, and a production build enforced locally and in CI
-- **Smooth Animations**: Cascading entrance animations and hover effects
+- **Projects and Case Studies**: `/projects` lists GitHub repositories and curated case studies with `CollectionPage` and `BreadcrumbList` JSON-LD plus a dynamic Open Graph card; `/projects/[slug]` renders full case studies for ZenFinance, AIMIS, SuDu.AI, and Miss Valentina. External links use verified canonical destinations (for example SuDu.AI links to `https://www.sudu.ai`)
+- **SEO**: Per-route metadata, canonical URLs, Open Graph and Twitter cards, dynamic Open Graph images (homepage, `/projects`, and case studies), Person and WebSite JSON-LD, `CollectionPage`/`BreadcrumbList` JSON-LD on `/projects`, Article and BreadcrumbList JSON-LD on case studies, web app manifest and app icons, `robots.txt` (allows `/`, disallows `/api/`), and `sitemap.xml`
+- **Quality Gate**: TypeScript check, zero-warning ESLint, Vitest tests, and a production build enforced locally and in CI, plus a read-only production smoke script
+- **Motion**: Smooth scrolling, subtle hover effects, and reduced-motion support for navigation
 
 ## Tech Stack
 
 - **Framework**: Next.js 15 (App Router, pinned to `15.5.31`)
 - **Language**: TypeScript
+- **Runtime and Package Manager**: Node.js 22.12+ (see `engines` in `package.json`; CI runs Node 22), pnpm
 - **Styling**: Tailwind CSS
 - **UI Components**: shadcn/ui
 - **Icons**: Lucide React
@@ -34,12 +37,14 @@ Live site: [https://notedwin.dev](https://notedwin.dev)
 - **Email Validation**: Syntax + MX checks with optional QuickEmailVerification API verification (free tier: 100 credits/day, resets daily, no card required)
 - **Spam Screening**: Heuristic checks with optional Google Gemini Decisions API screening
 - **Bot Protection**: Cloudflare Turnstile
-- **Testing**: Vitest (`pnpm test`)
+- **Testing**: Vitest (`pnpm test`; tests in `tests/unit/`)
+- **Production Smoke Checks**: Read-only `scripts/smoke-prod.mjs` (weekly/manual workflow)
 - **Image Optimization**: Next.js Image component with WebP/AVIF support
 - **Font**: Inter (Google Fonts)
-- **Package Manager**: pnpm
 
 ## Installation
+
+Prerequisites: Node.js 22.12+ (see `engines` in `package.json`) and pnpm.
 
 1. **Clone the repository**
 
@@ -105,14 +110,24 @@ Live site: [https://notedwin.dev](https://notedwin.dev)
 pnpm dev          # Start development server
 pnpm build        # Build for production (ESLint and TypeScript errors fail the build)
 pnpm start        # Start production server
+
+# Quality
 pnpm typecheck    # Run TypeScript checking (tsc --noEmit)
 pnpm lint         # Run ESLint with --max-warnings=0 (zero warnings allowed)
-pnpm test         # Run the Vitest test suite
+pnpm test         # Run the Vitest test suite (tests/unit/)
+pnpm test:watch   # Run Vitest in watch mode
+
+# Production smoke checks (read-only)
+node scripts/smoke-prod.mjs # Check production; pass --allow-missing=/projects/aimis pre-release
 ```
 
 If a script is unavailable in your checkout, run the underlying tool directly (for example `pnpm exec tsc --noEmit`) and note it in the pull request.
 
 `next.config.mjs` no longer ignores ESLint or TypeScript errors: both are enforced during `next build`. `pnpm lint` uses `eslint . --max-warnings=0`, so warnings fail the check. Run `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `pnpm build` before pushing; the quality gate must pass with zero lint warnings before merge. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full validation workflow and CI requirements.
+
+`pnpm test` runs the Vitest suite in `tests/unit/` configured by `vitest.config.mts`. `node scripts/smoke-prod.mjs` performs read-only checks against production; `.github/workflows/prod-smoke.yml` runs it weekly and on manual dispatch and is not part of the PR gate. CI (`.github/workflows/ci.yml`) runs `pnpm test`, `pnpm typecheck`, `pnpm lint`, and `pnpm build` on Node 22.
+
+Production v0.2.4 does not yet include `/projects/aimis`, so a local strict smoke run fails on that route until the next release. Pass `--allow-missing=/projects/aimis` when checking pre-release.
 
 ## Project Structure
 
@@ -126,68 +141,80 @@ edwin-portfolio/
 |   |   |-- [slug]/
 |   |   |   |-- opengraph-image.tsx   # Dynamic case study Open Graph image
 |   |   |   `-- page.tsx              # Case study route (static params + JSON-LD)
-|   |   `-- page.tsx                  # Projects and case studies listing
+|   |   |-- opengraph-image.tsx       # Dynamic 1200x630 OG/Twitter card for /projects
+|   |   `-- page.tsx                  # Projects/case studies listing + CollectionPage/BreadcrumbList JSON-LD
 |   |-- apple-icon.tsx                # Apple touch icon
 |   |-- error.tsx                     # Route error boundary
 |   |-- global-error.tsx              # Global error boundary
 |   |-- globals.css                   # Global styles
 |   |-- icon.tsx                      # Generated favicon
 |   |-- layout.tsx                    # Root layout, metadata, Person/WebSite JSON-LD
+|   |-- manifest.ts                   # Web app manifest (/manifest.webmanifest, icons in /icons/)
 |   |-- not-found.tsx                 # Not found page
 |   |-- opengraph-image.tsx           # Dynamic homepage Open Graph image
-|   |-- page.tsx                      # Home page
-|   |-- robots.ts                     # Generated robots.txt
-|   `-- sitemap.ts                    # Generated sitemap.xml
+|   |-- page.tsx                      # Server Component homepage composition (HomeShell + Contact islands)
+|   |-- robots.ts                     # Generated robots.txt (allow /, disallow /api/, sitemap)
+|   `-- sitemap.ts                    # Generated sitemap.xml (home, /projects, four case studies)
 |-- components/                       # React components
 |   |-- ui/                           # shadcn/ui components (badge, button, card, input, textarea)
-|   |-- about.tsx                     # About section
-|   |-- architecture-flow.tsx         # Case study architecture diagram
+|   |-- about.tsx                     # About section (server-rendered)
+|   |-- architecture-flow.tsx         # SuDu.AI case study architecture diagram
 |   |-- case-study-back-to-top.tsx    # Case study back-to-top control
 |   |-- case-study-mobile-contents.tsx # Case study mobile contents menu
 |   |-- case-study-page.tsx           # Case study layout
-|   |-- contact.tsx                   # Contact form
-|   |-- education.tsx                 # Education section
-|   |-- experience.tsx                # Experience timeline
+|   |-- contact.tsx                   # Contact form (client component: form, Turnstile, action state)
+|   |-- education.tsx                 # Education section (server-rendered)
+|   |-- experience.tsx                # Experience timeline (server-rendered)
 |   |-- footer.tsx                    # Home footer
 |   |-- github-repo-browser.tsx       # GitHub repository browser
-|   |-- hero.tsx                      # Hero section
+|   |-- hero.tsx                      # Hero section (server-rendered)
+|   |-- home-shell.tsx                # Only home shell client island (sidebar/drawer state)
 |   |-- inner-site-header.tsx         # Header for inner routes
-|   |-- main-content.tsx              # Main content layout wrapper
 |   |-- navigation.tsx                # Top navigation
-|   |-- official-profiles.tsx         # Official profiles directory
-|   |-- projects.tsx                  # Featured projects section
-|   |-- recommendations.tsx           # Professional recommendations
-|   |-- sidebar.tsx                   # Timeline sidebar
+|   |-- official-profiles.tsx         # Official profiles directory (server-rendered)
+|   |-- projects.tsx                  # Featured projects section (server-rendered)
+|   |-- recommendations.tsx           # Professional recommendations (server-rendered)
+|   |-- sidebar.tsx                   # Timeline sidebar (scroll-spy)
 |   |-- site-footer.tsx               # Shared site footer
-|   `-- skills.tsx                    # Skills section
-|-- docs/
-|   |-- seo-audit.md                  # Historical SEO baseline audit
-|   `-- seo-manual-checklist.md       # External SEO checklist and monitoring log
+|   `-- skills.tsx                    # Skills section (server-rendered)
 |-- lib/
 |   |-- case-studies.ts               # Case study content, types, and case-study URLs
 |   |-- contact-screening.ts          # Heuristic + optional Gemini contact screening
 |   |-- email-verification.ts         # Optional QuickEmailVerification deliverability check
-|   |-- featured-projects.ts          # Featured project data
+|   |-- featured-projects.ts          # Featured project data and verified links
 |   |-- site.ts                       # Site constants, profiles, Person JSON-LD
 |   `-- utils.ts                      # Utility functions
 |-- public/
+|   |-- favicon.ico                   # Static /favicon.ico fallback
+|   |-- icons/                        # icon-192.png, icon-512.png, icon-maskable-192.png, icon-maskable-512.png
 |   |-- images/                       # Profile, logo, icon, and recommendation images
 |   `-- Edwin-Ng-Resume.pdf           # Downloadable resume
+|-- scripts/
+|   `-- smoke-prod.mjs                # Read-only production smoke checks (strict by default)
+|-- tests/
+|   `-- unit/                         # Vitest unit/contract tests (case studies, SEO, contact, API route)
+|-- docs/
+|   |-- seo-audit.md                  # Historical SEO baseline audit
+|   `-- seo-manual-checklist.md       # External SEO checklist and monitoring log
 |-- .env.example                      # Required and optional environment variables
 |-- .github/
 |   |-- workflows/ci.yml              # Typecheck, lint, test, and build quality gate
+|   |-- workflows/prod-smoke.yml      # Weekly + manual production smoke checks
 |   |-- dependabot.yml                # Grouped monthly dependency updates
 |   `-- pull_request_template.md      # PR summary and validation checklist
 |-- AGENTS.md                         # Architecture and contributor context for agents
 |-- CONTRIBUTING.md                   # Branching, release, and validation rules
 |-- SECURITY.md                       # Private vulnerability reporting
 |-- LICENSE                           # MIT License
+|-- vitest.config.mts                 # Vitest Node config with @/ alias
 `-- ...config files
 ```
 
 ## Deployment
 
 This site is deployed with Next.js on Vercel behind Cloudflare. Repository branch and release rules are documented in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+No release has been cut for Wave 2: `main` remains v0.2.4, and items marked unreleased above are not live on production until they reach `main` through the release flow.
 
 ### Vercel
 

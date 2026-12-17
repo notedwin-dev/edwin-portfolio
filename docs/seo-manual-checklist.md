@@ -6,7 +6,7 @@ This document separates the code work delivered in this repository from manual a
 
 > **Status refresh (2026-12-17, v0.2.4 production):** Production `main` is v0.2.4. The technical code work from issues #4, #5, and #6 is implemented, merged, and released in v0.2.4. Read-only checks of the live site on 2026-12-17 confirmed the deployable technical items listed in §1.2 and §6. The owner-access and external-action sections (§2-§5, including Google Search Console, Bing, search submissions, external profile cross-linking, legacy references, and AI crawler policy) are **still outstanding** and have **not** been performed. Nothing in those sections should be treated as done.
 >
-> **Unreleased staging batch (Wave 2, not yet in production):** `staging` contains unreleased follow-ups including the AIMIS case study (`/projects/aimis`) and dynamic Open Graph images (`app/opengraph-image.tsx`, `app/projects/[slug]/opengraph-image.tsx`), plus docs/quality-gate updates. These are **not live on production** while `main` remains v0.2.4: do not claim `/projects/aimis` or the new OG cards are deployed, and do not submit or validate them in production until a release is cut. See §1.3.
+> **Unreleased staging / Wave 2 batch (not yet in production):** `staging` contains unreleased follow-ups including the AIMIS case study (`/projects/aimis`) and dynamic Open Graph images (`app/opengraph-image.tsx`, `app/projects/[slug]/opengraph-image.tsx`). Additional Wave 2 changes (the `/projects` dynamic OG card and `CollectionPage`/`BreadcrumbList` JSON-LD, PWA manifest/icons, `/api/` robots disallow, server-rendered homepage sections, canonical `https://www.sudu.ai` link, and Vitest/production smoke tooling) are merged to `staging` or pending Wave 2 pull requests. None of these are **live on production** while `main` remains v0.2.4: do not claim `/projects/aimis`, the new OG cards, or other Wave 2 changes are deployed, and do not submit or validate them in production until a release is cut. See §1.3.
 >
 > **Historical context:** [`docs/seo-audit.md`](seo-audit.md) is the historical pre-change baseline audit and no longer describes the current site.
 
@@ -48,15 +48,21 @@ These checks were run read-only on the live deployment at v0.2.4. They are a poi
 - [x] `https://www.notedwin.dev/` returns `308` redirecting to `https://notedwin.dev/`.
 - [ ] Contact-form end-to-end test was not run (SMTP/Turnstile secrets were not read or used); this is unrelated to the SEO checks.
 
-### 1.3 Unreleased staging batch (not in production)
+### 1.3 Unreleased staging / Wave 2 batch (not in production)
 
-These code-side items are merged to `staging` (Wave 2) and pending the next release. They are **not** part of production v0.2.4.
+These code-side items are part of the unreleased Wave 2 batch (merged to `staging` or pending Wave 2 pull requests) and pending the next release. They are **not** part of production v0.2.4.
 
 | Item | Code-side state | Production state | Follow-up after release |
 | --- | --- | --- | --- |
 | AIMIS case study (`/projects/aimis`) | Added to `lib/case-studies.ts`, `lib/featured-projects.ts`, case study route, and sitemap generator on `staging` | **Not live** (v0.2.4 does not include it) | Re-check `/projects/aimis` and `/sitemap.xml` (§1.2, §6) after the next release |
-| Dynamic Open Graph images | `app/opengraph-image.tsx` (homepage) and `app/projects/[slug]/opengraph-image.tsx` (case studies) exist on `staging` | **Not live** (production still uses the v0.2.4 metadata images) | Verify rendered OG/Twitter image URLs return `200` after the next release |
-| Projects/SEO follow-ups and docs refresh | Staging batch updates docs, quality gate, and project/SEO content | Not released | Fold results into §1.2/§6 after release; keep owner actions pending |
+| Dynamic Open Graph images | `app/opengraph-image.tsx` (homepage) and `app/projects/[slug]/opengraph-image.tsx` (case studies) are on `staging`; the `/projects` card (`app/projects/opengraph-image.tsx`) is part of the Wave 2 projects SEO work | **Not live** (production still uses the v0.2.4 metadata images) | Verify rendered OG/Twitter image URLs for `/`, `/projects`, and all case studies return `200` after the next release |
+| `/projects` metadata and structured data | Dynamic description from all four case studies (including AIMIS), self-referencing canonical, `CollectionPage` (`ItemList`/`Article`) and `BreadcrumbList` JSON-LD, and a 1200x630 OG/Twitter card in the Wave 2 projects SEO work | **Not live** (production v0.2.4 has the older `/projects` metadata) | Validate metadata, JSON-LD, and the OG card after release |
+| Web app manifest and icons | `app/manifest.ts`, `public/icons/` (192/512 standard and maskable PNGs), `public/favicon.ico`, and `viewport.themeColor` in the Wave 2 web-assets work | **Not live** | Confirm `/manifest.webmanifest`, icon URLs, and theme color after release |
+| Robots `/api/` disallow | `app/robots.ts` adds `Disallow: /api/` while keeping `Allow: /` and the sitemap in the Wave 2 web-assets work | **Not live** (v0.2.4 `robots.txt` has no `Disallow` line) | Confirm the live `robots.txt` includes `/api/` disallow after release |
+| Server-rendered homepage | `app/page.tsx` is a Server Component with `components/home-shell.tsx` as the home shell client island and `components/contact.tsx` as the form client island; sections render in the initial HTML without reveal gating (Wave 2 home-performance work) | **Not live** | Confirm initial HTML contains the sections and no opacity/reveal gating after release |
+| Canonical SuDu.AI link | Case study link and source use `https://www.sudu.ai` instead of the redirecting bare domain in the Wave 2 link fix | **Not live** (v0.2.4 still links the bare URL) | Confirm the live SuDu.AI link points to `https://www.sudu.ai` |
+| Test and quality tooling | `tests/unit/`, `vitest.config.mts`, CI test step, `scripts/smoke-prod.mjs`, and `.github/workflows/prod-smoke.yml` in the Wave 2 testing work | Not a deployed page/feature; production v0.2.4 is unchanged | Run local/CI tests after merge; run the strict smoke script after release |
+| Documentation and quality-gate refresh | README, AGENTS, CONTRIBUTING, PR template, environment docs, and SEO docs updated for Wave 2 | Not released | Keep owner actions pending; fold verification results into §1.2/§6 after release |
 
 ---
 
@@ -133,7 +139,7 @@ Distinguish measured facts from assumptions in every report:
 | Live `robots.txt` | **Measured** on 2026-12-17 (§6) | Returned `200` with `User-Agent: *`, `Allow: /`, `Host`, and `Sitemap: https://notedwin.dev/sitemap.xml`, served by the app route (`x-matched-path: /robots.txt`). Pre-deployment Cloudflare comment block no longer present. |
 | Live `sitemap.xml` | **Measured** on 2026-12-17 (§6) | Returned `200` XML listing 5 canonical `https://notedwin.dev/...` URLs. |
 | Live metadata and JSON-LD | **Measured** on 2026-12-17 (§6) | Canonical, Open Graph/Twitter tags, and a single Person JSON-LD block (`@id: https://notedwin.dev/#person`) present on homepage; unique titles/canonicals on `/projects` and case studies. External schema validators not run. |
-| Staging additions (AIMIS case study, dynamic OG images) | **Not released** | Present on `staging` only in the Wave 2 batch; production `main` remains v0.2.4. Do not claim them live until release, then re-run §1.2 and §6. |
+| Unreleased Wave 2 additions (AIMIS case study, dynamic OG cards, PWA manifest/icons, `/projects` structured data, server-rendered homepage, canonical SuDu.AI link, test/smoke tooling) | **Not released** | Present on `staging` or in pending Wave 2 pull requests; production `main` remains v0.2.4. Do not claim them live until release, then re-run §1.2 and §6. |
 | OAI-SearchBot access | **Not fully verified** | A spoofed `OAI-SearchBot/1.0` request returned `200` on 2026-12-17; this does not prove Cloudflare/WAF/bot-management allows the real crawler. Verify via server/CDN logs or firewall analytics where available. |
 | Owner control of `notedwin.codes`, Top.gg listing, and each social account | **Assumption - must be confirmed** | Do not assume owner control or access. No DNS, registrar, account, or profile changes were made. |
 | Indexing/ranking outcomes | **Not guaranteed** | No ranking, citation, or ChatGPT recommendation outcome can be guaranteed. |
@@ -240,7 +246,7 @@ Do not assume access or ownership. These items are intentionally gated on explic
 
 ### 6.1 Post-v0.2.4 refresh (historical snapshot: read-only, 2026-12-17, live v0.2.4)
 
-Performed read-only against the live v0.2.4 deployment. These are point-in-time observations, not proof of search indexing or crawler allowlisting. They predate the unreleased staging batch (AIMIS case study and new OG images), which is not covered here and must be verified after the next release.
+Performed read-only against the live v0.2.4 deployment. These are point-in-time observations, not proof of search indexing or crawler allowlisting. They predate the unreleased Wave 2 batch (AIMIS case study, new OG cards, PWA icons/manifest, `/projects` structured data, and other pending changes), which is not covered here and must be verified after the next release.
 
 | Check | Observed result (2026-12-17) | Interpretation |
 | --- | --- | --- |
@@ -252,7 +258,7 @@ Performed read-only against the live v0.2.4 deployment. These are point-in-time 
 | `GET https://notedwin.dev/` with curl user agent `OAI-SearchBot/1.0` | `200` | Spoofed-UA smoke test only; does not prove Cloudflare/WAF allows the real `OAI-SearchBot`. Verify via infrastructure logs/dashboard. |
 | GSC / Bing Webmaster Tools | Not accessed | Baseline fields remain **blocked/unverified** until the owner verifies properties and provides data. |
 | External profile edits, DNS, Cloudflare settings | Not performed | Await explicit owner authorization. |
-| Staging batch (`/projects/aimis`, dynamic OG images) | Not checked in production | Not yet released; production v0.2.4 does not include them. Re-run checks after release. |
+| Unreleased Wave 2 batch (`/projects/aimis`, dynamic OG cards, PWA manifest/icons, `/projects` structured data, `/api/` robots disallow, etc.) | Not checked in production | Not yet released; production v0.2.4 does not include them. Re-run checks after release. |
 
 ### 6.2 Checklist preparation baseline (historical, pre-v0.2.4, 2026-12-16)
 
