@@ -438,10 +438,9 @@ export default function ProjectsPage() {
             Projects &amp; Case Studies
           </h1>
           <p className="text-base leading-relaxed text-gray-300 sm:text-lg">
-            A closer look at the {caseStudies.length} projects I&apos;ve
-            designed, built, and maintained: {STUDY_NAME_LIST}. Each write-up
-            covers the problem, what I built, the architecture, and where the
-            source code stands today.
+            A closer look at the {caseStudies.length} projects in my selected
+            work: {STUDY_NAME_LIST}. Each write-up covers the problem, what I
+            built, the architecture, and where the source code stands today.
           </p>
           <div className="mt-5 flex flex-wrap gap-2 text-xs text-gray-300">
             <span className="rounded-full border border-gray-800 bg-gray-900/60 px-3 py-1">
