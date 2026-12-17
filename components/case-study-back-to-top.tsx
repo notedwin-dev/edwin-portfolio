@@ -31,6 +31,11 @@ export function CaseStudyBackToTop() {
       "(prefers-reduced-motion: reduce)"
     ).matches;
     window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+    // This button unmounts once scrollY drops below the visibility threshold.
+    // Move focus to the main landmark first so it never falls back to <body>
+    // when the button disappears, and keep preventScroll so the smooth scroll
+    // to the top is not interrupted.
+    document.getElementById("main-content")?.focus({ preventScroll: true });
   };
 
   return (
