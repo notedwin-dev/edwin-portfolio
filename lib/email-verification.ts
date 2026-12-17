@@ -124,17 +124,29 @@ function interpretProviderResponse(payload: unknown): EmailVerificationResult {
   }
 
   if (result === "invalid") {
-    const missingMx =
-      reasonCode === "no_mx_record" || (reasonCode === "" && mxRecord === "")
-    return {
-      deliverable: false,
-      reason: missingMx ? "no_mx" : "invalid",
+    if (reasonCode === "no_mx_record") {
+      return { deliverable: false, reason: "no_mx" }
     }
+    if (HARD_INVALID_REASONS.has(reasonCode)) {
+      return { deliverable: false, reason: "invalid" }
+    }
+    if (reasonCode === "") {
+      // Preserve the documented missing-MX behavior for legacy responses that
+      // omit the reason code: no MX host means no_mx, otherwise invalid.
+      return {
+        deliverable: false,
+        reason: mxRecord === "" ? "no_mx" : "invalid",
+      }
+    }
+    // Transient (timeout, no_connect, unavailable_smtp, temporarily_blocked,
+    // unexpected_error) or unrecognized reasons do not prove the mailbox is
+    // undeliverable; fail open like other provider-unknown outcomes.
+    return { deliverable: true, reason: "provider_unknown" }
   }
 
   if (
     HARD_INVALID_REASONS.has(reasonCode) &&
-    (result === "valid" || result === "unknown" || result === "invalid")
+    (result === "valid" || result === "unknown")
   ) {
     return {
       deliverable: false,

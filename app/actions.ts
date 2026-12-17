@@ -4,7 +4,11 @@ import nodemailer from "nodemailer"
 import { headers } from "next/headers"
 import { after } from "next/server"
 import { promises as dns } from "dns"
-import { screenContactMessage } from "@/lib/contact-screening"
+import { isIP } from "node:net"
+import {
+  screenContactMessage,
+  screenContactMessageHeuristically,
+} from "@/lib/contact-screening"
 import { verifyEmailDeliverability } from "@/lib/email-verification"
 
 export type ContactFormState = {
@@ -30,6 +34,35 @@ const EMAIL_PATTERN =
 // header-like fields. Message content may contain normal line breaks/tabs.
 const CONTROL_CHARS_SINGLE_LINE = /[\u0000-\u001F\u007F\u2028\u2029]/
 const CONTROL_CHARS_MESSAGE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u2028\u2029]/
+
+const SAFE_ERROR_NAME_PATTERN = /^[A-Za-z][A-Za-z0-9_]{0,39}$/
+
+type SafeErrorMetadata = {
+  name: string
+  responseCode?: number
+}
+
+// SMTP/provider errors can include recipient addresses, headers, message
+// bodies, and server response text. Only log a sanitized error name and an
+// optional numeric SMTP response code.
+const getSafeErrorMetadata = (error: unknown): SafeErrorMetadata => {
+  if (!(error instanceof Error)) {
+    return { name: "UnknownError" }
+  }
+
+  const name = SAFE_ERROR_NAME_PATTERN.test(error.name) ? error.name : "Error"
+  const metadata: SafeErrorMetadata = { name }
+  const candidate = error as Error & { responseCode?: unknown }
+  if (
+    typeof candidate.responseCode === "number" &&
+    Number.isInteger(candidate.responseCode) &&
+    candidate.responseCode >= 100 &&
+    candidate.responseCode <= 599
+  ) {
+    metadata.responseCode = candidate.responseCode
+  }
+  return metadata
+}
 
 type SmtpConfig = {
   host: string
@@ -92,7 +125,9 @@ const sendOwnerNotification = async (
   email: string,
   subject: string,
   message: string
-): Promise<{ success: true } | { success: false; error: string }> => {
+): Promise<
+  { success: true } | { success: false; metadata: SafeErrorMetadata }
+> => {
   try {
     const transporter = createTransporter(config)
 
@@ -139,10 +174,11 @@ const sendOwnerNotification = async (
     await transporter.sendMail(mailOptions)
     return { success: true }
   } catch (error) {
-    console.error("Email sending failed:", error)
+    const metadata = getSafeErrorMetadata(error)
+    console.error("Email sending failed:", metadata)
     return {
       success: false,
-      error: error instanceof Error ? error.message : "Unknown error",
+      metadata,
     }
   }
 }
@@ -203,7 +239,10 @@ const forwardConfirmationEmail = async (
 
     await transporter.sendMail(mailOptions)
   } catch (error) {
-    console.error("Error sending confirmation email:", error)
+    console.error(
+      "Error sending confirmation email:",
+      getSafeErrorMetadata(error)
+    )
   }
 }
 
@@ -257,7 +296,10 @@ async function verifyTurnstileToken(
         message: "Verification timed out. Please try again.",
       }
     }
-    console.error("Turnstile verification error:", error)
+    console.error(
+      "Turnstile verification error:",
+      getSafeErrorMetadata(error)
+    )
     return { success: false, message: "Verification service unavailable" }
   }
 }
@@ -294,51 +336,93 @@ async function hasValidMXRecord(email: string): Promise<boolean> {
 // Limitation: this state lives in a single serverless instance's memory, so it
 // is not shared across regions/cold starts and resets on redeploy. It raises
 // the cost of casual abuse only; Turnstile remains the primary bot gate.
+//
+// Two separate buckets:
+// - per-IP attempt bucket: counts every request that reaches the token/
+//   Turnstile stage, including missing and bogus tokens, so those requests are
+//   still rate-limited per IP.
+// - global verified bucket: only incremented after Turnstile validates, so
+//   missing/bogus-token traffic and unverified scripts cannot exhaust the
+//   shared submission quota.
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000
-const MAX_SUBMISSIONS_PER_IP = 5
-const MAX_SUBMISSIONS_GLOBAL = 60
+const MAX_ATTEMPTS_PER_IP = 5
+const MAX_VERIFIED_SUBMISSIONS_GLOBAL = 60
 const MAX_TRACKED_IPS = 1000
 
-const submissionsByIp = new Map<string, number[]>()
-let globalSubmissions: number[] = []
+const attemptsByIp = new Map<string, number[]>()
+let verifiedGlobalSubmissions: number[] = []
 
 const pruneTimestamps = (timestamps: number[], now: number): number[] =>
   timestamps.filter((timestamp) => now - timestamp < RATE_LIMIT_WINDOW_MS)
 
-function isRateLimited(ip: string, now: number): boolean {
-  const recentIp = pruneTimestamps(submissionsByIp.get(ip) ?? [], now)
-  if (recentIp.length >= MAX_SUBMISSIONS_PER_IP) {
-    submissionsByIp.set(ip, recentIp)
-    return true
-  }
-  globalSubmissions = pruneTimestamps(globalSubmissions, now)
-  return globalSubmissions.length >= MAX_SUBMISSIONS_GLOBAL
-}
-
-function recordSubmission(ip: string, now: number): void {
-  const recentIp = pruneTimestamps(submissionsByIp.get(ip) ?? [], now)
-  recentIp.push(now)
-  submissionsByIp.set(ip, recentIp)
-  globalSubmissions = pruneTimestamps(globalSubmissions, now)
-  globalSubmissions.push(now)
-
-  if (submissionsByIp.size > MAX_TRACKED_IPS) {
-    for (const [key, timestamps] of submissionsByIp) {
-      if (pruneTimestamps(timestamps, now).length === 0) {
-        submissionsByIp.delete(key)
-      }
+const pruneTrackedIps = (now: number): void => {
+  if (attemptsByIp.size <= MAX_TRACKED_IPS) return
+  for (const [key, timestamps] of attemptsByIp) {
+    if (pruneTimestamps(timestamps, now).length === 0) {
+      attemptsByIp.delete(key)
     }
   }
 }
 
+function isRateLimited(ip: string, now: number): boolean {
+  const recentAttempts = pruneTimestamps(attemptsByIp.get(ip) ?? [], now)
+  if (recentAttempts.length > 0) {
+    attemptsByIp.set(ip, recentAttempts)
+  } else {
+    attemptsByIp.delete(ip)
+  }
+  if (recentAttempts.length >= MAX_ATTEMPTS_PER_IP) {
+    return true
+  }
+  verifiedGlobalSubmissions = pruneTimestamps(verifiedGlobalSubmissions, now)
+  return verifiedGlobalSubmissions.length >= MAX_VERIFIED_SUBMISSIONS_GLOBAL
+}
+
+function recordAttempt(ip: string, now: number): void {
+  const recentAttempts = pruneTimestamps(attemptsByIp.get(ip) ?? [], now)
+  recentAttempts.push(now)
+  attemptsByIp.set(ip, recentAttempts)
+  pruneTrackedIps(now)
+}
+
+function recordVerifiedSubmission(now: number): boolean {
+  verifiedGlobalSubmissions = pruneTimestamps(verifiedGlobalSubmissions, now)
+  if (verifiedGlobalSubmissions.length >= MAX_VERIFIED_SUBMISSIONS_GLOBAL) {
+    return false
+  }
+  verifiedGlobalSubmissions.push(now)
+  return true
+}
+
 function getClientIp(headersList: Headers): string | undefined {
-  const forwarded = headersList.get("x-forwarded-for")
-  const raw = (forwarded?.split(",")[0] ?? headersList.get("x-real-ip") ?? "").trim()
-  if (!raw) return undefined
-  // Accept a simple IPv4/IPv6 token only; reject junk before using it as a
-  // rate-limit key or forwarding it to Turnstile.
-  if (/^[0-9a-fA-F:.]{3,45}$/.test(raw)) {
-    return raw.toLowerCase()
+  // Prefer headers controlled by the hosting platform. On Vercel,
+  // x-vercel-forwarded-for is overwritten at the edge and cannot be forged by
+  // clients; it also survives an upstream proxy better than x-forwarded-for.
+  // The remaining headers are fallbacks for local/CI and non-Vercel hosts and
+  // are only as trustworthy as the immediate proxy. For x-forwarded-for we use
+  // the rightmost hop (appended by the closest proxy) rather than a
+  // client-prependable first value. The in-memory limiter stays defense-in-depth.
+  const firstToken = (value: string | null): string | undefined => {
+    const token = value?.split(",")[0]?.trim()
+    return token || undefined
+  }
+  const lastToken = (value: string | null): string | undefined => {
+    const tokens = value
+      ?.split(",")
+      .map((token) => token.trim())
+      .filter(Boolean)
+    return tokens?.at(-1)
+  }
+  const candidates = [
+    firstToken(headersList.get("x-vercel-forwarded-for")),
+    firstToken(headersList.get("cf-connecting-ip")),
+    firstToken(headersList.get("x-real-ip")),
+    lastToken(headersList.get("x-forwarded-for")),
+  ]
+  for (const raw of candidates) {
+    if (raw && isIP(raw) !== 0) {
+      return raw.toLowerCase()
+    }
   }
   return undefined
 }
@@ -356,6 +440,9 @@ const OUTREACH_REJECTION_MESSAGE =
 
 const SPAM_REJECTION_MESSAGE =
   "This message couldn't be sent because it was flagged as spam or unsafe. If you believe this is a mistake, email hi@notedwin.dev directly."
+
+const RATE_LIMIT_MESSAGE =
+  "You've sent several messages recently. Please wait a few minutes before trying again, or email hi@notedwin.dev directly."
 
 export async function submitContactForm(
   _prevState: ContactFormState | null,
@@ -386,8 +473,7 @@ export async function submitContactForm(
   if (isRateLimited(rateLimitKey, now)) {
     return {
       success: false,
-      message:
-        "You've sent several messages recently. Please wait a few minutes before trying again, or email hi@notedwin.dev directly.",
+      message: RATE_LIMIT_MESSAGE,
     }
   }
 
@@ -396,6 +482,16 @@ export async function submitContactForm(
   const subject = readField(formData, "subject").trim()
   const message = readField(formData, "message").trim()
   const turnstileToken = readField(formData, "cf-turnstile-response").trim()
+
+  // Missing-token traffic is cheap but abusive; count it in the per-IP attempt
+  // bucket and return before any Turnstile/DNS/MX/QEV/Gemini or SMTP work.
+  if (!turnstileToken) {
+    recordAttempt(rateLimitKey, now)
+    return {
+      success: false,
+      message: "Please complete the captcha verification.",
+    }
+  }
 
   if (!name || !email || !subject || !message) {
     return {
@@ -437,6 +533,49 @@ export async function submitContactForm(
     }
   }
 
+  // Zero-cost local heuristic screening runs before Turnstile so obvious
+  // spam is rejected without consuming the single-use captcha token or any
+  // paid/external verification quota.
+  const heuristicScreening = screenContactMessageHeuristically(subject, message)
+  if (heuristicScreening.blocked) {
+    console.warn(
+      "Contact screening blocked submission:",
+      heuristicScreening.source,
+      heuristicScreening.reason
+    )
+    return {
+      success: false,
+      message:
+        heuristicScreening.reason === "outreach"
+          ? OUTREACH_REJECTION_MESSAGE
+          : SPAM_REJECTION_MESSAGE,
+    }
+  }
+
+  // Count the per-IP attempt before consuming the Turnstile token. Bogus
+  // tokens stay in this attempt bucket and never touch the global verified
+  // submission quota or AI budget.
+  recordAttempt(rateLimitKey, now)
+
+  const verification = await verifyTurnstileToken(turnstileToken, ip)
+  if (!verification.success) {
+    return {
+      success: false,
+      message: verification.message || "Captcha verification failed.",
+    }
+  }
+
+  // Only verified submissions count toward the shared global quota.
+  if (!recordVerifiedSubmission(now)) {
+    return {
+      success: false,
+      message: RATE_LIMIT_MESSAGE,
+    }
+  }
+
+  // External and paid checks run only after Turnstile has validated. The
+  // visitor's browser resets the single-use widget after any failure result so
+  // a retry can obtain a fresh token.
   const hasMX = await hasValidMXRecord(email)
   if (!hasMX) {
     return {
@@ -445,10 +584,9 @@ export async function submitContactForm(
     }
   }
 
-  // Optional mailbox deliverability check runs after local syntax + MX checks
-  // and before the single-use Turnstile token is consumed. If the provider is
-  // unconfigured or unavailable it fails open deliberately so genuine
-  // inquiries can still be delivered.
+  // Optional mailbox deliverability check runs after local syntax + MX checks.
+  // If the provider is unconfigured or unavailable it fails open deliberately
+  // so genuine inquiries can still be delivered.
   const emailVerification = await verifyEmailDeliverability(email)
   if (!emailVerification.deliverable) {
     console.warn(
@@ -462,10 +600,9 @@ export async function submitContactForm(
     }
   }
 
-  // Spam screening (heuristic prefilter + optional Gemini Decisions API) also
-  // runs before Turnstile so an invalid submission does not consume the user's
-  // single-use captcha token. Rejection copy stays generic and does not reveal
-  // scores or provider details.
+  // Optional Gemini screening (daily AI budget) runs only after Turnstile and
+  // the local heuristic prefilter. Rejection copy stays generic and does not
+  // reveal scores or provider details.
   const screening = await screenContactMessage(subject, message)
   if (screening.blocked) {
     console.warn(
@@ -482,25 +619,6 @@ export async function submitContactForm(
     }
   }
 
-  if (!turnstileToken) {
-    return {
-      success: false,
-      message: "Please complete the captcha verification.",
-    }
-  }
-
-  // All pre-checks passed; count this attempt before consuming the Turnstile
-  // token.
-  recordSubmission(rateLimitKey, now)
-
-  const verification = await verifyTurnstileToken(turnstileToken, ip)
-  if (!verification.success) {
-    return {
-      success: false,
-      message: verification.message || "Captcha verification failed.",
-    }
-  }
-
   try {
     const emailResult = await sendOwnerNotification(
       smtpConfig,
@@ -511,7 +629,7 @@ export async function submitContactForm(
     )
 
     if (!emailResult.success) {
-      console.error("Failed to send email:", emailResult.error)
+      console.error("Failed to send email:", emailResult.metadata)
       return {
         success: false,
         message: "Failed to send email. Please try again later.",
@@ -530,7 +648,10 @@ export async function submitContactForm(
       })
     } catch (error) {
       // Fallback if `after` is unavailable in a given runtime.
-      console.error("Scheduling confirmation email failed:", error)
+      console.error(
+        "Scheduling confirmation email failed:",
+        getSafeErrorMetadata(error)
+      )
       void forwardConfirmationEmail(smtpConfig, name, email, {
         subject,
         message: normalizedMessage,
@@ -542,7 +663,10 @@ export async function submitContactForm(
       message: "Thank you for your message! I'll get back to you soon.",
     }
   } catch (error) {
-    console.error("Contact form submission error:", error)
+    console.error(
+      "Contact form submission error:",
+      getSafeErrorMetadata(error)
+    )
     return {
       success: false,
       message:
