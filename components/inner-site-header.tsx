@@ -129,7 +129,7 @@ export function InnerSiteHeader({
             type="button"
             className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-gray-700 bg-gray-900/70 text-gray-100 transition-colors hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 md:hidden"
             aria-expanded={open}
-            aria-controls="inner-mobile-nav"
+            aria-controls={open ? "inner-mobile-nav" : undefined}
             aria-label={open ? "Close navigation menu" : "Open navigation menu"}
             onClick={() => {
               if (open) {

@@ -30,8 +30,9 @@ import {
 
 const CONTACT_EMAIL = "hi@notedwin.dev";
 
-const SECTION_SCROLL_CLASS =
-  "scroll-mt-[128px] outline-none lg:scroll-mt-24";
+// Section scroll offsets are handled once by the scroll-padding-top override
+// for [data-case-study-page] in app/globals.css.
+const SECTION_SCROLL_CLASS = "outline-none";
 
 const statusToneClasses: Record<CaseStudy["statusTone"], string> = {
   private: "border-sky-500/40 bg-sky-500/10 text-sky-200",
@@ -197,6 +198,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
     })),
     { id: study.status.id, label: "Current status" },
     { id: "links", label: "Links & related work" },
+    { id: "sources", label: "Sources & disclosure" },
   ];
 
   const relatedStudies = study.related
@@ -239,7 +241,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
         : Lock;
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div data-case-study-page className="min-h-screen bg-black text-white">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-black"
@@ -756,6 +758,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
 
               <details
                 id="sources"
+                tabIndex={-1}
                 className={cn(
                   SECTION_SCROLL_CLASS,
                   "group rounded-xl border border-gray-800 bg-gray-900/40 p-4"

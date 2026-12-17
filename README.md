@@ -127,7 +127,7 @@ If a script is unavailable in your checkout, run the underlying tool directly (f
 
 `pnpm test` runs the Vitest suite in `tests/unit/` configured by `vitest.config.mts`. `node scripts/smoke-prod.mjs` performs read-only checks against production; `.github/workflows/prod-smoke.yml` runs it weekly and on manual dispatch and is not part of the PR gate. CI (`.github/workflows/ci.yml`) runs `pnpm test`, `pnpm typecheck`, `pnpm lint`, and `pnpm build` on Node 22.
 
-Production v0.2.4 does not yet include `/projects/aimis`, so a local strict smoke run fails on that route until the next release. Pass `--allow-missing=/projects/aimis` when checking pre-release.
+Production v0.2.4 does not yet include `/projects/aimis`, so a local strict smoke run fails on that route until the next release. Pass `--allow-missing=/projects/aimis` when checking pre-release; that mode skips the missing route in both the HTML and sitemap checks while still requiring every other canonical page and rejecting unknown sitemap URLs.
 
 ## Project Structure
 

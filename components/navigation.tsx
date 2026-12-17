@@ -49,7 +49,7 @@ export function Navigation({ onMenuClick, isOpen = false }: NavigationProps) {
               onClick={onMenuClick}
               aria-label="Open navigation menu"
               aria-expanded={isOpen}
-              aria-controls="mobile-navigation-drawer"
+              aria-controls={isOpen ? "mobile-navigation-drawer" : undefined}
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </Button>

@@ -11,8 +11,12 @@
 //   node scripts/smoke-prod.mjs --allow-missing=/projects/aimis
 //
 // `--allow-missing=<path>` (repeatable or comma-separated) treats a 404 for
-// that path as a warning instead of a failure. This is useful before a new
-// route is released to production; the scheduled workflow runs strictly.
+// that path as a warning instead of a failure and removes that route from the
+// sitemap's required URLs (it remains allowed if already present, and unknown
+// sitemap URLs are still rejected). This is useful before a new route is
+// released to production; the scheduled workflow runs strictly.
+
+import { pathToFileURL } from "node:url";
 
 const DEFAULT_BASE_URL = "https://notedwin.dev"
 const CASE_STUDY_ROUTES = [
@@ -46,6 +50,30 @@ function parseArgs(argv) {
     }
   }
   return { baseUrl: baseUrl.replace(/\/+$/, ""), allowMissing }
+}
+
+function getSitemapExpectations(baseUrl, allowMissing = new Set()) {
+  const allowedUrls = [
+    `${baseUrl}/`,
+    `${baseUrl}/projects`,
+    ...CASE_STUDY_ROUTES.map((route) => `${baseUrl}${route}`),
+  ];
+  const requiredUrls = allowedUrls.filter((url) => {
+    const route = url.slice(baseUrl.length) || "/";
+    return !allowMissing.has(route);
+  });
+  return { requiredUrls, allowedUrls };
+}
+
+function evaluateSitemapUrls({ baseUrl, locs, allowMissing = new Set() }) {
+  const { requiredUrls, allowedUrls } = getSitemapExpectations(
+    baseUrl,
+    allowMissing
+  );
+  return {
+    missing: requiredUrls.filter((expected) => !locs.includes(expected)),
+    unexpected: locs.filter((loc) => !allowedUrls.includes(loc)),
+  };
 }
 
 function decodeHtml(value) {
@@ -228,13 +256,12 @@ async function main() {
       const locs = [...response.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
         (match) => decodeHtml(match[1].trim())
       )
-      const expectedUrls = [
-        `${baseUrl}/`,
-        `${baseUrl}/projects`,
-        ...CASE_STUDY_ROUTES.map((route) => `${baseUrl}${route}`),
-      ]
       check(new Set(locs).size === locs.length, `${path} has unique URLs`)
-      const missing = expectedUrls.filter((expected) => !locs.includes(expected))
+      const { missing, unexpected } = evaluateSitemapUrls({
+        baseUrl,
+        locs,
+        allowMissing,
+      })
       check(
         missing.length === 0,
         `${path} lists all canonical pages`,
@@ -246,7 +273,6 @@ async function main() {
         `${path} only contains canonical origin URLs`,
         foreign.length > 0 ? `foreign ${foreign.join(", ")}` : origin
       )
-      const unexpected = locs.filter((loc) => !expectedUrls.includes(loc))
       check(
         unexpected.length === 0,
         `${path} has no unexpected URLs`,
@@ -341,7 +367,15 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  console.error("Smoke check crashed:", error)
-  process.exitCode = 1
-})
+const isMainModule =
+  typeof process.argv[1] === "string" &&
+  import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (isMainModule) {
+  main().catch((error) => {
+    console.error("Smoke check crashed:", error)
+    process.exitCode = 1
+  })
+}
+
+export { evaluateSitemapUrls, getSitemapExpectations };
