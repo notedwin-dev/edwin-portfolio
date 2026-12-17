@@ -4,7 +4,9 @@ Tracking issue: #7 (child of #2 - Improve Google search visibility and establish
 
 This document separates the code work delivered in this repository from manual actions that require owner access to external accounts, DNS/registrar, production infrastructure, or Google Search Console. It also defines the baseline and follow-up measurements to track after deployment.
 
-> **Status refresh (2026-12-17, v0.2.4):** The technical code work from issues #4, #5, and #6 is implemented, merged, and released in v0.2.4. Read-only checks of the live site on 2026-12-17 confirmed the deployable technical items listed in §1.2 and §6. The owner-access and external-action sections (§2-§5, including Google Search Console, Bing, search submissions, external profile cross-linking, legacy references, and AI crawler policy) are **still outstanding** and have **not** been performed. Nothing in those sections should be treated as done.
+> **Status refresh (2026-12-17, v0.2.4 production):** Production `main` is v0.2.4. The technical code work from issues #4, #5, and #6 is implemented, merged, and released in v0.2.4. Read-only checks of the live site on 2026-12-17 confirmed the deployable technical items listed in §1.2 and §6. The owner-access and external-action sections (§2-§5, including Google Search Console, Bing, search submissions, external profile cross-linking, legacy references, and AI crawler policy) are **still outstanding** and have **not** been performed. Nothing in those sections should be treated as done.
+>
+> **Unreleased staging batch (Wave 2, not yet in production):** `staging` contains unreleased follow-ups including the AIMIS case study (`/projects/aimis`) and dynamic Open Graph images (`app/opengraph-image.tsx`, `app/projects/[slug]/opengraph-image.tsx`), plus docs/quality-gate updates. These are **not live on production** while `main` remains v0.2.4: do not claim `/projects/aimis` or the new OG cards are deployed, and do not submit or validate them in production until a release is cut. See §1.3.
 >
 > **Historical context:** [`docs/seo-audit.md`](seo-audit.md) is the historical pre-change baseline audit and no longer describes the current site.
 
@@ -24,14 +26,14 @@ The technical SEO changes below were implemented and released in v0.2.4 (deploye
 | #5 | Edwin Ng / NotEdwin identity copy and official profile directory (visible directory kept separate from `sameAs`) | **Completed and released in v0.2.4** | Verified read-only on 2026-12-17: homepage shows "known online as NotEdwin" copy and the "Find Me Online" directory with public profiles; Reddit is not shown publicly. See §1.2. |
 | #6 | Canonical metadata, Open Graph/Twitter cards, sitemap, robots, and JSON-LD `Person` structured data | **Completed and released in v0.2.4** | Verified read-only on 2026-12-17: live `robots.txt`, `sitemap.xml`, canonicals, OG/Twitter tags, social image URLs, and a single Person JSON-LD entity are present. See §1.2 and §6. |
 
-The repository-side work is complete. Remaining items in this document are owner-authorized external actions or optional external validations.
+The repository-side work from issues #4, #5, and #6 is complete and released in v0.2.4. Remaining items in this document are owner-authorized external actions or optional external validations.
 
-### 1.2 Post-deployment code verification (checked read-only on 2026-12-17 against live v0.2.4)
+### 1.2 Post-deployment code verification (historical snapshot: checked read-only on 2026-12-17 against live v0.2.4)
 
-These checks were run read-only on the live deployment. Unchecked items remain unverified or require owner access/external tools.
+These checks were run read-only on the live deployment at v0.2.4. They are a point-in-time snapshot and must be re-run after the next release (which adds `/projects/aimis` and the new OG images). Unchecked items remain unverified or require owner access/external tools.
 
 - [x] `https://notedwin.dev/robots.txt` returns `200` (`text/plain`) with `User-Agent: *`, `Allow: /`, `Host: https://notedwin.dev`, and `Sitemap: https://notedwin.dev/sitemap.xml`; no `Disallow: /` and no staging `noindex`. Response header `x-matched-path: /robots.txt` shows the app route is served (the earlier Cloudflare-only comment block is gone). Whether Cloudflare could override future edge behavior still needs owner dashboard confirmation (§3.1).
-- [x] `https://notedwin.dev/sitemap.xml` returns `200` (`application/xml`) and lists only canonical public `https://notedwin.dev/...` URLs: `/`, `/projects`, `/projects/zenfinance`, `/projects/sudu-ai`, and `/projects/miss-valentina`. No legacy `notedwin.codes`, staging, or API routes.
+- [x] `https://notedwin.dev/sitemap.xml` returns `200` (`application/xml`) and at v0.2.4 lists only canonical public `https://notedwin.dev/...` URLs: `/`, `/projects`, `/projects/zenfinance`, `/projects/sudu-ai`, and `/projects/miss-valentina`. No legacy `notedwin.codes`, staging, or API routes. (`/projects/aimis` is on unreleased `staging` and not in this production snapshot.)
 - [x] Homepage and public routes return `200` and have unique `<title>`, meta description, absolute self-referencing `<link rel="canonical">`, Open Graph/Twitter tags, and valid social image URLs:
   - `/` - title `Edwin Ng (NotEdwin) - Full-Stack Web Developer`, canonical `https://notedwin.dev`, `og:image` `https://notedwin.dev/images/profile.jpg`
   - `/projects` - `Projects & Case Studies | Edwin Ng (NotEdwin)`, canonical `https://notedwin.dev/projects`
@@ -45,6 +47,16 @@ These checks were run read-only on the live deployment. Unchecked items remain u
 - [x] A default-user-agent request and a curl request with a spoofed `OAI-SearchBot/1.0` user agent to `/` both returned `200`. A spoofed request is not proof that Cloudflare/WAF allowlists the real `OAI-SearchBot`; confirm via infrastructure logs/dashboard (§3.2).
 - [x] `https://www.notedwin.dev/` returns `308` redirecting to `https://notedwin.dev/`.
 - [ ] Contact-form end-to-end test was not run (SMTP/Turnstile secrets were not read or used); this is unrelated to the SEO checks.
+
+### 1.3 Unreleased staging batch (not in production)
+
+These code-side items are merged to `staging` (Wave 2) and pending the next release. They are **not** part of production v0.2.4.
+
+| Item | Code-side state | Production state | Follow-up after release |
+| --- | --- | --- | --- |
+| AIMIS case study (`/projects/aimis`) | Added to `lib/case-studies.ts`, `lib/featured-projects.ts`, case study route, and sitemap generator on `staging` | **Not live** (v0.2.4 does not include it) | Re-check `/projects/aimis` and `/sitemap.xml` (§1.2, §6) after the next release |
+| Dynamic Open Graph images | `app/opengraph-image.tsx` (homepage) and `app/projects/[slug]/opengraph-image.tsx` (case studies) exist on `staging` | **Not live** (production still uses the v0.2.4 metadata images) | Verify rendered OG/Twitter image URLs return `200` after the next release |
+| Projects/SEO follow-ups and docs refresh | Staging batch updates docs, quality gate, and project/SEO content | Not released | Fold results into §1.2/§6 after release; keep owner actions pending |
 
 ---
 
@@ -67,13 +79,15 @@ Now that v0.2.4 is deployed, and only once the owner authorizes GSC actions:
 - [ ] Inspect the homepage `https://notedwin.dev/` via URL Inspection. Confirm "URL is on Google" or request indexing if not indexed; record the reported canonical URL, crawl date, and any coverage issue.
 - [ ] Inspect `/projects`.
 - [ ] Inspect each public case-study route (`/projects/zenfinance`, `/projects/sudu-ai`, `/projects/miss-valentina`), `/sitemap.xml`, `/robots.txt` where appropriate.
+- [ ] **After the next release only:** inspect `/projects/aimis` (currently on `staging`, not in production v0.2.4) and confirm it appears in the production sitemap. Do not inspect or submit it while production remains v0.2.4.
 - [ ] Use "Test live URL" to confirm Googlebot can fetch the rendered content and sees the expected canonical and indexable status.
 - [ ] Do not use "Request indexing" repeatedly for the same URL; use it once for genuinely new/changed canonical pages and record the date.
 - [ ] Note any "Crawled - currently not indexed", "Discovered - currently not indexed", duplicate/canonical mismatch, or blocked-by-robots issues as follow-up items rather than assuming success.
 
 ### 2.3 Sitemap submission
 
-- [ ] Confirm `https://notedwin.dev/sitemap.xml` is valid XML, returns `200`, and contains only canonical `https://notedwin.dev` URLs. (Live check on 2026-12-17 confirmed this; re-confirm immediately before submission.)
+- [ ] Confirm `https://notedwin.dev/sitemap.xml` is valid XML, returns `200`, and contains only canonical `https://notedwin.dev` URLs. (Live check on 2026-12-17 confirmed 5 URLs for v0.2.4: `/`, `/projects`, and three case studies; re-confirm immediately before submission.)
+- [ ] **After the next release:** re-check the sitemap and expect `/projects/aimis` to be included (6 URLs total: `/`, `/projects`, and four case studies) along with current last-modified dates. Until that release, production correctly lists only the v0.2.4 URLs.
 - [ ] In GSC -> Sitemaps, submit `https://notedwin.dev/sitemap.xml` (or `sitemap.xml` under the property). Record submission date and reported status.
 - [ ] Wait for processing; check "Pages" and "Sitemaps" reports after a few days and record discovered/indexed counts.
 - [ ] Do not submit a sitemap that returns an error or includes non-canonical/legacy-domain URLs.
@@ -119,6 +133,7 @@ Distinguish measured facts from assumptions in every report:
 | Live `robots.txt` | **Measured** on 2026-12-17 (§6) | Returned `200` with `User-Agent: *`, `Allow: /`, `Host`, and `Sitemap: https://notedwin.dev/sitemap.xml`, served by the app route (`x-matched-path: /robots.txt`). Pre-deployment Cloudflare comment block no longer present. |
 | Live `sitemap.xml` | **Measured** on 2026-12-17 (§6) | Returned `200` XML listing 5 canonical `https://notedwin.dev/...` URLs. |
 | Live metadata and JSON-LD | **Measured** on 2026-12-17 (§6) | Canonical, Open Graph/Twitter tags, and a single Person JSON-LD block (`@id: https://notedwin.dev/#person`) present on homepage; unique titles/canonicals on `/projects` and case studies. External schema validators not run. |
+| Staging additions (AIMIS case study, dynamic OG images) | **Not released** | Present on `staging` only in the Wave 2 batch; production `main` remains v0.2.4. Do not claim them live until release, then re-run §1.2 and §6. |
 | OAI-SearchBot access | **Not fully verified** | A spoofed `OAI-SearchBot/1.0` request returned `200` on 2026-12-17; this does not prove Cloudflare/WAF/bot-management allows the real crawler. Verify via server/CDN logs or firewall analytics where available. |
 | Owner control of `notedwin.codes`, Top.gg listing, and each social account | **Assumption - must be confirmed** | Do not assume owner control or access. No DNS, registrar, account, or profile changes were made. |
 | Indexing/ranking outcomes | **Not guaranteed** | No ranking, citation, or ChatGPT recommendation outcome can be guaranteed. |
@@ -161,7 +176,7 @@ All items below are external-account edits unless noted. Only complete them if t
 
 - [ ] **Profile README** (`github.com/notedwin-dev/notedwin-dev`, public): already has `# Hi there, I'm [Edwin](https://notedwin.dev)` and a Connect section. Review adding a clear, natural website/portfolio link (for example a Website badge or `Portfolio: https://notedwin.dev`) alongside the existing professional links, keeping the existing audience/tone. The GitHub profile "Website" field is already set to `https://notedwin.dev`.
 - [ ] Optional cleanup check: review existing social badges/links in the profile README for accuracy and placeholders (for example verify any template-derived links actually belong to the owner before changing them). Do not alter music/artist links as part of the SEO checklist without owner approval.
-- [ ] **`edwin-portfolio` repository README**: repository documentation updated in the `docs-repo-hygiene` pull request to link the live site (`https://notedwin.dev`), `CONTRIBUTING.md`, and `SECURITY.md`. Verify after that pull request merges; no external-account edit is needed for this item.
+- [x] **`edwin-portfolio` repository README**: repository documentation links the live site (`https://notedwin.dev`), `CONTRIBUTING.md`, `AGENTS.md`, and `SECURITY.md`. No external-account edit is needed for this item.
 - [ ] **Relevant public project READMEs** - add a genuine, brief author/portfolio link where it is useful and not spammy:
   - [ ] `language-learning-ai-companion`: the README currently contains placeholder clone/issue commands using `your-username`:
     - `git clone https://github.com/your-username/language-learning-ai-companion.git`
@@ -223,9 +238,9 @@ Do not assume access or ownership. These items are intentionally gated on explic
 
 ## 6. Lightweight live checks
 
-### 6.1 Post-v0.2.4 refresh (read-only, 2026-12-17)
+### 6.1 Post-v0.2.4 refresh (historical snapshot: read-only, 2026-12-17, live v0.2.4)
 
-Performed read-only against the live deployment. These are point-in-time observations, not proof of search indexing or crawler allowlisting.
+Performed read-only against the live v0.2.4 deployment. These are point-in-time observations, not proof of search indexing or crawler allowlisting. They predate the unreleased staging batch (AIMIS case study and new OG images), which is not covered here and must be verified after the next release.
 
 | Check | Observed result (2026-12-17) | Interpretation |
 | --- | --- | --- |
@@ -237,6 +252,7 @@ Performed read-only against the live deployment. These are point-in-time observa
 | `GET https://notedwin.dev/` with curl user agent `OAI-SearchBot/1.0` | `200` | Spoofed-UA smoke test only; does not prove Cloudflare/WAF allows the real `OAI-SearchBot`. Verify via infrastructure logs/dashboard. |
 | GSC / Bing Webmaster Tools | Not accessed | Baseline fields remain **blocked/unverified** until the owner verifies properties and provides data. |
 | External profile edits, DNS, Cloudflare settings | Not performed | Await explicit owner authorization. |
+| Staging batch (`/projects/aimis`, dynamic OG images) | Not checked in production | Not yet released; production v0.2.4 does not include them. Re-run checks after release. |
 
 ### 6.2 Checklist preparation baseline (historical, pre-v0.2.4, 2026-12-16)
 
@@ -275,7 +291,7 @@ Performed read-only from the original checklist worktree environment. Kept for h
 | No external profile, DNS, registrar, Search Console, or deployment changes performed without explicit authorization | Authorization rule at top, §1, §3-§5, §7 |
 | Deployed `robots.txt` and `OAI-SearchBot` infrastructure behavior verified | §1.2, §3.1, §3.2, §6: deployed `robots.txt`/`sitemap.xml`/metadata verified live 2026-12-17; real `OAI-SearchBot` allowlisting still requires owner-side infrastructure evidence |
 | `OAI-SearchBot` and `GPTBot` decisions kept separate | §3.2 (no policy applied; owner decisions pending) |
-| GitHub/README cross-linking and `your-username` placeholder check | §4.1 (portfolio README updated in docs PR; placeholder confirmed in `language-learning-ai-companion` README, not edited) |
+| GitHub/README cross-linking and `your-username` placeholder check | §4.1 (portfolio README links updated; placeholder confirmed in `language-learning-ai-companion` README, not edited; profile/project cross-links await owner authorization) |
 | LinkedIn/Fiverr/YouTube updates respecting policies | §4.2-§4.4 (owner-authorized actions pending) |
 | Legacy Top.gg and older domain references reviewed only if controlled; inactive services labelled accurately | §5.1 (pending owner confirmation) |
 | `notedwin.codes` redirect / GSC Change of Address evaluated only if controlled; no DNS/registrar changes | §5.2 (pending owner confirmation) |

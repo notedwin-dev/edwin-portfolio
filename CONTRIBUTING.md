@@ -150,12 +150,15 @@ All pull requests should follow [`.github/pull_request_template.md`](.github/pul
 
    ```bash
    pnpm typecheck          # or: pnpm exec tsc --noEmit
-   pnpm lint
+   pnpm lint               # eslint . --max-warnings=0
+   pnpm test               # Vitest test suite
    pnpm build
    git diff --check
    ```
 
-   `next.config.mjs` ignores TypeScript and ESLint errors during `next build`, so `pnpm typecheck` and `pnpm lint` must be run explicitly. If a command cannot run because of missing environment variables or external services, say so in the pull request. For docs-only changes, `pnpm build` may be skipped if you state that in the pull request.
+   ESLint and TypeScript errors are enforced during `next build` (ignores have been removed from `next.config.mjs`), and `pnpm lint` runs with `--max-warnings=0`, so **zero lint warnings are allowed**. Run the full quality gate above before pushing. If a command cannot run because of missing environment variables or external services, say so in the pull request. For docs-only changes, `pnpm build` and `pnpm test` may be skipped if you state that in the pull request; still run `pnpm typecheck`, `pnpm lint` when tooling is available, and `git diff --check`.
+
+   CI (`.github/workflows/ci.yml`) runs the quality gate (typecheck, lint, test, build). **CI must pass before merge**; do not merge a pull request with failing CI, failing checks, or lint warnings.
 4. Push the branch and open a pull request targeting `staging`:
 
    ```bash
@@ -204,8 +207,9 @@ Dependabot opens grouped monthly updates for npm dependencies and GitHub Actions
 
 ## Code and content standards
 
-- Match the existing Next.js App Router, TypeScript, Tailwind CSS, and shadcn/ui conventions.
-- Keep content factual. Do not publish confidential client information, private source details, credentials, or unsupported metrics and claims.
+- Match the existing Next.js App Router, TypeScript, Tailwind CSS, and shadcn/ui conventions. See [AGENTS.md](AGENTS.md) for architecture, content data modules, SEO patterns, and the contact security pipeline.
+- Keep content factual. Do not publish confidential client information, private company source paths, private source details, credentials, or unsupported metrics and claims.
+- Update documentation in the same pull request when code, configuration, environment variables, or workflows change.
 - Make accessibility and mobile responsiveness part of the definition of done (keyboard access, heading hierarchy, descriptive links, image alt text).
 - Avoid adding dependencies unless they are clearly justified.
 - Never commit secrets or `.env.local`; keep `.env.example` in sync with variables referenced by the code.

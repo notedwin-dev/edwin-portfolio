@@ -17,9 +17,10 @@ Live site: [https://notedwin.dev](https://notedwin.dev)
   - Professional recommendations
   - Education
   - Featured projects
-  - Contact form with Cloudflare Turnstile protection, optional Gemini Decisions API spam screening (falls back to heuristics when unconfigured), optional ZeroBounce email deliverability validation (syntax and MX checks still apply and fail open when unconfigured), and email delivery
-- **Projects and Case Studies**: `/projects` lists GitHub repositories and curated case studies; `/projects/[slug]` renders full case studies for ZenFinance, SuDu.AI, and Miss Valentina
-- **SEO**: Per-route metadata, canonical URLs, Open Graph and Twitter cards, Person JSON-LD, `robots.txt`, and `sitemap.xml`
+  - Contact form with Cloudflare Turnstile protection, optional Gemini Decisions API spam screening (category probabilities plus heuristics, falling back to heuristics when unconfigured or unavailable), optional QuickEmailVerification deliverability validation (local syntax and MX checks still apply; the provider check fails open when unconfigured or unavailable), and email delivery
+- **Projects and Case Studies**: `/projects` lists GitHub repositories and curated case studies; `/projects/[slug]` renders full case studies for ZenFinance, AIMIS, SuDu.AI, and Miss Valentina
+- **SEO**: Per-route metadata, canonical URLs, Open Graph and Twitter cards, dynamic Open Graph images, Person and WebSite JSON-LD, Article and BreadcrumbList JSON-LD on case studies, `robots.txt`, and `sitemap.xml`
+- **Quality Gate**: TypeScript check, zero-warning ESLint, Vitest tests, and a production build enforced locally and in CI
 - **Smooth Animations**: Cascading entrance animations and hover effects
 
 ## Tech Stack
@@ -30,9 +31,10 @@ Live site: [https://notedwin.dev](https://notedwin.dev)
 - **UI Components**: shadcn/ui
 - **Icons**: Lucide React
 - **Email**: Nodemailer over SMTP
-- **Email Validation**: Syntax + MX checks with optional ZeroBounce API verification
+- **Email Validation**: Syntax + MX checks with optional QuickEmailVerification API verification (free tier: 100 credits/day, resets daily, no card required)
 - **Spam Screening**: Heuristic checks with optional Google Gemini Decisions API screening
 - **Bot Protection**: Cloudflare Turnstile
+- **Testing**: Vitest (`pnpm test`)
 - **Image Optimization**: Next.js Image component with WebP/AVIF support
 - **Font**: Inter (Google Fonts)
 - **Package Manager**: pnpm
@@ -75,16 +77,16 @@ Live site: [https://notedwin.dev](https://notedwin.dev)
    TURNSTILE_SECRET_KEY=your-turnstile-secret-key
 
    # Google Gemini Decisions API (optional contact spam screening)
-   # Subject/message content is sent for screening; falls back to heuristics when unset.
+   # Subject and message content is sent for screening; falls back to heuristics when unset.
    GEMINI_API_KEY=
    GEMINI_DECISION_MODEL=gemini-decision-1
    CONTACT_AI_DAILY_LIMIT=1000
 
-   # ZeroBounce email validation (optional; syntax + MX checks still apply and fail open)
+   # QuickEmailVerification email validation (optional; syntax + MX checks still apply and fail open)
    EMAIL_VALIDATION_API_KEY=
    ```
 
-   The contact form requires both Turnstile variables. `GITHUB_TOKEN` is optional; without it the GitHub API uses unauthenticated rate limits. Contact spam screening optionally uses the Gemini Decisions API (free-tier-friendly); when `GEMINI_API_KEY` is absent it falls back to heuristics. Email deliverability is optionally checked through the ZeroBounce API; when `EMAIL_VALIDATION_API_KEY` is absent or the provider is unavailable, syntax and MX checks still apply and the check fails open. Never commit `.env.local` or real keys.
+   The contact form requires both Turnstile variables and SMTP credentials. `GITHUB_TOKEN` is optional; without it the GitHub API uses unauthenticated rate limits. Contact spam screening optionally uses the Google Gemini Decisions API (free-tier-friendly); when `GEMINI_API_KEY` is absent or unavailable it falls back to heuristics. `GEMINI_DECISION_MODEL` defaults to `gemini-decision-1`; `CONTACT_AI_DAILY_LIMIT` defaults to `1000` as a best-effort per-instance daily cap. Email deliverability is optionally checked through the QuickEmailVerification API (free tier: 100 credits/day, daily reset, no card); when `EMAIL_VALIDATION_API_KEY` is absent or the provider is unavailable, syntax and MX checks still apply and the check fails open. Never commit `.env.local` or real keys.
 
 4. **Run the development server**
 
@@ -101,37 +103,47 @@ Live site: [https://notedwin.dev](https://notedwin.dev)
 ```bash
 # Development
 pnpm dev          # Start development server
-pnpm build        # Build for production
+pnpm build        # Build for production (ESLint and TypeScript errors fail the build)
 pnpm start        # Start production server
-pnpm lint         # Run ESLint
 pnpm typecheck    # Run TypeScript checking (tsc --noEmit)
+pnpm lint         # Run ESLint with --max-warnings=0 (zero warnings allowed)
+pnpm test         # Run the Vitest test suite
 ```
 
-If the `typecheck` script is unavailable in your checkout, run `pnpm exec tsc --noEmit` directly.
+If a script is unavailable in your checkout, run the underlying tool directly (for example `pnpm exec tsc --noEmit`) and note it in the pull request.
 
-`next.config.mjs` ignores ESLint and TypeScript errors during `next build`, so run `pnpm typecheck` and `pnpm lint` explicitly. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full validation workflow.
+`next.config.mjs` no longer ignores ESLint or TypeScript errors: both are enforced during `next build`. `pnpm lint` uses `eslint . --max-warnings=0`, so warnings fail the check. Run `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `pnpm build` before pushing; the quality gate must pass with zero lint warnings before merge. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full validation workflow and CI requirements.
 
 ## Project Structure
 
 ```text
 edwin-portfolio/
 |-- app/                              # Next.js 15 App Router
-|   |-- actions.ts                    # Contact form server action (SMTP + Turnstile)
+|   |-- actions.ts                    # Contact form server action (validation, screening, SMTP)
 |   |-- api/
-|   |   |-- github/repos/route.ts     # GitHub repositories API
-|   |   `-- opengraph/route.ts        # Open Graph image scraper API
+|   |   `-- github/repos/route.ts     # GitHub repositories API
 |   |-- projects/
-|   |   |-- [slug]/page.tsx           # Case study route
+|   |   |-- [slug]/
+|   |   |   |-- opengraph-image.tsx   # Dynamic case study Open Graph image
+|   |   |   `-- page.tsx              # Case study route (static params + JSON-LD)
 |   |   `-- page.tsx                  # Projects and case studies listing
+|   |-- apple-icon.tsx                # Apple touch icon
+|   |-- error.tsx                     # Route error boundary
+|   |-- global-error.tsx              # Global error boundary
 |   |-- globals.css                   # Global styles
-|   |-- layout.tsx                    # Root layout, metadata, Person JSON-LD
+|   |-- icon.tsx                      # Generated favicon
+|   |-- layout.tsx                    # Root layout, metadata, Person/WebSite JSON-LD
+|   |-- not-found.tsx                 # Not found page
+|   |-- opengraph-image.tsx           # Dynamic homepage Open Graph image
 |   |-- page.tsx                      # Home page
 |   |-- robots.ts                     # Generated robots.txt
 |   `-- sitemap.ts                    # Generated sitemap.xml
 |-- components/                       # React components
-|   |-- ui/                           # shadcn/ui components
+|   |-- ui/                           # shadcn/ui components (badge, button, card, input, textarea)
 |   |-- about.tsx                     # About section
 |   |-- architecture-flow.tsx         # Case study architecture diagram
+|   |-- case-study-back-to-top.tsx    # Case study back-to-top control
+|   |-- case-study-mobile-contents.tsx # Case study mobile contents menu
 |   |-- case-study-page.tsx           # Case study layout
 |   |-- contact.tsx                   # Contact form
 |   |-- education.tsx                 # Education section
@@ -139,6 +151,7 @@ edwin-portfolio/
 |   |-- footer.tsx                    # Home footer
 |   |-- github-repo-browser.tsx       # GitHub repository browser
 |   |-- hero.tsx                      # Hero section
+|   |-- inner-site-header.tsx         # Header for inner routes
 |   |-- main-content.tsx              # Main content layout wrapper
 |   |-- navigation.tsx                # Top navigation
 |   |-- official-profiles.tsx         # Official profiles directory
@@ -146,23 +159,26 @@ edwin-portfolio/
 |   |-- recommendations.tsx           # Professional recommendations
 |   |-- sidebar.tsx                   # Timeline sidebar
 |   |-- site-footer.tsx               # Shared site footer
-|   |-- skills.tsx                    # Skills section
-|   `-- theme-provider.tsx            # Theme provider
+|   `-- skills.tsx                    # Skills section
 |-- docs/
 |   |-- seo-audit.md                  # Historical SEO baseline audit
 |   `-- seo-manual-checklist.md       # External SEO checklist and monitoring log
-|-- hooks/                            # Custom React hooks
 |-- lib/
-|   |-- case-studies.ts               # Case study content and case-study URLs
+|   |-- case-studies.ts               # Case study content, types, and case-study URLs
+|   |-- contact-screening.ts          # Heuristic + optional Gemini contact screening
+|   |-- email-verification.ts         # Optional QuickEmailVerification deliverability check
 |   |-- featured-projects.ts          # Featured project data
 |   |-- site.ts                       # Site constants, profiles, Person JSON-LD
 |   `-- utils.ts                      # Utility functions
 |-- public/
 |   |-- images/                       # Profile, logo, icon, and recommendation images
 |   `-- Edwin-Ng-Resume.pdf           # Downloadable resume
-|-- styles/                           # Additional styles
 |-- .env.example                      # Required and optional environment variables
-|-- .github/                          # Dependabot config and pull request template
+|-- .github/
+|   |-- workflows/ci.yml              # Typecheck, lint, test, and build quality gate
+|   |-- dependabot.yml                # Grouped monthly dependency updates
+|   `-- pull_request_template.md      # PR summary and validation checklist
+|-- AGENTS.md                         # Architecture and contributor context for agents
 |-- CONTRIBUTING.md                   # Branching, release, and validation rules
 |-- SECURITY.md                       # Private vulnerability reporting
 |-- LICENSE                           # MIT License
@@ -189,13 +205,14 @@ To enable the contact form:
    - Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in `.env.local` (and in production).
 
 2. **Optional spam screening (Gemini Decisions API)**
-   - Set `GEMINI_API_KEY` to enable AI spam screening (free-tier-friendly).
-   - Optionally override `GEMINI_DECISION_MODEL` (default `gemini-decision-1`) and `CONTACT_AI_DAILY_LIMIT` (default `1000`).
-   - Without `GEMINI_API_KEY`, screening falls back to heuristics. Never commit real keys.
+   - Set `GEMINI_API_KEY` to enable AI spam screening (free-tier-friendly). Only the message subject and body are sent; name, email, and IP address are not sent to Gemini.
+   - Optionally override `GEMINI_DECISION_MODEL` (default `gemini-decision-1`) and `CONTACT_AI_DAILY_LIMIT` (default `1000`, a best-effort per-instance daily cap).
+   - Without `GEMINI_API_KEY`, or when the API is unavailable, screening falls back to the heuristic prefilter. Never commit real keys.
 
-3. **Optional email deliverability validation (ZeroBounce)**
-   - Set `EMAIL_VALIDATION_API_KEY` to enable ZeroBounce email verification.
-   - When the key is absent or ZeroBounce is unavailable, syntax and MX checks still apply and the check fails open.
+3. **Optional email deliverability validation (QuickEmailVerification)**
+   - Set `EMAIL_VALIDATION_API_KEY` to enable QuickEmailVerification email verification. It runs after local syntax and MX checks and before Turnstile so an invalid submission does not consume the single-use captcha token.
+   - QuickEmailVerification's free tier provides 100 credits/day (resets daily, no card required). Credits are not consumed for `unknown` results.
+   - When the key is absent or the provider is unavailable, syntax and MX checks still apply and the check fails open. When the provider responds, clearly invalid/undeliverable and disposable addresses are rejected; unknown, catch-all, role, and free-provider addresses are allowed conservatively.
    - Validation reduces invalid addresses but does not guarantee delivery.
 
 4. **SMTP (Gmail recommended)**
@@ -209,14 +226,16 @@ To enable the contact form:
 
 ### Contact form data and security notes
 
-- When enabled, contact messages (subject and message content) are sent to the Google Gemini Decisions API for spam screening. Free-tier Gemini data may be used to improve Google products.
-- When `EMAIL_VALIDATION_API_KEY` is configured, the sender's email address is sent to ZeroBounce to check deliverability.
+- Submission order: configuration check, honeypot, best-effort in-memory rate limit, field validation, email syntax and MX checks, optional QuickEmailVerification check, heuristic prefilter plus optional Gemini Decisions API screening, Turnstile verification, owner notification email, and an asynchronous confirmation email.
+- When enabled, the contact message subject and body are sent to the Google Gemini Decisions API for spam screening. Name, email, and IP address are not included. Free-tier Gemini data may be used to improve Google products.
+- When `EMAIL_VALIDATION_API_KEY` is configured, the sender's email address is sent to QuickEmailVerification to check deliverability. The form's privacy note tells visitors that their email address may be checked by a third-party email verification provider.
 - Without these optional keys the form still runs with heuristic screening and syntax/MX checks.
+- In-memory rate limiting and the Gemini daily cap are best-effort per serverless instance only; Turnstile remains the primary bot gate.
 - Do not put secrets, tokens, or personal data in the repository or in contact-form test messages committed to the repository.
 
 ## Contributing
 
-Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. It covers the branching model, commit conventions, release flow, and validation commands.
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. It covers the branching model, commit conventions, release flow, and validation commands. See [AGENTS.md](AGENTS.md) for concise architecture and content guidelines.
 
 For security issues, do not open a public issue. Follow [SECURITY.md](SECURITY.md).
 
