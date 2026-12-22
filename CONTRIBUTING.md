@@ -86,7 +86,7 @@ Commit message guidance:
 
 This project follows [Semantic Versioning](https://semver.org/): `v<major>.<minor>.<patch>`.
 
-Current production (`main`) is release `v0.3.1` (tag `v0.3.1`), including the Wave 2/3 feature set introduced in `v0.3.0` plus patch updates. To confirm the exact live version/tag, identify the active Vercel production deployment's commit SHA, then read `package.json` and git tags at that commit; a later patch may supersede `v0.3.1`. The minimalist UI overhaul is unreleased feature-branch work and must not be described as live until it is released and verified. Feature branches do not bump `package.json`; the bump happens only on `feature/release-vX.Y.Z`.
+Current production (`main`) is release `v0.3.1` (tag `v0.3.1`), including the Wave 2/3 feature set introduced in `v0.3.0` plus patch updates. To confirm the exact live version/tag, identify the active Vercel production deployment's commit SHA, then read `package.json` and git tags at that commit; a later patch may supersede `v0.3.1`. The minimalist UI overhaul is unreleased staging work pending release and must not be described as live until it is released and verified. Feature branches do not bump `package.json`; the bump happens only on `feature/release-vX.Y.Z`.
 
 - **MAJOR** - breaking changes, a major redesign, or a major architectural change.
 - **MINOR** - a completed feature batch (normally when `staging` is merged into `main`).
