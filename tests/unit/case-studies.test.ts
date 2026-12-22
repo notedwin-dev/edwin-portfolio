@@ -3,10 +3,17 @@ import path from "node:path"
 import { describe, expect, it } from "vitest"
 import {
   GITHUB_PROFILE_URL,
+  VISUAL_STEP_ICONS,
   caseStudies,
   getCaseStudy,
   getCaseStudyUrl,
 } from "@/lib/case-studies"
+import { parseInlineLinks } from "@/lib/inline-links"
+import { TECH_BRAND_PATHS } from "@/lib/tech-brand-icons"
+import {
+  TECH_FALLBACK_ICON_KEYS,
+  getTechIcon,
+} from "@/lib/tech-icons"
 import { SITE_URL, getProfile } from "@/lib/site"
 import * as featuredProjectsModule from "@/lib/featured-projects"
 import {
@@ -76,8 +83,11 @@ describe("case study content", () => {
       expect(study.status.id).toBe("status")
       expect(study.status.heading.trim().length).toBeGreaterThan(0)
       expect(study.contributions.heading.trim().length).toBeGreaterThan(0)
-      expect(study.contributions.individual.items.length).toBeGreaterThan(0)
-      expect(study.contributions.team.items.length).toBeGreaterThan(0)
+      expect(study.contributions.groups.length).toBeGreaterThan(0)
+      for (const group of study.contributions.groups) {
+        expect(group.label.trim().length).toBeGreaterThan(0)
+        expect(group.items.length).toBeGreaterThan(0)
+      }
       expect(study.sections.length).toBeGreaterThan(0)
     }
   })
@@ -207,8 +217,10 @@ describe("case study content", () => {
 
     expect(sudu.contributions.heading).toBe("Contributions")
     expect(sudu.contributions.intro).toBeUndefined()
-    expect(sudu.contributions.individual.label).toBe("Hands-on development")
-    expect(sudu.contributions.team.label).toBe("Leadership and team support")
+    expect(sudu.contributions.groups.map((group) => group.label)).toEqual([
+      "Hands-on development",
+      "Leadership and team support",
+    ])
   })
 
   it("frames SuDu.AI status as earlier work while noting the product is still running", () => {
@@ -223,7 +235,7 @@ describe("case study content", () => {
     expect(statusParagraphs).toMatch(/product has changed since then/i)
     expect(statusParagraphs).toMatch(/some details may no longer match its current state/i)
     expect(sudu.statusDetail).toBe(
-      "SuDu.AI is still running and available at https://www.sudu.ai."
+      "SuDu.AI is still running and available at [www.sudu.ai](https://www.sudu.ai)."
     )
     expect(sudu.sourceDetail).toBe(
       "Work completed while I was at SuDu AI. The source code is private."
@@ -232,7 +244,7 @@ describe("case study content", () => {
       "My previous work at SuDu AI (formerly A Serious Company) from April 2024 to February 2025"
     )
     expect(sudu.sources).toContain(
-      "Official SuDu.AI product site: https://www.sudu.ai"
+      "Official SuDu.AI product site: [www.sudu.ai](https://www.sudu.ai)"
     )
     expect(sudu.disclosure).toMatch(/previous work at SuDu AI/i)
     expect(sudu.disclosure).toMatch(/product has changed since my time there/i)
@@ -240,6 +252,124 @@ describe("case study content", () => {
     expect(suduCopy).not.toContain("SuDu.AI is professional work I did for")
     expect(suduCopy).not.toContain("I did this work for SuDu AI")
     expect(suduCopy).not.toContain("The source repository is private.")
+  })
+
+  it("uses tailored contribution groups and keeps every group populated", () => {
+    for (const study of caseStudies) {
+      const labels = study.contributions.groups.map((group) => group.label)
+      expect(new Set(labels).size).toBe(labels.length)
+    }
+
+    const aimis = getCaseStudy("aimis")
+    if (!aimis) throw new Error("Expected AIMIS case study")
+    expect(aimis.contributions.intro).toBeUndefined()
+    expect(aimis.contributions.groups.map((group) => group.label)).toEqual([
+      "Product and experience",
+      "Interview and AI",
+      "Security and privacy",
+      "Quality and operations",
+    ])
+  })
+
+  it("defines visual flows with valid icons, steps, and plain copy", () => {
+    let flowCount = 0
+    for (const study of caseStudies) {
+      for (const section of [study.overview, ...study.sections, study.status]) {
+        if (!section.steps) continue
+        flowCount += 1
+        expect(section.steps.title.trim().length).toBeGreaterThan(0)
+        expect(section.steps.steps.length).toBeGreaterThanOrEqual(3)
+        for (const step of section.steps.steps) {
+          expect(VISUAL_STEP_ICONS).toContain(step.icon)
+          expect(step.title.trim().length).toBeGreaterThan(0)
+          expect(step.description.trim().length).toBeGreaterThan(0)
+        }
+      }
+    }
+    expect(flowCount).toBe(6)
+
+    const aimis = getCaseStudy("aimis")
+    const aimisIds = aimis?.sections
+      .filter((section) => section.steps)
+      .map((section) => section.id)
+    expect(aimisIds).toEqual(["providers", "evaluation", "privacy"])
+  })
+
+  it("parses only https markdown links in status and source copy", () => {
+    for (const study of caseStudies) {
+      const linkFields = [
+        study.statusDetail,
+        study.sourceDetail,
+        ...(study.status.paragraphs ?? []),
+        ...study.sources,
+      ]
+      for (const field of linkFields) {
+        const tokens = parseInlineLinks(field)
+        for (const token of tokens) {
+          if (token.type !== "link") continue
+          expect(token.href.startsWith("https://")).toBe(true)
+          expect(new URL(token.href).protocol).toBe("https:")
+        }
+        const withoutMarkdown = field.replace(/\[[^\]]+\]\(https:\/\/[^)]+\)/g, "")
+        expect(withoutMarkdown).not.toMatch(/https?:\/\/(?:www\.)?[a-z0-9.-]+/i)
+        expect(withoutMarkdown).not.toMatch(/(?<![a-z0-9.-])www\.[a-z0-9.-]+/i)
+      }
+    }
+
+    const aimis = getCaseStudy("aimis")
+    expect(aimis?.sourceDetail).toBe(
+      "GitHub: [notedwin-dev/ai-mock-interview](https://github.com/notedwin-dev/ai-mock-interview)."
+    )
+    expect(aimis?.statusDetail).toContain(
+      "[aimis.notedwin.dev](https://aimis.notedwin.dev)"
+    )
+    expect(aimis?.statusDetail).toContain(
+      "[repository](https://github.com/notedwin-dev/ai-mock-interview)"
+    )
+  })
+
+  it("keeps every study copy free of em and en dashes", () => {
+    for (const study of caseStudies) {
+      expect(JSON.stringify(study)).not.toMatch(/\u2014|\u2013/)
+    }
+  })
+
+  it("maps every listed technology to a brand mark or a fallback icon", () => {
+    for (const study of caseStudies) {
+      for (const technology of study.technologies) {
+        const resolved = getTechIcon(technology)
+        if (resolved.kind === "brand") {
+          expect(TECH_BRAND_PATHS[resolved.id].length).toBeGreaterThan(20)
+        } else {
+          expect(TECH_FALLBACK_ICON_KEYS).toContain(resolved.id)
+        }
+      }
+    }
+
+    expect(getTechIcon("AES-256-GCM")).toEqual({
+      kind: "fallback",
+      id: "lock",
+    })
+    expect(getTechIcon("Next.js 16")).toEqual({
+      kind: "brand",
+      id: "nextdotjs",
+    })
+    expect(getTechIcon("Tailwind CSS v4")).toEqual({
+      kind: "brand",
+      id: "tailwindcss",
+    })
+    expect(getTechIcon("LiveKit Agents")).toEqual({
+      kind: "brand",
+      id: "livekit",
+    })
+    expect(getTechIcon("WebAuthn / Passkeys")).toEqual({
+      kind: "fallback",
+      id: "key-round",
+    })
+    expect(getTechIcon("Unknown tool")).toEqual({
+      kind: "fallback",
+      id: "layers",
+    })
   })
 
   it("resolves studies and canonical URLs via helpers", () => {

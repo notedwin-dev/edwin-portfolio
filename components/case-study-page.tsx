@@ -10,6 +10,7 @@ import {
   Mail,
 } from "lucide-react";
 import { ArchitectureFlowDiagram } from "@/components/architecture-flow";
+import { InlineText } from "@/components/inline-text";
 import { CaseStudyBackToTop } from "@/components/case-study-back-to-top";
 import { CaseStudyMobileContents } from "@/components/case-study-mobile-contents";
 import {
@@ -18,6 +19,8 @@ import {
 } from "@/components/case-study-toc";
 import { ProjectMedia } from "@/components/project-media";
 import { ProjectVideo } from "@/components/project-video";
+import { TechStackList } from "@/components/tech-stack";
+import { VisualSteps } from "@/components/visual-steps";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { cn } from "@/lib/utils";
@@ -149,7 +152,9 @@ function BulletList({
             className="mt-[0.72em] h-1 w-1 shrink-0 rounded-full bg-accent/80"
             aria-hidden="true"
           />
-          <span className={cn("min-w-0", textClassName)}>{item}</span>
+          <span className={cn("min-w-0", textClassName)}>
+            <InlineText text={item} />
+          </span>
         </li>
       ))}
     </ul>
@@ -181,6 +186,8 @@ function SectionBody({ section }: { section: ContentSection }) {
           )}
         </blockquote>
       )}
+
+      {section.steps && <VisualSteps flow={section.steps} />}
 
       {section.bullets && section.bullets.length > 0 && (
         <BulletList items={section.bullets} />
@@ -657,25 +664,31 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                         {study.contributions.intro}
                       </p>
                     )}
-                    <div className="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-0">
-                      <div className="min-w-0 md:pr-8 lg:pr-10">
-                        <h3 className="text-[19px] font-semibold leading-snug tracking-[-0.01em] text-ink sm:text-[20px]">
-                          {study.contributions.individual.label}
-                        </h3>
-                        <BulletList
-                          items={study.contributions.individual.items}
-                          className="mt-4"
-                        />
-                      </div>
-                      <div className="min-w-0 border-t border-line pt-10 md:border-l md:border-t-0 md:pl-8 md:pt-0 lg:pl-10">
-                        <h3 className="text-[19px] font-semibold leading-snug tracking-[-0.01em] text-ink sm:text-[20px]">
-                          {study.contributions.team.label}
-                        </h3>
-                        <BulletList
-                          items={study.contributions.team.items}
-                          className="mt-4"
-                        />
-                      </div>
+                    <div className="border-y border-line">
+                      {study.contributions.groups.map((group, index) => (
+                        <div
+                          key={group.label}
+                          className="grid grid-cols-1 gap-4 border-b border-line py-7 last:border-b-0 sm:grid-cols-12 sm:gap-x-6 sm:py-8 lg:gap-x-8"
+                        >
+                          <div className="min-w-0 sm:col-span-4">
+                            <h3 className="flex items-baseline gap-2.5 text-[13px] font-semibold uppercase leading-snug tracking-[0.12em] text-muted sm:text-[14px]">
+                              <span
+                                className="shrink-0 tabular-nums text-accent"
+                                aria-hidden="true"
+                              >
+                                {String(index + 1).padStart(2, "0")}
+                              </span>
+                              <span>{group.label}</span>
+                            </h3>
+                          </div>
+                          <div className="min-w-0 sm:col-span-8">
+                            <BulletList
+                              items={group.items}
+                              textClassName="text-[16px] leading-[1.7] text-ink/80 sm:text-[17px]"
+                            />
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </section>
 
@@ -688,27 +701,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                     <h2 id="stack-heading" className={H2_CLASS}>
                       Tech stack
                     </h2>
-                    <ul
-                      className="flex flex-wrap gap-x-3 gap-y-2 text-[15px] leading-relaxed text-ink/80 sm:text-[16px]"
-                      aria-label="Technologies used"
-                    >
-                      {study.technologies.map((technology, index) => (
-                        <li
-                          key={technology}
-                          className="flex items-center gap-3"
-                        >
-                          <span>{technology}</span>
-                          {index < study.technologies.length - 1 && (
-                            <span
-                              className="text-muted/50"
-                              aria-hidden="true"
-                            >
-                              ·
-                            </span>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
+                    <TechStackList technologies={study.technologies} />
                     {study.techNote && (
                       <p className="text-[15px] leading-[1.7] text-muted sm:text-[16px]">
                         {study.techNote}
@@ -760,7 +753,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                                 key={paragraph}
                                 className="text-[16px] leading-[1.7] text-ink/80 sm:text-[17px]"
                               >
-                                {paragraph}
+                                <InlineText text={paragraph} />
                               </p>
                             ))}
                           </div>
@@ -772,7 +765,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                           Status
                         </dt>
                         <dd className="mt-1.5 text-[16px] leading-[1.7] text-ink/80">
-                          {study.statusDetail}
+                          <InlineText text={study.statusDetail} />
                         </dd>
                       </div>
                       <div className="min-w-0">
@@ -780,7 +773,8 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                           Source access
                         </dt>
                         <dd className="mt-1.5 text-[16px] leading-[1.7] text-ink/80">
-                          {study.sourceLabel} · {study.sourceDetail}
+                          {study.sourceLabel} ·{" "}
+                          <InlineText text={study.sourceDetail} />
                         </dd>
                       </div>
                     </dl>

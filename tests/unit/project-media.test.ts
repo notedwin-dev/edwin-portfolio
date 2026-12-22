@@ -32,8 +32,8 @@ const EXPECTED_COVERS: Record<
   },
   aimis: {
     src: "/images/projects/aimis/cover.webp",
-    width: 1600,
-    height: 1000,
+    width: 1440,
+    height: 900,
   },
   "sudu-ai": {
     src: "/images/projects/sudu-ai/cover.webp",
@@ -70,9 +70,19 @@ const EXPECTED_GALLERIES: Record<
   ],
   aimis: [
     {
-      src: "/images/projects/aimis/gallery-illustration.webp",
-      width: 1600,
-      height: 1000,
+      src: "/images/projects/aimis/gallery-feedback.webp",
+      width: 1440,
+      height: 900,
+    },
+    {
+      src: "/images/projects/aimis/gallery-configuration.webp",
+      width: 1440,
+      height: 900,
+    },
+    {
+      src: "/images/projects/aimis/gallery-profile.webp",
+      width: 1440,
+      height: 900,
     },
   ],
   "sudu-ai": [
@@ -280,7 +290,7 @@ describe("project media manifest", () => {
     }
 
     expect(PROJECT_MEDIA.zenfinance.gallery?.length).toBeGreaterThanOrEqual(1)
-    expect(PROJECT_MEDIA.aimis.gallery?.length).toBeGreaterThanOrEqual(1)
+    expect(PROJECT_MEDIA.aimis.gallery).toHaveLength(3)
     expect(PROJECT_MEDIA["sudu-ai"].gallery).toHaveLength(2)
     expect(PROJECT_MEDIA["sudu-ai"].video).toBeDefined()
   })
@@ -473,25 +483,30 @@ describe("project media manifest", () => {
     expect(zenfinance.caption).toMatch(/local-only|offline/i)
     expect(zenfinance.caption).toContain("finance.notedwin.dev")
 
-    const aimisCover = PROJECT_MEDIA.aimis.cover
-    expect(aimisCover.kind).toBe("screenshot")
-    expect(aimisCover.alt).toMatch(/AIMIS public landing page/i)
-    expect(aimisCover.alt).toMatch(/Sign in/i)
-    expect(aimisCover.alt).toMatch(/Create account/i)
-    expect(aimisCover.caption).toMatch(/public landing page/i)
-    expect(aimisCover.caption).toMatch(/pre-sign-in hero/i)
-    expect(aimisCover.caption).toMatch(/interview room requires an account/i)
-    expect(aimisCover.caption).not.toMatch(/live interview|question UI|interview room screenshot/i)
-    expect(aimisCover.credit).toMatch(/public landing page/i)
-    expect(aimisCover.credit).toMatch(/site's own assets/i)
-
-    const aimisGallery = PROJECT_MEDIA.aimis.gallery ?? []
-    const aimisIllustration = aimisGallery.find((asset) =>
-      asset.src.includes("gallery-illustration")
-    )
-    expect(aimisIllustration).toBeDefined()
-    expect(aimisIllustration?.kind).toBe("illustration")
-    expect(aimisIllustration?.caption).toMatch(/official.*illustration/i)
+    const aimisAssets = [PROJECT_MEDIA.aimis.cover, ...(PROJECT_MEDIA.aimis.gallery ?? [])]
+    for (const asset of aimisAssets) {
+      expect(asset.kind).toBe("screenshot")
+      expect(asset.width).toBe(1440)
+      expect(asset.height).toBe(900)
+      expect(asset.alt).toMatch(/AIMIS app/i)
+      expect(asset.caption).toContain("Dev Candidate demo account")
+      expect(asset.caption).toContain("captured in December 2026")
+      expect(asset.credit).toBeUndefined()
+      const assetCopy = `${asset.alt} ${asset.caption}`
+      expect(assetCopy).not.toMatch(/illustration|robot/i)
+      expect(assetCopy).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.-]+/)
+      expect(assetCopy).not.toMatch(/password|api key|secret/i)
+      const size = statSync(publicPath(asset.src)).size
+      expect(size).toBeGreaterThan(1000)
+      expect(size).toBeLessThan(300 * 1024)
+    }
+    expect(aimisAssets.map((asset) => asset.src)).toEqual([
+      "/images/projects/aimis/cover.webp",
+      "/images/projects/aimis/gallery-feedback.webp",
+      "/images/projects/aimis/gallery-configuration.webp",
+      "/images/projects/aimis/gallery-profile.webp",
+    ])
+    expect(existsSync(publicPath("/images/projects/aimis/gallery-illustration.webp"))).toBe(false)
 
     const suduMedia = PROJECT_MEDIA["sudu-ai"]
     const suduCover = suduMedia.cover
