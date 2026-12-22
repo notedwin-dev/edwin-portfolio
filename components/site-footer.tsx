@@ -8,6 +8,7 @@ const FOOTER_NAV = [
   { label: "Work", href: "/projects" },
   { label: "Experience", href: "/#experience" },
   { label: "About", href: "/#about" },
+  { label: "Profiles", href: "/#profiles" },
   { label: "Contact", href: "/#contact" },
 ] as const
 
@@ -79,7 +80,7 @@ export function SiteFooter() {
           </nav>
 
           <nav
-            id="profiles"
+            id="footer-profiles"
             aria-labelledby="footer-elsewhere-heading"
             className="min-w-0 scroll-mt-24 lg:justify-self-end"
           >

@@ -106,7 +106,7 @@ export function Contact() {
               )}
             >
               <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/45">
-                05 / Contact
+                06 / Contact
               </p>
               <h2
                 id="contact-heading"
