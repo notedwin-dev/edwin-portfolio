@@ -100,27 +100,48 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
   aimis: {
     cover: {
       src: "/images/projects/aimis/cover.webp",
-      width: 1600,
-      height: 1000,
-      alt: "AIMIS public landing page on a dark green-tinted grid. The AIMIS mark sits above a large card reading 'The green room for your next interview.' with Sign in and Create account buttons, beside a robot-at-laptop illustration with CSS, PHP, HTML, and JS badges.",
+      width: 1440,
+      height: 900,
+      alt: "AIMIS app candidate dashboard in the Dev Candidate demo account showing completed and evaluated interview counts, an average score of 2.6 out of 5, recent scores, upcoming interviews and past interviews.",
       caption:
-        "AIMIS public landing page (aimis.notedwin.dev), captured in December 2026 at a 1024x640 viewport. This is the pre-sign-in hero with the site's robot illustration; the interview room requires an account.",
-      credit:
-        "Public landing page of my AIMIS final-year project (aimis.notedwin.dev). The AIMIS mark, copy, buttons and robot illustration are the site's own assets.",
+        "AIMIS app dashboard from the Dev Candidate demo account, captured in December 2026.",
       kind: "screenshot",
       fit: "cover",
       position: "top",
     },
     gallery: [
       {
-        src: "/images/projects/aimis/gallery-illustration.webp",
-        width: 1600,
-        height: 1000,
-        alt: "Official AIMIS illustration of a white-and-orange robot behind a laptop, surrounded by floating CSS, PHP, HTML, and JS badges on an off-white background.",
-        caption: "Official AIMIS illustration from the public repository.",
-        kind: "illustration",
+        src: "/images/projects/aimis/gallery-feedback.webp",
+        width: 1440,
+        height: 900,
+        alt: "AIMIS app feedback report in the Dev Candidate demo account showing an overall score of 2.95 out of 5, strengths, areas to improve and feedback for each answer.",
+        caption:
+          "AIMIS app feedback report from the Dev Candidate demo account, captured in December 2026.",
+        kind: "screenshot",
         fit: "cover",
-        position: "center",
+        position: "top",
+      },
+      {
+        src: "/images/projects/aimis/gallery-configuration.webp",
+        width: 1440,
+        height: 900,
+        alt: "AIMIS app AI provider configuration page in the Dev Candidate demo account showing the Google provider marked Validated, a saved model selection and a write-only key field.",
+        caption:
+          "AIMIS app provider configuration from the Dev Candidate demo account, captured in December 2026.",
+        kind: "screenshot",
+        fit: "cover",
+        position: "top",
+      },
+      {
+        src: "/images/projects/aimis/gallery-profile.webp",
+        width: 1440,
+        height: 900,
+        alt: "AIMIS app candidate profile page in the Dev Candidate demo account showing the profile visibility control, display name, headline and target role fields.",
+        caption:
+          "AIMIS app candidate profile from the Dev Candidate demo account, captured in December 2026.",
+        kind: "screenshot",
+        fit: "cover",
+        position: "top",
       },
     ],
   },
