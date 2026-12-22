@@ -893,10 +893,11 @@ export const caseStudies: CaseStudy[] = [
     location: "Kuala Lumpur, Malaysia",
     statusLabel: "Company work · Source private",
     statusDetail:
-      "I did this work for SuDu AI (formerly A Serious Company).",
+      "SuDu.AI is still running and available at https://www.sudu.ai.",
     statusTone: "private",
     sourceLabel: "Private",
-    sourceDetail: "The source repository is private.",
+    sourceDetail:
+      "Work completed while I was at SuDu AI. The source code is private.",
     technologies: [
       "Vue.js",
       "TailwindCSS",
@@ -960,7 +961,7 @@ export const caseStudies: CaseStudy[] = [
       id: "overview",
       heading: "Overview",
       paragraphs: [
-        "SuDu.AI is an ERP system that connects with SQL Accounting Software. The company describes it as using AI to give business insights, automate tasks and predict demand so teams can work faster and cut costs.",
+        "During my time at the company, SuDu.AI was an ERP system that connected with SQL Accounting Software. The company described it as using AI to give business insights, automate tasks and predict demand so teams could work faster and cut costs.",
         "I worked at SuDu AI (formerly A Serious Company) in Kuala Lumpur from April 2024 to February 2025. I helped take the product from an early prototype to a modular v1 ready for release, and then worked on SuDu.AI v2.",
       ],
       bullets: [
@@ -1040,11 +1041,11 @@ export const caseStudies: CaseStudy[] = [
         id: "architecture",
         heading: "How the system fits together",
         paragraphs: [
-          "SuDu.AI is a modular ERP system connected to SQL Accounting Software. The application layer uses the tools and structure below.",
+          "During my time there, SuDu.AI was a modular ERP system connected to SQL Accounting Software. The application layer used the tools and structure below.",
         ],
         architectureFlow: {
           summary:
-            "The ERP system architecture I worked in: a Vue.js PWA front end talks to a TypeScript Express.js MVC API backed by PostgreSQL through Prisma, with Redis caching, SQL Accounting integration and Docker deployment on AWS.",
+            "The ERP system architecture I worked in: a Vue.js PWA front end talked to a TypeScript Express.js MVC API backed by PostgreSQL through Prisma, with Redis caching, SQL Accounting integration and Docker deployment on AWS.",
           layers: [
             {
               label: "Client",
@@ -1081,7 +1082,7 @@ export const caseStudies: CaseStudy[] = [
                 {
                   title: "SQL Accounting Software",
                   description:
-                    "Accounting software that connects with the ERP system.",
+                    "Accounting software that connected with the ERP system.",
                 },
               ],
             },
@@ -1119,7 +1120,7 @@ export const caseStudies: CaseStudy[] = [
           },
           {
             title: "SQL Accounting Software connection",
-            body: "SuDu.AI connects with SQL Accounting Software.",
+            body: "SuDu.AI connected with SQL Accounting Software during my time there.",
           },
         ],
       },
@@ -1197,16 +1198,17 @@ export const caseStudies: CaseStudy[] = [
       id: "status",
       heading: "Current status",
       paragraphs: [
-        "SuDu.AI is professional work I did for SuDu AI (formerly A Serious Company).",
+        "This case study is based on my previous work at SuDu AI (formerly A Serious Company) from April 2024 to February 2025.",
+        "The product has changed since then, so some details may no longer match its current state.",
       ],
     },
     related: ["zenfinance", "miss-valentina", "aimis"],
     sources: [
-      "My work at SuDu AI from April 2024 to February 2025",
+      "My previous work at SuDu AI (formerly A Serious Company) from April 2024 to February 2025",
       "Official SuDu.AI product site: https://www.sudu.ai",
     ],
     disclosure:
-      "Based on my work at SuDu AI and the official SuDu.AI product site.",
+      "Based on my previous work at SuDu AI (formerly A Serious Company) and the official SuDu.AI product site. The product has changed since my time there.",
   },
   {
     slug: "miss-valentina",

@@ -211,6 +211,37 @@ describe("case study content", () => {
     expect(sudu.contributions.team.label).toBe("Leadership and team support")
   })
 
+  it("frames SuDu.AI status as earlier work while noting the product is still running", () => {
+    const sudu = getCaseStudy("sudu-ai")
+    if (!sudu) throw new Error("Expected SuDu.AI case study")
+    const suduCopy = JSON.stringify(sudu)
+    const statusParagraphs = (sudu.status.paragraphs ?? []).join(" ")
+
+    expect(statusParagraphs).toContain(
+      "This case study is based on my previous work at SuDu AI (formerly A Serious Company) from April 2024 to February 2025."
+    )
+    expect(statusParagraphs).toMatch(/product has changed since then/i)
+    expect(statusParagraphs).toMatch(/some details may no longer match its current state/i)
+    expect(sudu.statusDetail).toBe(
+      "SuDu.AI is still running and available at https://www.sudu.ai."
+    )
+    expect(sudu.sourceDetail).toBe(
+      "Work completed while I was at SuDu AI. The source code is private."
+    )
+    expect(sudu.sources).toContain(
+      "My previous work at SuDu AI (formerly A Serious Company) from April 2024 to February 2025"
+    )
+    expect(sudu.sources).toContain(
+      "Official SuDu.AI product site: https://www.sudu.ai"
+    )
+    expect(sudu.disclosure).toMatch(/previous work at SuDu AI/i)
+    expect(sudu.disclosure).toMatch(/product has changed since my time there/i)
+
+    expect(suduCopy).not.toContain("SuDu.AI is professional work I did for")
+    expect(suduCopy).not.toContain("I did this work for SuDu AI")
+    expect(suduCopy).not.toContain("The source repository is private.")
+  })
+
   it("resolves studies and canonical URLs via helpers", () => {
     for (const slug of EXPECTED_SLUGS) {
       const study = getCaseStudy(slug)
