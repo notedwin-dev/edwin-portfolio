@@ -38,12 +38,12 @@ export const featuredProjects: PortfolioProject[] = [
     category: "independent",
     status: { label: "Live app · Public source", kind: "live" },
     purpose:
-      "A privacy-first personal finance tracker built around spending clarity and data sovereignty: accounts and transactions sync to the user's own Google Sheets, with savings goals, bulk statement import and permissioned AI insights.",
-    role: "Solo developer — creator, product designer, and full-stack engineer for the React front end, Google OAuth backend, encryption, and offline sync flows.",
+      "A personal finance tracker that keeps your data in your own Google Sheet. It tracks accounts and spending, sets savings goals, imports bank statements and offers optional AI that asks before changing anything.",
+    role: "Solo developer. I designed the product and built the React front end, the Google OAuth backend, encryption and offline sync.",
     technicalChoices: [
-      "Local-first storage backed by Google Sheets, with a small Express OAuth 2.0 backend that keeps the Google client secret off the client.",
-      "Client-side AES-GCM encryption with Web Crypto, a password-derived vault key and WebAuthn passkeys for unlocking.",
-      "Google Gemini integration for streaming insights, PDF/image bank statement parsing and context-aware suggestions.",
+      "Data stays in your own Google Sheets, with local storage for offline use and a small Express OAuth 2.0 backend that keeps the Google client secret off the browser.",
+      "Sensitive details are encrypted in the browser with AES-GCM through Web Crypto. A password-derived key and WebAuthn passkeys unlock the vault.",
+      "Google Gemini for streaming insights, reading PDF and image bank statements, and context-aware suggestions.",
     ],
     stack: [
       "React 19",
@@ -76,16 +76,16 @@ export const featuredProjects: PortfolioProject[] = [
   },
   {
     id: "aimis",
-    title: "AIMIS — AI Mock Interview Simulator",
+    title: "AIMIS: AI Mock Interview Simulator",
     category: "independent",
     status: { label: "Live demo · Public repository", kind: "live" },
     purpose:
-      "A voice-based mock interview platform where candidates practise against an AI interviewer and receive criteria-based feedback reports, while recruiters can discover candidates who opt in to public profiles.",
-    role: "Solo developer — final-year project; designed and built the full-stack app, database schema, provider integrations, and LiveKit voice agent worker.",
+      "A mock interview app where you practise job interviews with an AI interviewer by voice or text, then get a feedback report. Recruiters can only find you if you choose to make your profile public.",
+    role: "Solo developer for my final-year project. I designed and built the full-stack app, database schema, AI provider integrations and LiveKit voice agent worker.",
     technicalChoices: [
-      "Bring-your-own-key setup: candidates configure speech recognition, interviewer LLM, text-to-speech and feedback scoring independently, with keys encrypted at rest (AES-256-GCM).",
-      "Real-time voice interviews using LiveKit WebRTC rooms and an AI agent worker, with live transcripts, adaptive follow-up questions and a typed-answer fallback.",
-      "Structured evaluation across five weighted criteria and three evaluation styles, with weighted scores computed server-side on Next.js App Router, PostgreSQL with Prisma and Auth.js sessions.",
+      "Candidates can bring their own AI keys for speech recognition, the interviewer model, text-to-speech and scoring. Keys are encrypted at rest with AES-256-GCM.",
+      "Live voice interviews use LiveKit WebRTC rooms and an AI agent worker, with live transcripts, follow-up questions and a typed-answer option.",
+      "Feedback is scored 0 to 5 across five criteria and three evaluation styles. Weighted scores are calculated on the server with Next.js App Router, PostgreSQL, Prisma and Auth.js sessions.",
     ],
     stack: [
       "Next.js 16",
@@ -121,7 +121,7 @@ export const featuredProjects: PortfolioProject[] = [
     },
     purpose:
       "A Stack Overflow-style community Q&A application where developers ask, answer, vote on and bookmark programming questions.",
-    role: "Independent project — built the end-to-end application, including MongoDB data models, server actions, Clerk authentication and the responsive interface.",
+    role: "Independent project. I built the full app, including the MongoDB data models, server actions, Clerk authentication and responsive interface.",
     technicalChoices: [
       "Next.js 13 App Router with server actions covering questions, answers, voting, views, tags, search and saved collections.",
       "MongoDB with Mongoose models for users, questions, answers, tags and interactions, plus Clerk authentication and webhooks.",
@@ -157,7 +157,7 @@ export const communityProjects: PortfolioProject[] = [
     status: { label: "Public repository · Self-hosted (no hosted demo)", kind: "repo" },
     purpose:
       "A Discord bot that brings APU auto-scheduled timetables into Discord servers, with daily and weekly notifications, timetable queries and an empty-room finder.",
-    role: "Independent community project — designed and built the bot, database model and notification scheduling for APU students.",
+    role: "Independent community project. I built the bot, database model and notification scheduling for APU students.",
     technicalChoices: [
       "Node.js and Discord.js slash commands with Prisma ORM on PostgreSQL for per-user timetable preferences.",
       "Scheduled weekday and weekly notifications with rate-limited, buffered message delivery.",

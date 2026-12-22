@@ -98,7 +98,7 @@ export default function GlobalError({
                 color: MUTED,
               }}
             >
-              Application error
+              Page error
             </p>
             <h1
               style={{
@@ -120,8 +120,8 @@ export default function GlobalError({
                 color: MUTED,
               }}
             >
-              A critical error occurred while loading the site. Please try
-              again, or return to the homepage.
+              Something went wrong while loading the site. Try again, or go
+              back to the homepage.
             </p>
             <div
               style={{
@@ -139,10 +139,10 @@ export default function GlobalError({
                 Try again
               </button>
               <Link href="/" style={secondaryActionStyle}>
-                Back to home
+                Back to homepage
               </Link>
               <Link href="/#contact" style={secondaryActionStyle}>
-                Contact Edwin
+                Contact me
               </Link>
             </div>
             {error.digest && (

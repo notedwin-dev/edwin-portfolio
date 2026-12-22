@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og"
 import { SITE_DESCRIPTION, SITE_NAME_WITH_ALIAS } from "@/lib/site"
 
-export const alt = `${SITE_NAME_WITH_ALIAS} — Full-Stack Web Developer`
+export const alt = `${SITE_NAME_WITH_ALIAS} | Full-Stack Web Developer`
 export const size = {
   width: 1200,
   height: 630,
@@ -112,7 +112,7 @@ export default function OpengraphImage() {
           <div style={{ display: "flex" }}>
             TypeScript · Node.js · Next.js · Vue.js
           </div>
-          <div style={{ display: "flex" }}>Portfolio &amp; Case Studies</div>
+          <div style={{ display: "flex" }}>Portfolio and case studies</div>
         </div>
       </div>
     ),

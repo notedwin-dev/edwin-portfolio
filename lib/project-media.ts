@@ -102,11 +102,11 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
       src: "/images/projects/aimis/cover.webp",
       width: 1600,
       height: 1000,
-      alt: "AIMIS public landing page on a dark green-tinted grid with the AIMIS mark above a large card reading 'The green room for your next interview.' with Sign in and Create account buttons, beside a robot-at-laptop illustration with CSS, PHP, HTML, and JS badges.",
+      alt: "AIMIS public landing page on a dark green-tinted grid. The AIMIS mark sits above a large card reading 'The green room for your next interview.' with Sign in and Create account buttons, beside a robot-at-laptop illustration with CSS, PHP, HTML, and JS badges.",
       caption:
-        "AIMIS public landing page (aimis.notedwin.dev), captured live December 2026 at a 1024x640 viewport. Pre-sign-in hero card with the site's robot illustration; the interview room requires an account.",
+        "AIMIS public landing page (aimis.notedwin.dev), captured in December 2026 at a 1024x640 viewport. This is the pre-sign-in hero with the site's robot illustration; the interview room requires an account.",
       credit:
-        "Public landing page of Edwin Ng's AIMIS final-year project (aimis.notedwin.dev); AIMIS mark, copy, buttons, and robot illustration are the site's own assets.",
+        "Public landing page of my AIMIS final-year project (aimis.notedwin.dev). The AIMIS mark, copy, buttons and robot illustration are the site's own assets.",
       kind: "screenshot",
       fit: "cover",
       position: "top",
@@ -131,7 +131,7 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
       height: 900,
       alt: "SuDu.AI ERP dashboard in a local demo state showing the General Report overview, sidebar modules, a custom date range of 18 Dec 2024 to 18 Jan 2025, and summary cards for 41k products sold, 36k products shipped, and 3.7k orders processed.",
       caption:
-        "SuDu.AI ERP dashboard (General Report) from a sanitized local demo capture with December 2024 dates; demo/template data, not live customer data.",
+        "SuDu.AI ERP dashboard (General Report) from a sanitized local demo capture with December 2024 dates. This is demo/template data, not live customer data.",
       kind: "screenshot",
       fit: "cover",
       position: "top",
@@ -154,7 +154,7 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
         height: 900,
         alt: "SuDu.AI Add User create form in a local demo state with a title and status row, Created Date and Last Modified Date of 2024-12-18, two-column fields, an empty User Roles table, and Cancel and Save actions.",
         caption:
-          "Create form built with the reusable FormPageLayout component, from a sanitized local demo capture with December 2024 dates.",
+          "Create form using the shared form layout, from a sanitized local demo capture with December 2024 dates.",
         kind: "screenshot",
         fit: "cover",
         position: "top",
@@ -168,7 +168,7 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
       height: 1168,
       durationSeconds: 4.633,
       type: "video/webm",
-      alt: "Early July 2024 SuDu.Ai sidebar prototype cycling expanded Procurement, Production, and Sales & Distribution sections, with the active header highlighted in teal.",
+      alt: "Early July 2024 SuDu.AI sidebar prototype showing expanded Procurement, Production, and Sales & Distribution sections in turn, with the active header highlighted in teal.",
       caption: "Early sidebar prototype · July 2024.",
     },
   },
@@ -179,7 +179,7 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
       height: 1000,
       alt: "Neutral dark navy GitBook documentation card with a grid background, the project name 'Miss Valentina', and the word 'Welcome'.",
       caption:
-        "Legacy Miss Valentina GitBook documentation card. Archived, offline project; not a live app screen.",
+        "Legacy Miss Valentina documentation card. The project is archived and offline, so this is not a live app screen.",
       kind: "legacy",
       fit: "cover",
       position: "center",
@@ -192,7 +192,7 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
       height: 900,
       alt: "DevOverflow Tags page in light mode with a navigation sidebar, an All Tags heading above search and filter controls, and a right sidebar listing Top Questions and Popular Tags.",
       caption:
-        "DevOverflow Tags page from the archived hosted demo, December 2026. Seeded demo data uses placeholder entries.",
+        "DevOverflow Tags page from the archived hosted demo, December 2026. The seeded demo data uses placeholder entries.",
       kind: "screenshot",
       fit: "cover",
       position: "top",
@@ -205,7 +205,7 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
       height: 1000,
       alt: "Discord message showing Edwin using the /timetable empty-rooms command and the ApSpace bot replying with 'Empty Rooms from 14:30 to 16:30 on Thu Jun 12 2025', 'Found 37 empty rooms available', and room lists grouped by block and floor, enlarged on a dark presentation card.",
       caption:
-        "ApSpace Discord bot answering /timetable empty-rooms (public repository README screenshot; June 2025 timetable data, not live availability). The authentic reply is cropped after the Block E room lists and enlarged 1.9x on a dark presentation canvas; remaining lists are outside the crop.",
+        "ApSpace Discord bot answering /timetable empty-rooms (public repository README screenshot; June 2025 timetable data, not live availability). The reply is cropped after the Block E room lists and enlarged 1.9x on a dark background.",
       credit:
         "Screenshot from the public ApSpace-Discord-Bot repository by Edwin Ng (notedwin-dev).",
       kind: "screenshot",

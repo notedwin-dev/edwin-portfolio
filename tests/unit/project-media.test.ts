@@ -520,7 +520,7 @@ describe("project media manifest", () => {
     expect(formLayoutCreate).toBeDefined()
     expect(formLayoutCreate?.kind).toBe("screenshot")
     expect(formLayoutCreate?.alt).toMatch(/2024-12-18/)
-    expect(formLayoutCreate?.caption).toMatch(/FormPageLayout/)
+    expect(formLayoutCreate?.caption).toMatch(/shared form layout/)
     expect(formLayoutCreate?.caption).toMatch(/sanitized local demo capture/i)
 
     for (const asset of [suduCover, ...suduGallery]) {

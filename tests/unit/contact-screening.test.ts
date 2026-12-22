@@ -151,7 +151,7 @@ describe("contact screening heuristics", () => {
     const { screenContactMessage } = await loadScreening()
 
     const decision = await screenContactMessage(
-      "Loved your Discord bot — quick question about loans and crypto",
+      "Loved your Discord bot. Quick question about loans and crypto",
       "Hey Edwin, saw you on Discord. I got ghosted by a recruiter after asking about a personal loan, and I'm also curious how crypto works as a topic for a side project. Any advice?"
     )
     expect(decision).toEqual({

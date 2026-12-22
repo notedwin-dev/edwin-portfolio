@@ -436,10 +436,10 @@ const UNAVAILABLE_MESSAGE =
   "The contact form is temporarily unavailable. Please email hi@notedwin.dev directly."
 
 const OUTREACH_REJECTION_MESSAGE =
-  "Please use this contact form only for appropriate enquiries or opportunities — such as project work, hiring, collaborations, or a personal reply I've invited. Sales pitches, marketing offers, and unrelated promotions won't be answered."
+  "Use this form for project work, hiring, or collaboration. I won't reply to sales pitches, marketing offers or unrelated requests."
 
 const SPAM_REJECTION_MESSAGE =
-  "This message couldn't be sent because it was flagged as spam or unsafe. If you believe this is a mistake, email hi@notedwin.dev directly."
+  "This message couldn't be sent because it was flagged as spam or unsafe. If you think this is a mistake, email hi@notedwin.dev directly."
 
 const RATE_LIMIT_MESSAGE =
   "You've sent several messages recently. Please wait a few minutes before trying again, or email hi@notedwin.dev directly."

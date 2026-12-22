@@ -176,7 +176,7 @@ function SectionBody({ section }: { section: ContentSection }) {
           </p>
           {section.quote.attribution && (
             <footer className="mt-4 text-[14px] leading-relaxed text-muted">
-              — {section.quote.attribution}
+              {section.quote.attribution}
             </footer>
           )}
         </blockquote>
@@ -245,23 +245,23 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
   const tocItems: CaseStudyTocItem[] = [
     { id: study.overview.id, label: study.overview.heading },
     ...(hasGalleryMedia
-      ? [{ id: "gallery", label: "Product imagery" }]
+      ? [{ id: "gallery", label: "Screenshots and prototype" }]
       : []),
     ...(study.metrics
-      ? [{ id: "outcomes-snapshot", label: "Outcome snapshot" }]
+      ? [{ id: "outcomes-snapshot", label: "Results" }]
       : []),
     ...(study.timeline
       ? [{ id: "timeline", label: study.timeline.heading }]
       : []),
-    { id: "contributions", label: "Contributions & context" },
-    { id: "stack", label: "Technology stack" },
+    { id: "contributions", label: "What I built" },
+    { id: "stack", label: "Tech stack" },
     ...study.sections.map((section) => ({
       id: section.id,
       label: section.heading,
     })),
     { id: study.status.id, label: "Current status" },
-    { id: "links", label: "Links & related work" },
-    { id: "sources", label: "Sources & disclosure" },
+    { id: "links", label: "Links and related work" },
+    { id: "sources", label: "Sources and notes" },
   ];
 
   const relatedStudies = study.related
@@ -374,7 +374,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                       className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-[15px] font-medium text-muted underline decoration-muted/80 decoration-2 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent sm:justify-start"
                     >
                       <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      Contact Edwin about this work
+                      Email me about this work
                     </Link>
                   </div>
                 </div>
@@ -482,7 +482,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                       )}
                     >
                       <h2 id="gallery-heading" className={H2_CLASS}>
-                        Product imagery
+                        Screenshots and prototype
                       </h2>
                       {gallery.length === 1 ? (
                         <ProjectMedia
@@ -529,10 +529,9 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                             </h3>
                             <div className="mt-3 text-[16px] leading-[1.7] text-ink/80 sm:text-[17px]">
                               <p>
-                                A July 2024 prototype of the sidebar
-                                interaction: one accordion section expands at a
-                                time while the active header is highlighted in
-                                teal.
+                                A July 2024 prototype of the sidebar: one
+                                section opens at a time, and the active header
+                                is highlighted in teal.
                               </p>
                             </div>
                           </div>
@@ -555,7 +554,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                         id="outcomes-snapshot-heading"
                         className={H2_CLASS}
                       >
-                        Outcome snapshot
+                        Results
                       </h2>
                       <ul
                         className={cn(
@@ -687,7 +686,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                     className={cn(SECTION_SCROLL_CLASS, SECTION_STACK_CLASS)}
                   >
                     <h2 id="stack-heading" className={H2_CLASS}>
-                      Technology stack
+                      Tech stack
                     </h2>
                     <ul
                       className="flex flex-wrap gap-x-3 gap-y-2 text-[15px] leading-relaxed text-ink/80 sm:text-[16px]"
@@ -781,7 +780,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                           Source access
                         </dt>
                         <dd className="mt-1.5 text-[16px] leading-[1.7] text-ink/80">
-                          {study.sourceLabel} — {study.sourceDetail}
+                          {study.sourceLabel} · {study.sourceDetail}
                         </dd>
                       </div>
                     </dl>
@@ -794,7 +793,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                     className={cn(SECTION_SCROLL_CLASS, SECTION_STACK_CLASS)}
                   >
                     <h2 id="links-heading" className={H2_CLASS}>
-                      Links &amp; related work
+                      Links and related work
                     </h2>
                     <ul className="divide-y divide-line border-y border-line">
                       {study.links.map((link) => (
@@ -851,12 +850,12 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                     className={cn(SECTION_SCROLL_CLASS, SECTION_STACK_CLASS)}
                   >
                     <h2 id="sources-heading" className={H2_CLASS}>
-                      Sources &amp; disclosure
+                      Sources and notes
                     </h2>
                     <div className="space-y-6">
                       <div>
                         <h3 className="text-[16px] font-semibold leading-snug text-ink sm:text-[17px]">
-                          Public sources used
+                          Sources
                         </h3>
                         <BulletList
                           items={study.sources}
@@ -866,7 +865,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                       </div>
                       <div className="border-t border-line pt-6">
                         <h3 className="text-[16px] font-semibold leading-snug text-ink sm:text-[17px]">
-                          Disclosure
+                          Notes
                         </h3>
                         <p className="mt-3 text-[15px] leading-[1.7] text-ink/75 sm:text-[16px]">
                           {study.disclosure}
@@ -883,12 +882,10 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                       id="discuss-heading"
                       className="text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[30px]"
                     >
-                      Have a similar problem to solve?
+                      Questions about this project?
                     </h2>
                     <p className="mt-3 max-w-measure text-[17px] leading-[1.7] text-muted sm:text-[18px]">
-                      Have a question about this case study, or working on
-                      something similar? Contact Edwin about this work by email
-                      or through the contact form.
+                      Email me or use the contact form.
                     </p>
                     <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                       <a
@@ -899,7 +896,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                           className="h-4 w-4 shrink-0"
                           aria-hidden="true"
                         />
-                        Contact Edwin about this work
+                        Email me about this work
                       </a>
                       <Link
                         href="/#contact"
