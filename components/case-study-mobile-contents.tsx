@@ -4,11 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowUp, ChevronsUpDown, List, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { CaseStudyTocItem } from "@/components/case-study-toc";
 
-export interface CaseStudyTocItem {
-  id: string;
-  label: string;
-}
+export type { CaseStudyTocItem };
 
 const ACTIVE_SECTION_OFFSET = 140;
 
@@ -35,6 +33,28 @@ function prefersReducedMotion() {
   );
 }
 
+function getActiveSectionId(items: CaseStudyTocItem[]) {
+  const fallback = items[0]?.id ?? "";
+  const documentElement = document.documentElement;
+  const atBottom =
+    window.innerHeight + window.scrollY >=
+    documentElement.scrollHeight - 4;
+
+  if (atBottom && items.length > 0) {
+    return items[items.length - 1].id;
+  }
+
+  let currentId = fallback;
+  for (const item of items) {
+    const element = document.getElementById(item.id);
+    if (!element) continue;
+    if (element.getBoundingClientRect().top <= ACTIVE_SECTION_OFFSET) {
+      currentId = item.id;
+    }
+  }
+  return currentId;
+}
+
 export function CaseStudyMobileContents({
   items,
   studyName,
@@ -59,17 +79,8 @@ export function CaseStudyMobileContents({
   // Track which section is currently in view so the compact trigger shows context.
   useEffect(() => {
     const updateActiveSection = () => {
-      let currentId = items[0]?.id ?? "";
-
-      for (const item of items) {
-        const element = document.getElementById(item.id);
-        if (!element) continue;
-        if (element.getBoundingClientRect().top <= ACTIVE_SECTION_OFFSET) {
-          currentId = item.id;
-        }
-      }
-
-      setActiveId((previous) => (previous === currentId ? previous : currentId));
+      const nextId = getActiveSectionId(items);
+      setActiveId((previous) => (previous === nextId ? previous : nextId));
     };
 
     updateActiveSection();
@@ -96,21 +107,23 @@ export function CaseStudyMobileContents({
     document.body.style.overflow = "hidden";
 
     const backgroundElements = Array.from(
-      document.querySelectorAll<HTMLElement>(BACKGROUND_INERT_SELECTORS)
+      document.querySelectorAll<HTMLElement>(BACKGROUND_INERT_SELECTORS),
     ).filter((element) => !element.contains(dialog));
     const previousInertStates = backgroundElements.map((element) =>
-      element.hasAttribute("inert")
+      element.hasAttribute("inert"),
     );
     backgroundElements.forEach((element) => element.setAttribute("inert", ""));
 
     const getFocusableElements = () =>
-      Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+      Array.from(
+        dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+      ).filter(
         (element) =>
           !element.hasAttribute("disabled") &&
           element.getAttribute("aria-hidden") !== "true" &&
           (element.offsetWidth > 0 ||
             element.offsetHeight > 0 ||
-            element.getClientRects().length > 0)
+            element.getClientRects().length > 0),
       );
 
     dialog.focus({ preventScroll: true });
@@ -200,7 +213,7 @@ export function CaseStudyMobileContents({
 
   const handleSectionSelect = (
     event: React.MouseEvent<HTMLAnchorElement>,
-    id: string
+    id: string,
   ) => {
     event.preventDefault();
 
@@ -208,6 +221,7 @@ export function CaseStudyMobileContents({
       window.history.replaceState(null, "", `#${id}`);
     }
 
+    setActiveId(id);
     // Scroll and focus after the sheet unmounts and releases the scroll lock.
     pendingScrollIdRef.current = id;
     closeSheet(false);
@@ -218,7 +232,7 @@ export function CaseStudyMobileContents({
       window.history.replaceState(
         null,
         "",
-        window.location.pathname + window.location.search
+        window.location.pathname + window.location.search,
       );
     }
     window.scrollTo({
@@ -230,8 +244,8 @@ export function CaseStudyMobileContents({
 
   return (
     <>
-      <div className="sticky top-14 z-30 -mx-4 border-b border-gray-800/80 bg-black/90 px-4 py-1.5 backdrop-blur-md sm:-mx-6 sm:px-6 lg:hidden">
-        <div className="flex items-center gap-2">
+      <div className="sticky top-16 z-30 border-b border-line bg-canvas/95 backdrop-blur-sm lg:hidden">
+        <div className="site-container flex items-center gap-2 py-1.5">
           <button
             ref={triggerRef}
             type="button"
@@ -239,15 +253,15 @@ export function CaseStudyMobileContents({
             aria-expanded={open}
             aria-controls={open ? "case-study-contents-sheet" : undefined}
             onClick={() => setOpen(true)}
-            className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg border border-gray-700 bg-gray-900/80 px-3 text-left text-sm font-semibold text-white transition-colors hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+            className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left text-[15px] font-medium text-ink transition-colors hover:bg-line/40"
           >
-            <List className="h-4 w-4 shrink-0 text-gray-300" aria-hidden="true" />
+            <List className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
             <span className="shrink-0">Contents</span>
-            <span className="min-w-0 truncate text-xs font-normal text-gray-400">
+            <span className="min-w-0 truncate text-[13px] font-normal text-muted">
               {activeItem ? `· ${activeItem.label}` : ""}
             </span>
             <ChevronsUpDown
-              className="ml-auto h-4 w-4 shrink-0 text-gray-400"
+              className="ml-auto h-4 w-4 shrink-0 text-muted"
               aria-hidden="true"
             />
           </button>
@@ -255,7 +269,7 @@ export function CaseStudyMobileContents({
             type="button"
             onClick={scrollToTop}
             aria-label="Back to top"
-            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-gray-700 bg-gray-900/80 px-3 text-sm font-medium text-white transition-colors hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 text-[14px] font-medium text-ink transition-colors hover:bg-line/40"
           >
             <ArrowUp className="h-4 w-4" aria-hidden="true" />
             <span className="hidden xs:inline">Top</span>
@@ -265,9 +279,9 @@ export function CaseStudyMobileContents({
 
       {open &&
         createPortal(
-          <div className="fixed inset-0 z-50 flex items-end justify-center lg:hidden">
+          <div className="fixed inset-0 z-[60] flex items-end justify-center lg:hidden">
             <div
-              className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+              className="absolute inset-0 bg-ink/25"
               aria-hidden="true"
               onClick={() => closeSheet(true)}
             />
@@ -278,21 +292,21 @@ export function CaseStudyMobileContents({
               aria-modal="true"
               aria-labelledby="case-study-contents-title"
               tabIndex={-1}
-              className="relative z-10 flex max-h-[82vh] w-full max-w-lg flex-col rounded-t-2xl border-t border-gray-700 bg-gray-950 shadow-2xl outline-none"
+              className="relative z-10 flex max-h-[82dvh] w-full max-w-lg flex-col rounded-t-xl border-t border-line bg-surface outline-none"
             >
               <div
-                className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-gray-700"
+                className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-line"
                 aria-hidden="true"
               />
-              <div className="flex shrink-0 items-start justify-between gap-4 px-4 pb-3 pt-2.5 sm:px-5">
+              <div className="flex shrink-0 items-start justify-between gap-4 px-5 pb-3 pt-2.5">
                 <div className="min-w-0">
                   <h2
                     id="case-study-contents-title"
-                    className="text-base font-semibold text-white"
+                    className="text-[17px] font-semibold tracking-[-0.01em] text-ink"
                   >
                     On this page
                   </h2>
-                  <p className="mt-0.5 truncate text-xs text-gray-400">
+                  <p className="mt-0.5 truncate text-[13px] text-muted">
                     {studyName} case study
                   </p>
                 </div>
@@ -300,16 +314,16 @@ export function CaseStudyMobileContents({
                   type="button"
                   onClick={() => closeSheet(true)}
                   aria-label="Close contents"
-                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-gray-700 bg-gray-900 text-gray-200 transition-colors hover:bg-gray-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-line/50 hover:text-ink"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
               <nav
                 aria-label="Case study sections"
-                className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-gray-800 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-5"
+                className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-line px-5 pb-[max(1rem,env(safe-area-inset-bottom))]"
               >
-                <ul className="divide-y divide-gray-800/80">
+                <ul className="divide-y divide-line">
                   {items.map((item) => {
                     const isActive = item.id === activeId;
 
@@ -320,19 +334,20 @@ export function CaseStudyMobileContents({
                           onClick={(event) => handleSectionSelect(event, item.id)}
                           aria-current={isActive ? "location" : undefined}
                           className={cn(
-                            "flex min-h-12 items-center justify-between gap-3 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:text-white",
+                            "flex min-h-12 items-center justify-between gap-3 py-2.5 text-[15px] transition-colors",
                             isActive
-                              ? "font-semibold text-white"
-                              : "text-gray-300 hover:text-white"
+                              ? "font-medium text-ink"
+                              : "text-muted hover:text-ink",
                           )}
                         >
-                          <span>{item.label}</span>
-                          {isActive && (
-                            <span
-                              className="h-1.5 w-1.5 shrink-0 rounded-full bg-white"
-                              aria-hidden="true"
-                            />
-                          )}
+                          <span className="min-w-0">{item.label}</span>
+                          <span
+                            className={cn(
+                              "h-4 w-0.5 shrink-0 rounded-full",
+                              isActive ? "bg-accent" : "bg-transparent",
+                            )}
+                            aria-hidden="true"
+                          />
                         </a>
                       </li>
                     );
@@ -341,7 +356,7 @@ export function CaseStudyMobileContents({
               </nav>
             </div>
           </div>,
-          document.body
+          document.body,
         )}
     </>
   );
