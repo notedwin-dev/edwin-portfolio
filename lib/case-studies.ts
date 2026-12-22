@@ -128,7 +128,7 @@ export const caseStudies: CaseStudy[] = [
     statusTone: "public",
     sourceLabel: "Public",
     sourceDetail:
-      "The frontend repository is public and MIT-licensed. The Express OAuth backend repository is also public. No personal financial data, credentials or API keys are published.",
+      "Frontend and Express OAuth backend repositories are public; the frontend is MIT-licensed.",
     technologies: [
       "React 19",
       "Vite",
@@ -147,7 +147,7 @@ export const caseStudies: CaseStudy[] = [
       "Vitest",
     ],
     techNote:
-      "I checked these tools against the public repository in December 2026. The app is a React 19 and Vite PWA styled with Tailwind CSS v4, with Chart.js for charts and React Router for navigation.",
+      "The app is a React 19 and Vite PWA styled with Tailwind CSS v4, with Chart.js for charts and React Router for navigation.",
     links: [
       {
         label: "Live app",
@@ -239,7 +239,7 @@ export const caseStudies: CaseStudy[] = [
     contributions: {
       heading: "What I built",
       intro:
-        "ZenFinance is a solo project. Here is what I built, and what the product relies on.",
+        "ZenFinance is a solo project. I built the product, and it relies on a few external services.",
       individual: {
         label: "My work",
         items: [
@@ -254,7 +254,7 @@ export const caseStudies: CaseStudy[] = [
       team: {
         label: "What the project relies on",
         items: [
-          "This is my own project. No company or client owns the code. The frontend is MIT-licensed and both repositories are public.",
+          "This is my own project. The frontend is MIT-licensed and both repositories are public.",
           "Your Google account is your login and storage. Records stay in your Google Sheets and Drive; there is no central app database holding them.",
           "The app uses Google OAuth, Google Sheets and Drive APIs, the Google Drive Picker, the Gemini API and CoinGecko for crypto prices.",
           "ZenFinance helps you track and understand your money. It does not give financial advice. The live site's terms describe the app as provided “as-is”.",
@@ -445,7 +445,7 @@ export const caseStudies: CaseStudy[] = [
         id: "tradeoffs",
         heading: "Trade-offs",
         paragraphs: [
-          "Keeping data in your own Google Sheet comes with trade-offs. These are part of the design, and I have written them down so you can judge whether the app fits your needs.",
+          "Keeping data in your own Google Sheet comes with trade-offs that shape how the app works.",
         ],
         items: [
           {
@@ -482,7 +482,7 @@ export const caseStudies: CaseStudy[] = [
       heading: "Current status",
       paragraphs: [
         "ZenFinance is live at https://finance.notedwin.dev and I still maintain it.",
-        "The frontend repository is public and MIT-licensed, and the Express OAuth backend repository is public too. I do not link the backend's hosted URL; the repository is the reference for how login and token refresh work.",
+        "The frontend repository is public and MIT-licensed, and the Express OAuth backend repository is public too.",
         "Data you create in the app stays in your browser and in your own Google Sheets and Drive.",
       ],
     },
@@ -514,7 +514,7 @@ export const caseStudies: CaseStudy[] = [
     statusTone: "public",
     sourceLabel: "Public",
     sourceDetail:
-      "The repository notedwin-dev/ai-mock-interview is public, including source, database schema and migrations, tests and deployment notes. No provider keys, credentials, résumés or interview transcripts are published.",
+      "The public repository notedwin-dev/ai-mock-interview includes source, database schema and migrations, tests and deployment notes.",
     technologies: [
       "Next.js 16",
       "React 19",
@@ -535,7 +535,7 @@ export const caseStudies: CaseStudy[] = [
       "Vercel",
     ],
     techNote:
-      "I checked these tools against the public repository in December 2026. The app uses Next.js 16 with React 19, PostgreSQL 17 through Prisma 7, and a separate LiveKit Agents worker deployed to LiveKit Cloud.",
+      "The app uses Next.js 16 with React 19, PostgreSQL 17 through Prisma 7, and a separate LiveKit Agents worker deployed to LiveKit Cloud.",
     links: [
       {
         label: "Live demo",
@@ -571,7 +571,7 @@ export const caseStudies: CaseStudy[] = [
     timeline: {
       heading: "Build timeline",
       intro:
-        "These dates come from the public repository history. The first commit is dated 12 October 2026, the project setup and first database migration landed on 13 November 2026, and feature work continued through 16 December 2026.",
+        "The first commit is dated 12 October 2026, the project setup and first database migration landed on 13 November 2026, and feature work continued through 16 December 2026.",
       entries: [
         {
           role: "Project setup, database, login and key storage",
@@ -620,8 +620,8 @@ export const caseStudies: CaseStudy[] = [
         items: [
           "I built AIMIS independently as my final-year project (APU3F2605SE), and the public repository is under my notedwin-dev account.",
           "Candidates choose their own providers for each part of the AI pipeline. Exact model IDs are kept, and provider errors explain what went wrong instead of quietly switching models.",
-          "The public repository has no license file. It is public for review and reference.",
-          "The demo requires an account. The public repository contains no provider keys, user credentials, résumés, interview transcripts or personal data.",
+          "The public repository has no license file.",
+          "The demo requires an account.",
           "AI feedback is practice guidance, not a hiring decision. There is no admin portal yet, and camera or recorded media is never sent to AI as input.",
           "Third-party services include Vercel for app hosting, LiveKit Cloud for the agent worker, PostgreSQL, optional Upstash Redis caching, and local disk or S3-compatible storage for résumés.",
         ],
@@ -801,8 +801,8 @@ export const caseStudies: CaseStudy[] = [
             body: "Camera and recorded media are never sent to an AI provider. The README lists this as out of scope on purpose, and recordings are kept only for the candidate's own review.",
           },
           {
-            title: "No secrets or personal data in the public repo",
-            body: "The public repository contains no provider keys, API secrets, résumés, interview transcripts or personal data. Encryption and cleanup secrets come from environment variables, with .env.example as the template.",
+            title: "Secrets come from environment variables",
+            body: "Encryption and cleanup secrets come from environment variables, with .env.example as the template.",
           },
         ],
       },
@@ -839,7 +839,7 @@ export const caseStudies: CaseStudy[] = [
         id: "verification",
         heading: "What you can check",
         paragraphs: [
-          "Everything above can be checked in the public repository and the live demo. I am not relying on private numbers.",
+          "You can check these details in the public repository and the live demo.",
         ],
         bullets: [
           "The public repository is a TypeScript codebase (Next.js 16.4.6, React 19.3.1, Prisma 7.10.1) with 15 Prisma models and 17 migrations.",
@@ -847,7 +847,6 @@ export const caseStudies: CaseStudy[] = [
           "The live demo returned HTTP 200 on the landing page and /signin in December 2026. You need an account to run an interview.",
           "The README documents the AES-256-GCM key vault, five-criterion scoring, three evaluation styles and the separate LiveKit agent worker. I confirmed the envelope format, rubric weights and 24-hour recording retention in the source.",
         ],
-        note: "The public repository does not publish score improvements, completion rates, testimonials or hiring outcomes.",
       },
       {
         id: "lessons",
@@ -857,7 +856,7 @@ export const caseStudies: CaseStudy[] = [
           "A voice interview is a state machine before it is a model call. Answer ownership, transcript order, reconnects and capture retries mattered more to reliability than which model I picked.",
           "Calculating scores in code and storing rubric versions kept feedback explainable. Trusting the model's arithmetic would have hidden bugs.",
           "Privacy defaults were easier to enforce because the data model supported them. Private profiles, revocable consent and a deletion grace period all came from one projection and one consent path.",
-          "Keeping the scope clear (no admin portal yet, no camera input to AI, no invented outcome numbers) made the final-year project easier to explain and check.",
+          "Leaving an admin portal and camera AI out of scope kept the final-year project focused and easier to finish.",
         ],
       },
     ],
@@ -867,7 +866,7 @@ export const caseStudies: CaseStudy[] = [
       paragraphs: [
         "AIMIS is live at https://aimis.notedwin.dev as my final-year project. The demo requires an account, and the public repository is at https://github.com/notedwin-dev/ai-mock-interview.",
         "The Next.js app runs on Vercel and the LiveKit Agents worker runs on LiveKit Cloud. The repository also includes Docker Compose and agent deployment notes for self-hosting.",
-        "The repository is public with no license file, and it contains no provider keys, credentials, résumés or interview transcripts.",
+        "The repository is public with no license file.",
       ],
     },
     related: ["zenfinance", "sudu-ai", "miss-valentina"],
@@ -875,10 +874,9 @@ export const caseStudies: CaseStudy[] = [
       "Public repository: notedwin-dev/ai-mock-interview (README, schema and migrations, source, tests, deployment notes and commit history)",
       "Public commit history (first commit 12 Oct 2026; project setup and feature work 13 Nov to 16 Dec 2026)",
       "The live app at https://aimis.notedwin.dev, checked for landing-page and sign-in availability and metadata in December 2026",
-      "The AIMIS project entry on this site, checked against the repository",
     ],
     disclosure:
-      "This page is based on my public repository and the live demo's public pages as of December 2026. The dates come from the public commit history.",
+      "Details come from my public repository and the live demo's public pages as of December 2026, including the public commit history for dates.",
   },
   {
     slug: "sudu-ai",
@@ -895,7 +893,7 @@ export const caseStudies: CaseStudy[] = [
     location: "Kuala Lumpur, Malaysia",
     statusLabel: "Company work · Source private",
     statusDetail:
-      "I did this work for SuDu AI (formerly A Serious Company). The product source code belongs to the company and is private.",
+      "I did this work for SuDu AI (formerly A Serious Company).",
     statusTone: "private",
     sourceLabel: "Private",
     sourceDetail: "The source repository is private.",
@@ -915,8 +913,7 @@ export const caseStudies: CaseStudy[] = [
       "AWS S3",
       "Git",
     ],
-    techNote:
-      "Tools I used across my roles. Internal settings and database details are private.",
+    techNote: "Tools I used across my roles.",
     metrics: [
       {
         value: "20 modules",
@@ -952,13 +949,13 @@ export const caseStudies: CaseStudy[] = [
         label: "Official SuDu.AI product site",
         href: "https://www.sudu.ai",
         kind: "external",
-        description: "The company's website, included for product context.",
+        description: "The company's official product site.",
       },
       {
-        label: "My public resume (PDF)",
+        label: "Resume (PDF)",
         href: "/Edwin-Ng-Resume.pdf",
         kind: "download",
-        description: "Where I list these roles, dates and reported results.",
+        description: "Roles, dates and reported results.",
       },
     ],
     overview: {
@@ -970,13 +967,13 @@ export const caseStudies: CaseStudy[] = [
       ],
       bullets: [
         "What I worked on: turning an early prototype into a reliable, modular ERP connected to SQL Accounting Software, then building v2 on a typed backend with shared team standards.",
-        "Who used it: the company's customers used it for ERP and accounting work through the product. There is no public demo.",
+        "Who used it: the company's customers used it for ERP and accounting work through the product.",
       ],
     },
     timeline: {
       heading: "Roles and timeline",
       intro:
-        "I had three roles in a row at SuDu AI (formerly A Serious Company), as listed on my resume.",
+        "I had three roles in a row at SuDu AI (formerly A Serious Company).",
       entries: [
         {
           role: "Part-Time Full-Stack Web Developer",
@@ -1008,7 +1005,7 @@ export const caseStudies: CaseStudy[] = [
             "Led 1 of 3 development teams building SuDu.AI v2, an AI-powered ERP connected to SQL Accounting Software.",
             "Moved 20 backend modules (175 files) from JavaScript to TypeScript using MVC to make the code easier to maintain and improve structure and speed.",
             "Worked with product and business teams to check whether features were possible, design database schemas and plan system architecture.",
-            "Set coding standards and mentored interns and junior developers. My resume reports a 20% increase in team productivity.",
+            "Set coding standards and mentored interns and junior developers, supporting a 20% increase in team productivity.",
           ],
         },
       ],
@@ -1016,7 +1013,7 @@ export const caseStudies: CaseStudy[] = [
     contributions: {
       heading: "What I built and what the team shared",
       intro:
-        "Some of my work was hands-on building and some was leading a team. I have split them here so it is clear what I owned and what we did together.",
+        "Some of my work was hands-on building and some was leading a team.",
       individual: {
         label: "What I built and owned",
         items: [
@@ -1043,8 +1040,8 @@ export const caseStudies: CaseStudy[] = [
           "I led 1 of 3 development teams on SuDu.AI v2, and 1 of 3 teams during my v1 internship, where I was recognised for technical performance and leadership potential.",
           "Other developers and a QA tester worked with me on the 202 reported issue fixes before the v1 release.",
           "The company owned product direction and business requirements, shaped with product, business and senior stakeholders.",
-          "SuDu AI (formerly A Serious Company) owns the SuDu.AI product and its source code. The codebase is private and not linked here.",
-          "The 20% team productivity increase was a team result reported on my resume.",
+          "SuDu AI (formerly A Serious Company) owns the SuDu.AI product and its source code.",
+          "The 20% team productivity increase was a team result.",
         ],
       },
     },
@@ -1053,7 +1050,7 @@ export const caseStudies: CaseStudy[] = [
         id: "architecture",
         heading: "How the system fits together",
         paragraphs: [
-          "SuDu.AI is a modular ERP connected to SQL Accounting Software. I can share how the application layer was built and the tools I used.",
+          "SuDu.AI is a modular ERP connected to SQL Accounting Software. The application layer uses the tools and structure below.",
         ],
         architectureFlow: {
           summary:
@@ -1094,7 +1091,7 @@ export const caseStudies: CaseStudy[] = [
                 {
                   title: "SQL Accounting Software",
                   description:
-                    "Accounting software that connects with the ERP. Implementation details are private to the company.",
+                    "Accounting software that connects with the ERP.",
                 },
               ],
             },
@@ -1111,7 +1108,6 @@ export const caseStudies: CaseStudy[] = [
           ],
           notes: [
             "My work covered the front end, Express.js modules, caching and API speed, the shared form layout and the TypeScript MVC refactor across three roles.",
-            "Internal database schemas, deployment details and integration settings are private.",
           ],
         },
         items: [
@@ -1133,7 +1129,7 @@ export const caseStudies: CaseStudy[] = [
           },
           {
             title: "SQL Accounting Software connection",
-            body: "SuDu.AI connects with SQL Accounting Software. The integration details are private.",
+            body: "SuDu.AI connects with SQL Accounting Software.",
           },
         ],
       },
@@ -1168,7 +1164,7 @@ export const caseStudies: CaseStudy[] = [
           },
           {
             title: "Caching and API speed",
-            body: "I built a caching system and improved API calls, cutting page load time by 90% and speeding up a large API response from 3s to 225ms, as reported on my resume. The dataset and benchmark details are not public.",
+            body: "I built a caching system and improved API calls, cutting page load time by 90% and speeding up a large API response from 3s to 225ms.",
           },
           {
             title: "Aligning three teams on standards",
@@ -1180,7 +1176,7 @@ export const caseStudies: CaseStudy[] = [
         id: "outcomes",
         heading: "Results and evidence",
         paragraphs: [
-          "These are the results listed on my resume.",
+          "The work produced these results.",
         ],
         bullets: [
           "We moved SuDu.AI v1 from prototype to a modular ERP ready for release, fixing 202 reported issues before launch.",
@@ -1211,18 +1207,16 @@ export const caseStudies: CaseStudy[] = [
       id: "status",
       heading: "Current status",
       paragraphs: [
-        "SuDu.AI is professional work I did for SuDu AI (formerly A Serious Company). The source code is private and cannot be shared or linked publicly.",
-        "I link the official product site for context. It is the company's website.",
+        "SuDu.AI is professional work I did for SuDu AI (formerly A Serious Company).",
       ],
     },
     related: ["zenfinance", "miss-valentina", "aimis"],
     sources: [
-      "My public resume (PDF)",
-      "The experience and projects sections of this site",
-      "The public product site https://www.sudu.ai, checked for availability only",
+      "Resume (PDF)",
+      "Official SuDu.AI product site: https://www.sudu.ai",
     ],
     disclosure:
-      "I only share details I can make public here. The numbers come from my resume.",
+      "Based on my work at SuDu AI, my resume and the official SuDu.AI product site.",
   },
   {
     slug: "miss-valentina",
@@ -1238,10 +1232,10 @@ export const caseStudies: CaseStudy[] = [
     dates: "Feb 2024 to Mar 2026",
     statusLabel: "Archived · Bot offline",
     statusDetail:
-      "The bot is offline and no longer maintained. The source repository is private.",
+      "The bot is offline and no longer maintained.",
     statusTone: "archived",
     sourceLabel: "Private",
-    sourceDetail: "The source repository is private and not publicly available.",
+    sourceDetail: "The source repository is private.",
     technologies: [
       "Node.js",
       "Discord.js",
@@ -1250,7 +1244,7 @@ export const caseStudies: CaseStudy[] = [
       "Lovense API",
     ],
     techNote:
-      "Tools from my resume and this site. The earlier version was written in Python before I rebuilt it in Node.js.",
+      "The earlier version was written in Python before I rebuilt it in Node.js.",
     metrics: [
       {
         value: "120+",
@@ -1270,11 +1264,10 @@ export const caseStudies: CaseStudy[] = [
     ],
     links: [
       {
-        label: "My public resume (PDF)",
+        label: "Resume (PDF)",
         href: "/Edwin-Ng-Resume.pdf",
         kind: "download",
-        description:
-          "Where I list the role, dates, historical numbers and features on this page.",
+        description: "Role, dates, historical numbers and features.",
       },
     ],
     overview: {
@@ -1301,13 +1294,13 @@ export const caseStudies: CaseStudy[] = [
           "I built a real-time Lovense API integration that lets people control devices through consent-based slash commands.",
           "I built Vibepool, a cross-server feature with anonymous participation and central remote control across Discord communities.",
           "I built the command and interactive features, including moderation and community tools.",
-          "I helped grow the bot from 1,012 to 2,887+ servers through partnerships and community work, according to my resume.",
+          "I helped grow the bot from 1,012 to 2,887+ servers through partnerships and community work.",
         ],
       },
       team: {
         label: "Project context",
         items: [
-          "This was a freelance engagement. I handled the rebuild, AI, hardware and cross-server work described on this page.",
+          "This was a freelance engagement. I handled the rebuild, AI, hardware and cross-server work.",
           "Growth came partly from partnerships and working with server owners and communities.",
           "The client owns the bot, its source code, server configuration and user data.",
           "The AI and hardware features rely on Google Gemini and Lovense.",
@@ -1319,11 +1312,11 @@ export const caseStudies: CaseStudy[] = [
         id: "architecture",
         heading: "How it was built",
         paragraphs: [
-          "I rebuilt the bot in Node.js with Discord.js and connected it to third-party AI and hardware APIs. Here is how the features fit together.",
+          "I rebuilt the bot in Node.js with Discord.js and connected it to third-party AI and hardware APIs.",
         ],
         architectureFlow: {
           summary:
-            "A Node.js and Discord.js bot connected Discord servers and slash commands to three feature areas: Gemini AI personas, consent-based Lovense hardware control and Vibepool cross-server sync. This diagram shows the old setup only. The bot is archived and offline.",
+            "A Node.js and Discord.js bot connected Discord servers and slash commands to three feature areas: Gemini AI personas, consent-based Lovense hardware control and Vibepool cross-server sync.",
           layers: [
             {
               label: "Discord",
@@ -1372,8 +1365,7 @@ export const caseStudies: CaseStudy[] = [
             },
           ],
           notes: [
-            "The source code, client configuration and user data are private.",
-            "The bot is offline and no longer maintained. There is no live demo, invite or login link.",
+            "Gemini personas supported group chat and user-uploaded prompt text files.",
           ],
         },
         items: [
@@ -1420,14 +1412,13 @@ export const caseStudies: CaseStudy[] = [
       {
         id: "outcomes",
         heading: "Results and evidence",
-        paragraphs: ["Historical numbers reported on my public resume:"],
+        paragraphs: ["Results from when the bot was online:"],
         bullets: [
           "120+ commands after the Node.js rebuild.",
           "Servers grew from 1,012 to 2,887+, reported as 185% growth.",
           "Shipped Gemini persona chats (including group chat and uploaded prompt files), consent-based Lovense slash-command control and Vibepool cross-server sync.",
-          "The bot had verified Discord bot status, according to the project copy on this site.",
+          "The bot had verified Discord status.",
         ],
-        note: "These numbers are from when the bot was online. They are not current server counts or live features.",
       },
       {
         id: "lessons",
@@ -1445,16 +1436,12 @@ export const caseStudies: CaseStudy[] = [
       heading: "Current status",
       paragraphs: [
         "Miss Valentina is archived. The bot is offline and no longer maintained.",
-        "The source repository is private. There is no public repository, invite, login demo or interactive demo. This page only documents the history and technical choices.",
       ],
     },
     related: ["zenfinance", "sudu-ai", "aimis"],
-    sources: [
-      "My public resume (PDF)",
-      "The projects section of this site",
-    ],
+    sources: ["Resume (PDF)", "The projects section of this site"],
     disclosure:
-      "This page only includes details I can share publicly.",
+      "Based on my work as the freelance developer for Miss Valentina from February 2024 to March 2026.",
   },
 ];
 

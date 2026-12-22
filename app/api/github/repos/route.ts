@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { sanitizeDisplayText } from "@/lib/utils"
 
 const GITHUB_USERNAME_PATTERN = /^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$/
 const DEFAULT_USERNAME = "notedwin-dev"
@@ -178,6 +179,20 @@ export async function GET(request: NextRequest) {
       )
     }
 
+    // Sanitise third-party descriptions before caching/returning so en and em
+    // dashes never appear in the API response or rendered repository list.
+    const sanitizedRepos = repos.map((repo) => {
+      if (!repo || typeof repo !== "object" || Array.isArray(repo)) {
+        return repo
+      }
+      const record = repo as Record<string, unknown>
+      if (typeof record.description !== "string") return record
+      return {
+        ...record,
+        description: sanitizeDisplayText(record.description),
+      }
+    })
+
     // Parse Link header to get pagination info
     const linkHeader = response.headers.get("Link")
     let totalPages = page
@@ -203,7 +218,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(
       {
-        repos,
+        repos: sanitizedRepos,
         pagination: {
           currentPage: page,
           totalPages,

@@ -58,7 +58,7 @@ export function Hero() {
                 src="/images/profile.jpg"
                 alt={DEFAULT_OG_IMAGE.alt}
                 fill
-                priority
+                loading="lazy"
                 sizes="(min-width: 1024px) 280px, 240px"
                 className="h-full w-full object-cover object-[50%_22%]"
               />

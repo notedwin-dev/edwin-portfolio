@@ -124,13 +124,13 @@ function ActionLink({
   )
   const className = isPrimary
     ? cn(
-        "group inline-flex min-h-11 items-center gap-2 rounded-control px-4 text-[14px] font-medium transition-colors",
+        "group inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-control px-4 text-[14px] font-medium transition-colors",
         isInk
           ? "bg-surface text-ink hover:bg-stone"
           : "bg-ink text-white hover:bg-ink-3",
       )
     : cn(
-        "group inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-[14px] font-medium transition-colors",
+        "group inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-1 text-[14px] font-medium transition-colors",
         isInk ? "text-white/75 hover:text-white" : "text-muted hover:text-ink",
       )
 

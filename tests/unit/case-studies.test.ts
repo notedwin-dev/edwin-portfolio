@@ -137,6 +137,28 @@ describe("case study content", () => {
     expect(serialized).not.toMatch(/gitbook\.(?:com|io|org)/i)
   })
 
+  it("keeps prose factual without defensive source or privacy disclaimers", () => {
+    const serialized = JSON.stringify(caseStudies)
+    const defensivePatterns = [
+      /There is no public demo/i,
+      /The codebase is private and not linked here/i,
+      /Implementation details are private/i,
+      /Internal database schemas/i,
+      /integration details are private/i,
+      /dataset and benchmark details are not public/i,
+      /cannot be shared or linked publicly/i,
+      /I only share details/i,
+      /split them here/i,
+      /not relying on private numbers/i,
+      /I do not link the backend/i,
+      /only includes details I can share/i,
+      /This page only documents/i,
+    ]
+    for (const pattern of defensivePatterns) {
+      expect(serialized).not.toMatch(pattern)
+    }
+  })
+
   it("resolves studies and canonical URLs via helpers", () => {
     for (const slug of EXPECTED_SLUGS) {
       const study = getCaseStudy(slug)

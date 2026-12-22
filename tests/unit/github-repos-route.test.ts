@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { NextRequest } from "next/server"
 import { GET } from "@/app/api/github/repos/route"
@@ -179,6 +180,38 @@ describe("GET /api/github/repos", () => {
     })
   })
 
+  it("sanitizes en and em dashes in repository descriptions before responding", async () => {
+    vi.mocked(globalThis.fetch).mockResolvedValue(
+      makeResponse([
+        {
+          id: 1,
+          name: "finance-tracker-app-backend",
+          description:
+            "Personal portfolio \u2014 full-stack developer. Active 2021\u20132024.",
+          homepage:
+            "https://finance-tracker-app-backend-sigma.vercel.app/",
+        },
+        { id: 2, name: "empty-description", description: null },
+      ])
+    )
+
+    const response = await GET(makeRequest())
+    expect(response.status).toBe(200)
+    expect(response.headers.get("Cache-Control")).toBe(SUCCESS_CACHE)
+    const json = await readJson(response)
+    expect(json.repos).toEqual([
+      {
+        id: 1,
+        name: "finance-tracker-app-backend",
+        description:
+          "Personal portfolio · full-stack developer. Active 2021-2024.",
+        homepage: "https://finance-tracker-app-backend-sigma.vercel.app/",
+      },
+      { id: 2, name: "empty-description", description: null },
+    ])
+    expect(JSON.stringify(json)).not.toMatch(/[\u2013\u2014]/)
+  })
+
   it("maps upstream 404 to 404 with no-store", async () => {
     vi.mocked(globalThis.fetch).mockResolvedValue(
       makeResponse({ message: "Not Found" }, { status: 404, statusText: "Not Found" })
@@ -325,6 +358,31 @@ describe("GET /api/github/repos", () => {
     await expect(readJson(failed)).resolves.toEqual({
       error: "Failed to fetch GitHub repositories.",
     })
+  })
+})
+
+describe("GitHub repository row contract", () => {
+  it("links only to the GitHub repository and never renders arbitrary homepage URLs", () => {
+    const source = readFileSync(
+      new URL("../../components/github-repo-browser.tsx", import.meta.url),
+      "utf8"
+    )
+
+    expect(source).not.toMatch(/\bhomepage\b/i)
+    expect(source).not.toContain("finance-tracker-app-backend")
+    expect(source).not.toContain("ExternalLink")
+    expect(source.match(/<a\b/g)).toHaveLength(3)
+    const hrefs = [...source.matchAll(/href=\{([^\n]+)\}/g)].map(
+      (match) => match[1]
+    )
+    expect(hrefs).toEqual([
+      "repo.html_url",
+      "`${GITHUB_PROFILE_URL}?tab=repositories`",
+      "`${GITHUB_PROFILE_URL}?tab=repositories`",
+    ])
+    expect(source).toContain("href={repo.html_url}")
+    expect(source).toContain("sanitizeDisplayText")
+    expect(source).not.toMatch(/[\u2013\u2014]/)
   })
 })
 
