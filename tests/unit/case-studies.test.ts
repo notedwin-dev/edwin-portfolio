@@ -8,6 +8,11 @@ import {
   getCaseStudyUrl,
 } from "@/lib/case-studies"
 import { SITE_URL, getProfile } from "@/lib/site"
+import * as featuredProjectsModule from "@/lib/featured-projects"
+import {
+  communityProjects,
+  featuredProjects,
+} from "@/lib/featured-projects"
 
 const EXPECTED_SLUGS = ["zenfinance", "aimis", "sudu-ai", "miss-valentina"]
 const VALID_STATUS_TONES = ["private", "archived", "public"]
@@ -144,5 +149,60 @@ describe("case study content", () => {
   it("derives the GitHub profile URL from the shared profile registry", () => {
     expect(GITHUB_PROFILE_URL).toBe(getProfile("github").url)
     expect(GITHUB_PROFILE_URL).toBe("https://github.com/notedwin-dev")
+  })
+})
+
+describe("featured and community project data", () => {
+  it("exports only the verified featured and community lists", () => {
+    expect("caseStudyProjects" in featuredProjectsModule).toBe(false)
+    expect(featuredProjects.map((project) => project.id)).toEqual([
+      "zenfinance",
+      "aimis",
+      "devoverflow",
+    ])
+    expect(communityProjects.map((project) => project.id)).toEqual(["apspace"])
+  })
+
+  it("links only current destinations without legacy docs or unverified demos", () => {
+    const projects = [...featuredProjects, ...communityProjects]
+    for (const project of projects) {
+      expect(project.links.length).toBeGreaterThan(0)
+      for (const link of project.links) {
+        expect(link.label.trim().length).toBeGreaterThan(0)
+        expect(link.href.trim().length).toBeGreaterThan(0)
+        if (link.kind === "case-study") {
+          expect(link.href).toMatch(/^\/projects\/[a-z0-9-]+$/)
+          const slug = link.href.replace("/projects/", "")
+          expect(getCaseStudy(slug)?.slug).toBe(slug)
+        } else {
+          const url = new URL(link.href)
+          expect(url.protocol).toBe("https:")
+        }
+        expect(link.href).not.toMatch(/gitbook\.(?:com|io|org)/i)
+        expect(link.href).not.toMatch(/notedwin\.codes/i)
+        expect(link.href).not.toMatch(/discord(?:app)?\.(?:gg|com)\/(?:invite|oauth2)/i)
+      }
+    }
+
+    const devoverflow = featuredProjects.find(
+      (project) => project.id === "devoverflow"
+    )
+    expect(devoverflow?.status.kind).toBe("repo")
+    expect(devoverflow?.status.label).toMatch(/live demo unavailable/i)
+    expect(devoverflow?.links.map((link) => link.kind)).toEqual(["repo"])
+
+    const apspace = communityProjects.find((project) => project.id === "apspace")
+    expect(apspace?.status.kind).toBe("repo")
+    expect(apspace?.status.label).toMatch(/no hosted demo/i)
+    expect(apspace?.links.map((link) => link.kind)).toEqual(["repo"])
+
+    const suduAi = getCaseStudy("sudu-ai")
+    expect(
+      suduAi?.links.some(
+        (link) =>
+          link.kind === "external" &&
+          link.href === "https://www.sudu.ai"
+      )
+    ).toBe(true)
   })
 })

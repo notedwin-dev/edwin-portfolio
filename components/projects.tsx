@@ -1,279 +1,275 @@
-import type { ComponentType } from "react"
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import {
-  Archive,
-  ArrowRight,
-  Bot,
-  Briefcase,
-  CheckCircle2,
-  ExternalLink,
-  Github,
-  MessagesSquare,
-  Mic,
-  Users,
-  Wallet,
-} from "lucide-react"
 import Link from "next/link"
+import { ProjectMedia } from "@/components/project-media"
 import {
-  caseStudyProjects,
+  getProjectMedia,
+  isProjectMediaKey,
+  type ProjectMediaKey,
+} from "@/lib/project-media"
+import { getCaseStudy } from "@/lib/case-studies"
+import {
   communityProjects,
   featuredProjects,
   type PortfolioProject,
-  type ProjectLink,
-  type ProjectStatusKind,
 } from "@/lib/featured-projects"
+import { getProfile } from "@/lib/site"
+import { cn } from "@/lib/utils"
 
-const projectIcons: Record<string, ComponentType<{ className?: string }>> = {
-  zenfinance: Wallet,
-  aimis: Mic,
-  devoverflow: MessagesSquare,
-  "sudu-ai": Briefcase,
-  "miss-valentina": Bot,
-  apspace: Users,
+interface WorkEntry {
+  id: string
+  title: string
+  mediaKey: ProjectMediaKey
+  status: string
+  live: boolean
+  deck: string
+  role?: string
+  caseStudyHref?: string
+  links: { label: string; href: string }[]
 }
 
-const statusStyles: Record<ProjectStatusKind, string> = {
-  live: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300",
-  repo: "border-sky-500/40 bg-sky-500/10 text-sky-300",
-  professional: "border-amber-500/40 bg-amber-500/10 text-amber-300",
-  archived: "border-gray-600 bg-gray-800/80 text-gray-300",
+const SIZES = {
+  five: "(min-width: 1320px) 490px, (min-width: 768px) calc((100vw - 112px) * 0.42), calc(100vw - 40px)",
+  six: "(min-width: 1320px) 590px, (min-width: 768px) calc((100vw - 112px) * 0.5), calc(100vw - 40px)",
+  seven:
+    "(min-width: 1320px) 700px, (min-width: 768px) calc((100vw - 112px) * 0.58), calc(100vw - 40px)",
+  eight:
+    "(min-width: 1320px) 800px, (min-width: 768px) calc((100vw - 112px) * 0.66), calc(100vw - 40px)",
 }
 
-const statusIcons: Record<ProjectStatusKind, ComponentType<{ className?: string }>> = {
-  live: CheckCircle2,
-  repo: Github,
-  professional: Briefcase,
-  archived: Archive,
+function getCaseStudyEntry(slug: string): WorkEntry {
+  const study = getCaseStudy(slug)
+  if (!study) {
+    throw new Error(`Missing case study: ${slug}`)
+  }
+  if (!isProjectMediaKey(study.slug)) {
+    throw new Error(`Missing project media: ${study.slug}`)
+  }
+  const status = /source/i.test(study.statusLabel)
+    ? study.statusLabel
+    : `${study.statusLabel} · ${study.sourceLabel.toLowerCase()} source`
+
+  return {
+    id: study.slug,
+    title: study.name,
+    mediaKey: study.slug,
+    status,
+    live: study.statusTone === "public",
+    deck: study.summary,
+    caseStudyHref: `/projects/${study.slug}`,
+    links: study.links
+      .filter((link) => link.kind === "external")
+      .map((link) => ({ label: link.label, href: link.href })),
+  }
 }
 
-function ProjectLinks({ project, heading }: { project: PortfolioProject; heading: string }) {
+function getOpenSourceEntry(project: PortfolioProject | undefined): WorkEntry {
+  if (!project) {
+    throw new Error("Missing open-source project data")
+  }
+  if (!isProjectMediaKey(project.id)) {
+    throw new Error(`Missing project media: ${project.id}`)
+  }
+  return {
+    id: project.id,
+    title: project.title,
+    mediaKey: project.id,
+    status: project.status.label,
+    live: project.status.kind === "live",
+    deck: project.purpose,
+    role: project.role,
+    links: project.links
+      .filter((link) => link.kind === "repo")
+      .map((link) => ({ label: link.label, href: link.href })),
+  }
+}
+
+function StatusLine({ entry }: { entry: WorkEntry }) {
   return (
-    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-3">
-      {project.links.map((link) => (
-        <ProjectLinkButton
-          key={`${project.id}-${link.href}`}
-          projectTitle={project.title}
-          heading={heading}
-          link={link}
-        />
-      ))}
+    <p className="flex items-start gap-2 text-[13px] leading-relaxed text-muted">
+      <span
+        className={cn(
+          "mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full",
+          entry.live ? "bg-live" : "bg-muted/50",
+        )}
+        aria-hidden="true"
+      />
+      <span>{entry.status}</span>
+    </p>
+  )
+}
+
+function EntryText({ entry }: { entry: WorkEntry }) {
+  return (
+    <div className="min-w-0">
+      <StatusLine entry={entry} />
+      <h3 className="mt-1.5 text-xl font-semibold leading-tight tracking-tight text-ink sm:mt-2 sm:text-2xl">
+        {entry.title}
+      </h3>
+      <p className="mt-1.5 text-sm leading-relaxed text-muted sm:mt-2 sm:text-[15px]">
+        {entry.deck}
+      </p>
+      {entry.role ? (
+        <p className="mt-2 text-[13px] leading-relaxed text-muted">
+          <span className="font-medium text-ink">Role:</span> {entry.role}
+        </p>
+      ) : null}
+      <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1">
+        {entry.caseStudyHref ? (
+          <Link
+            href={entry.caseStudyHref}
+            className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-accent underline decoration-accent/70 decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
+          >
+            Read the {entry.title} case study
+          </Link>
+        ) : null}
+        {entry.links.map((link) => (
+          <a
+            key={link.href}
+            href={link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-ink underline decoration-ink/50 decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
+          >
+            {link.label}
+            <span className="sr-only">
+              {" "}
+              for {entry.title} (opens in new tab)
+            </span>
+          </a>
+        ))}
+      </div>
     </div>
   )
 }
 
-function ProjectLinkButton({
-  projectTitle,
-  heading,
-  link,
-}: {
-  projectTitle: string
-  heading: string
-  link: ProjectLink
-}) {
-  const baseClass =
-    "inline-flex min-h-[44px] w-full max-w-full items-center justify-center gap-2 whitespace-normal rounded-md border border-gray-600 bg-transparent px-3 py-2 text-center text-sm font-medium leading-snug text-white transition-colors hover:bg-white hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 sm:w-auto sm:justify-start sm:text-left"
-
-  if (link.kind === "case-study") {
-    return (
-      <Link
-        href={link.href}
-        className={baseClass}
-        aria-label={`${link.label} — ${projectTitle}`}
-      >
-        {link.label}
-        <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-      </Link>
-    )
-  }
-
-  const Icon = link.kind === "repo" ? Github : ExternalLink
-
-  return (
-    <a
-      href={link.href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={baseClass}
-      aria-label={`${link.label} for ${projectTitle} (${heading}, opens in a new tab)`}
-    >
-      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-      {link.label}
-    </a>
-  )
-}
-
-function StatusBadge({ status }: { status: PortfolioProject["status"] }) {
-  const StatusIcon = statusIcons[status.kind]
-  return (
-    <Badge
-      variant="outline"
-      className={`max-w-full gap-1.5 whitespace-normal py-1 text-left text-xs font-medium leading-snug ${statusStyles[status.kind]}`}
-    >
-      <StatusIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      <span>{status.label}</span>
-    </Badge>
-  )
-}
-
-function ProjectCard({
-  project,
-  heading,
-  titleAs,
-}: {
-  project: PortfolioProject
-  heading: string
-  titleAs: "h3" | "h4"
-}) {
-  const Icon = projectIcons[project.id] ?? Briefcase
-  const TitleTag = titleAs
-
-  return (
-    <Card className="flex h-full flex-col bg-gray-900/50 border-gray-800 hover:bg-gray-900/70 transition-all duration-300 overflow-hidden">
-      <CardContent className="flex h-full flex-col p-5 sm:p-6">
-        <div className="mb-4 space-y-3">
-          <div className="flex items-start gap-3.5">
-            <div className="shrink-0 rounded-lg bg-gray-800 p-2.5 text-white">
-              <Icon className="h-6 w-6" aria-hidden="true" />
-            </div>
-            <div className="min-w-0 flex-1 pt-1.5">
-              <TitleTag className="break-words text-xl font-bold leading-tight text-white">{project.title}</TitleTag>
-            </div>
-          </div>
-          <StatusBadge status={project.status} />
-        </div>
-
-        <p className="mb-4 text-gray-300 leading-relaxed">{project.purpose}</p>
-
-        <p className="mb-4 text-sm leading-relaxed text-gray-400">
-          <span className="font-semibold text-gray-200">Role: </span>
-          {project.role}
-        </p>
-
-        <div className="mb-5">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
-            Key technical choices
-          </p>
-          <ul className="space-y-2">
-            {project.technicalChoices.map((choice) => (
-              <li key={choice} className="flex items-start text-sm leading-relaxed text-gray-300">
-                <span className="mr-2 text-gray-400" aria-hidden="true">
-                  •
-                </span>
-                <span>{choice}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="mb-5">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
-            Stack
-          </p>
-          <ul className="flex flex-wrap gap-2" aria-label={`${project.title} technologies`}>
-            {project.stack.map((tech) => (
-              <li key={tech}>
-                <Badge
-                  variant="secondary"
-                  className="bg-gray-800 text-gray-300 hover:bg-gray-700 text-xs"
-                >
-                  {tech}
-                </Badge>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="mt-auto border-t border-gray-800/80 pt-4">
-          <ProjectLinks project={project} heading={heading} />
-        </div>
-      </CardContent>
-    </Card>
-  )
-}
-
 export function Projects() {
+  const zenfinance = getCaseStudyEntry("zenfinance")
+  const aimis = getCaseStudyEntry("aimis")
+  const suduAi = getCaseStudyEntry("sudu-ai")
+  const missValentina = getCaseStudyEntry("miss-valentina")
+  const devoverflow = getOpenSourceEntry(
+    featuredProjects.find((project) => project.id === "devoverflow"),
+  )
+  const apspace = getOpenSourceEntry(
+    communityProjects.find((project) => project.id === "apspace"),
+  )
+  const github = getProfile("github")
+
   return (
-    <section id="projects" className="py-20 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-6xl mx-auto">
-        <div>
-          <h2 className="text-3xl sm:text-4xl font-bold text-center mb-4 bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
-            Featured Projects
-          </h2>
-          <p className="mx-auto mb-8 max-w-2xl text-center text-gray-400 leading-relaxed">
-            Independent projects I designed and built, with working demos and public source code
-            where available.
+    <section id="projects" aria-labelledby="projects-heading">
+      <div className="site-container py-12 sm:py-16 lg:py-20">
+        <div className="grid grid-cols-1 gap-3 border-b border-line pb-6 lg:grid-cols-12 lg:items-end lg:gap-8">
+          <div className="lg:col-span-7">
+            <h2
+              id="projects-heading"
+              className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl"
+            >
+              Selected work
+            </h2>
+          </div>
+          <p className="max-w-md text-[15px] leading-relaxed text-muted lg:col-span-5 lg:justify-self-end">
+            Six projects across independent products, company work and open
+            source — selected work with real product images and legacy captures.
           </p>
-          <div className="mb-14 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-            <Link
-              href="/projects"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-sm px-1 py-2 text-gray-300 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-            >
-              Explore projects &amp; case studies
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <a
-              href="https://github.com/notedwin-dev"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-sm px-1 py-2 text-gray-400 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-              aria-label="Edwin Ng's GitHub profile (opens in a new tab)"
-            >
-              <Github className="h-4 w-4" aria-hidden="true" />
-              GitHub profile
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-          </div>
+        </div>
 
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3">
-            {featuredProjects.map((project) => (
-              <ProjectCard
-                key={project.id}
-                project={project}
-                heading="Featured Projects"
-                titleAs="h3"
-              />
-            ))}
-          </div>
-
-          <div className="mt-20">
-            <h3 className="text-2xl sm:text-3xl font-bold text-center mb-4 bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
-              Case Studies: Professional &amp; Legacy Work
-            </h3>
-            <p className="mx-auto mb-10 max-w-2xl text-center text-gray-400 leading-relaxed">
-              Substantial company and client work, documented as case studies. Source code is
-              private, and each case study explains the current status.
-            </p>
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-              {caseStudyProjects.map((project) => (
-                <ProjectCard
-                  key={project.id}
-                  project={project}
-                  heading="Case Studies: Professional & Legacy Work"
-                  titleAs="h4"
-                />
-              ))}
+        <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-12 lg:mt-10 lg:gap-x-8 lg:gap-y-14">
+          <article className="min-w-0 md:col-span-7">
+            <ProjectMedia
+              asset={getProjectMedia(zenfinance.mediaKey).cover}
+              sizes={SIZES.seven}
+              aspectRatio="16 / 9"
+              showCaption={false}
+            />
+            <div className="mt-4">
+              <EntryText entry={zenfinance} />
             </div>
-          </div>
+          </article>
 
-          <div className="mt-20">
-            <h3 className="text-2xl sm:text-3xl font-bold text-center mb-4 bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
-              Community &amp; Open Source
-            </h3>
-            <p className="mx-auto mb-10 max-w-2xl text-center text-gray-400 leading-relaxed">
-              Student-focused tooling shared publicly for others to self-host or learn from.
-            </p>
-            <div className="mx-auto grid max-w-3xl grid-cols-1 gap-8">
-              {communityProjects.map((project) => (
-                <ProjectCard
-                  key={project.id}
-                  project={project}
-                  heading="Community & Open Source"
-                  titleAs="h4"
-                />
-              ))}
+          <article className="min-w-0 md:col-span-5">
+            <ProjectMedia
+              asset={getProjectMedia(aimis.mediaKey).cover}
+              sizes={SIZES.five}
+              aspectRatio="16 / 9"
+              showCaption={false}
+            />
+            <div className="mt-4">
+              <EntryText entry={aimis} />
             </div>
-          </div>
+          </article>
+
+          <article className="min-w-0 md:col-span-12">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-center lg:gap-8">
+              <div className="min-w-0 md:order-1 md:col-span-8">
+                <ProjectMedia
+                  asset={getProjectMedia(suduAi.mediaKey).cover}
+                  sizes={SIZES.eight}
+                  aspectRatio="16 / 9"
+                  showCaption={false}
+                />
+              </div>
+              <div className="min-w-0 md:order-2 md:col-span-4">
+                <EntryText entry={suduAi} />
+              </div>
+            </div>
+          </article>
+
+          <article className="min-w-0 md:col-span-12">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-center lg:gap-8">
+              <div className="min-w-0 md:order-1 md:col-span-5">
+                <EntryText entry={missValentina} />
+              </div>
+              <div className="min-w-0 md:order-2 md:col-span-7">
+                <ProjectMedia
+                  asset={getProjectMedia(missValentina.mediaKey).cover}
+                  sizes={SIZES.seven}
+                  aspectRatio="16 / 9"
+                  showCaption={false}
+                />
+              </div>
+            </div>
+          </article>
+
+          <article className="min-w-0 md:col-span-6">
+            <ProjectMedia
+              asset={getProjectMedia(devoverflow.mediaKey).cover}
+              sizes={SIZES.six}
+              aspectRatio="16 / 9"
+              showCaption={false}
+            />
+            <div className="mt-4">
+              <EntryText entry={devoverflow} />
+            </div>
+          </article>
+
+          <article className="min-w-0 md:col-span-6">
+            <ProjectMedia
+              asset={getProjectMedia(apspace.mediaKey).cover}
+              sizes={SIZES.six}
+              aspectRatio="16 / 9"
+              showCaption={false}
+            />
+            <div className="mt-4">
+              <EntryText entry={apspace} />
+            </div>
+          </article>
+        </div>
+
+        <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-5 lg:mt-12">
+          <Link
+            href="/projects"
+            className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-ink underline decoration-ink/50 decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
+          >
+            All projects &amp; case studies
+          </Link>
+          <a
+            href={github.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-muted underline decoration-muted/80 decoration-2 underline-offset-4 transition-colors hover:text-ink hover:decoration-accent"
+          >
+            GitHub profile
+            <span className="sr-only"> (opens in new tab)</span>
+          </a>
         </div>
       </div>
     </section>

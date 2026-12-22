@@ -86,6 +86,8 @@ Commit message guidance:
 
 This project follows [Semantic Versioning](https://semver.org/): `v<major>.<minor>.<patch>`.
 
+Current production (`main`) is release `v0.3.1` (tag `v0.3.1`), including the Wave 2/3 feature set introduced in `v0.3.0` plus patch updates. To confirm the exact live version/tag, identify the active Vercel production deployment's commit SHA, then read `package.json` and git tags at that commit; a later patch may supersede `v0.3.1`. The minimalist UI overhaul is unreleased staging work pending release and must not be described as live until it is released and verified. Feature branches do not bump `package.json`; the bump happens only on `feature/release-vX.Y.Z`.
+
 - **MAJOR** - breaking changes, a major redesign, or a major architectural change.
 - **MINOR** - a completed feature batch (normally when `staging` is merged into `main`).
 - **PATCH** - backwards-compatible fixes, including hotfixes.
@@ -161,6 +163,8 @@ All pull requests should follow [`.github/pull_request_template.md`](.github/pul
    ESLint and TypeScript errors are enforced during `next build` (ignores have been removed from `next.config.mjs`), and `pnpm lint` runs with `--max-warnings=0`, so **zero lint warnings are allowed**. Run the full quality gate above before pushing. If a command cannot run because of missing environment variables or external services, say so in the pull request. For docs-only changes, `pnpm build` and `pnpm test` may be skipped if you state that in the pull request; still run `pnpm typecheck`, `pnpm lint` when tooling is available, and `git diff --check`.
 
    CI (`.github/workflows/ci.yml`) runs the quality gate (typecheck, lint, test, build) on Node 22. **CI must pass before merge**; do not merge a pull request with failing CI, failing checks, or lint warnings. `.github/workflows/prod-smoke.yml` runs read-only production smoke checks (`scripts/smoke-prod.mjs`) on manual dispatch and a weekly schedule. It is not part of the PR gate. Production includes `/projects/aimis` (introduced in v0.3.0), so the strict smoke run passes; `--allow-missing=/projects/aimis` is only for pre-release checks when a route is not yet live.
+
+   Tests live in `tests/unit/` and use Vitest (`vitest.config.mts`). They cover case study content/link contracts, SEO metadata/robots/sitemap contracts, contact action ordering and screening, email verification, the GitHub repositories route, project media manifest contracts, and production smoke script behavior. Update the relevant tests when changing those areas. Do not hard-code test counts in docs.
 4. Push the branch and open a pull request targeting `staging`:
 
    ```bash
@@ -222,10 +226,12 @@ Do not hard-code advisory counts in docs; describe the current override policy i
 
 ## Code and content standards
 
-- Match the existing Next.js App Router, TypeScript, Tailwind CSS, and shadcn/ui conventions. See [AGENTS.md](AGENTS.md) for architecture, content data modules, SEO patterns, and the contact security pipeline.
+- Match the existing Next.js App Router, TypeScript, Tailwind CSS, and shadcn/ui conventions. See [AGENTS.md](AGENTS.md) for architecture, content data modules, SEO patterns, UI/media conventions, and the contact security pipeline.
+- **Design system**: Build new UI from the light semantic tokens and shared primitives (`bg-canvas`, `bg-surface`, `text-ink`, `text-muted`, `border-line`, `text-accent`, `bg-live`, `text-danger`, `.site-container`, `.hairline`, `.text-balance`, shadcn/ui components) and the Schibsted Grotesk type scale. Avoid legacy dark/HUD themes, gradient or glow treatments, pill clusters, and generic AI-default styling.
+- **Server Components and accessibility**: Keep content and metadata server-rendered and push `"use client"` to interactive leaves (for example shared header/menu, contact form, GitHub repository browser, and case-study ToC/mobile contents/back-to-top). Do not add scroll-reveal opacity gating that hides content without JavaScript. Keep mobile and keyboard accessibility part of the definition of done: semantic landmarks and headings, descriptive links, image alt text, visible `focus-visible` outlines, minimum 44px interactive targets (`min-h-11`), focus trapping and inert backgrounds for dialogs/sheets, and `prefers-reduced-motion` support.
+- **Project media and provenance**: Show project/case-study imagery through `ProjectMedia` Quiet Frames (hairline border, surface background, rounded radius, no shadow) and the typed manifest in `lib/project-media.ts`. When adding or changing a project image, add the manifest entry (src, dimensions, alt, caption, kind, fit, optional position/credit) and place the asset under `public/images/projects/<key>/`, then update tests. Never fabricate screenshots, UI states, metrics, or captions. Do not publish NSFW content, PII, credentials, confidential client information, private company source paths, private repository details, or private code. SuDu.AI imagery is limited to owner-authorized sanitized demo/template UI captures; DevOverflow's cover is an archived hosted Tags page with seeded placeholder data and must not imply a live demo; Miss Valentina's legacy GitBook card does not imply a live app and the project remains archived/offline. Keep status labels and captions truthful.
 - Keep content factual. Do not publish confidential client information, private company source paths, private source details, credentials, or unsupported metrics and claims.
-- Update documentation in the same pull request when code, configuration, environment variables, or workflows change.
-- Make accessibility and mobile responsiveness part of the definition of done (keyboard access, heading hierarchy, descriptive links, image alt text).
+- Update documentation in the same pull request when code, configuration, environment variables, UI architecture/media, or workflows change. Keep released-production claims separate from unreleased `staging`/feature-branch work in `README.md`, `AGENTS.md`, and `docs/seo-manual-checklist.md`.
 - Avoid adding dependencies unless they are clearly justified.
 - Never commit secrets or `.env.local`; keep `.env.example` in sync with variables referenced by the code.
 - Do not make deployment, DNS, external account, or third-party service changes without explicit authorisation.
