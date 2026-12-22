@@ -1,10 +1,11 @@
-import { ArrowDown, ChevronDown, Layers } from "lucide-react";
+import { ArrowDown, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ArchitectureFlow } from "@/lib/case-studies";
 
 const LAYER_TOGGLE_STYLES = `
   .arch-layer-toggle:checked ~ .arch-layer-body { display: block; }
   .arch-layer-toggle:checked + .arch-layer-head .arch-layer-chevron { transform: rotate(180deg); }
+  .arch-layer-toggle:focus-visible + .arch-layer-head { outline: 2px solid #2c4bdb; outline-offset: 2px; border-radius: 0.5rem; }
 `;
 
 function slugify(value: string) {
@@ -28,104 +29,112 @@ export function ArchitectureFlowDiagram({
   studyName: string;
 }) {
   const studySlug = slugify(studyName);
+  const titleId = `architecture-flow-title-${studySlug}`;
 
   return (
-    <figure className="min-w-0 overflow-hidden rounded-2xl border border-gray-800 bg-gray-950/70 p-4 sm:p-6">
+    <>
       <style>{LAYER_TOGGLE_STYLES}</style>
-      <div className="mb-2.5 flex items-center gap-2.5 sm:mb-3">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-700 bg-gray-900 text-gray-200">
-          <Layers className="h-4 w-4" aria-hidden="true" />
-        </span>
-        <h3 className="text-base font-semibold text-white sm:text-lg">
-          Architecture flow
-        </h3>
-      </div>
-      <figcaption className="max-w-3xl text-[13px] leading-relaxed text-gray-300 sm:text-sm">
-        {flow.summary}
-      </figcaption>
-      <p className="mt-3 text-xs leading-relaxed text-gray-400 lg:hidden">
-        Tap a layer to show or hide its components.
-      </p>
+      <figure
+        aria-labelledby={titleId}
+        className="min-w-0 border-y border-line py-6 sm:py-8"
+      >
+        <figcaption>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h3
+              id={titleId}
+              className="text-[20px] font-semibold leading-snug tracking-[-0.015em] text-ink sm:text-[22px]"
+            >
+              Architecture flow
+            </h3>
+            <span className="text-[13px] text-muted">
+              {flow.layers.length}{" "}
+              {flow.layers.length === 1 ? "layer" : "layers"}
+            </span>
+          </div>
+          <p className="mt-2.5 max-w-measure text-[15px] leading-relaxed text-muted sm:text-[16px]">
+            {flow.summary}
+          </p>
+        </figcaption>
+        <p className="mt-3 text-[13px] leading-relaxed text-muted lg:hidden">
+          Tap a layer to show or hide its components.
+        </p>
 
       <ol
-        className="mt-4 sm:mt-6"
+        className="mt-5 sm:mt-6"
         aria-label={`${studyName} architecture layers, top to bottom`}
       >
         {flow.layers.map((layer, layerIndex) => {
           const toggleId = `arch-${studySlug}-layer-${layerIndex}`;
+          const bodyId = `${toggleId}-body`;
           const nodeCount = layer.nodes.length;
-          const nodePreview = layer.nodes.map((node) => node.title).join(" · ");
 
           return (
-            <li key={layer.label}>
-              <div className="min-w-0 rounded-xl border border-gray-800 bg-gray-900/60">
+            <li key={layer.label} className="min-w-0">
+              <div className="min-w-0">
                 <input
                   type="checkbox"
                   id={toggleId}
                   className="arch-layer-toggle peer sr-only lg:hidden"
+                  aria-controls={bodyId}
                 />
                 <label
                   htmlFor={toggleId}
-                  className="arch-layer-head flex cursor-pointer items-center justify-between gap-3 rounded-xl p-3.5 peer-focus-visible:ring-2 peer-focus-visible:ring-gray-400 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-gray-900 sm:p-4 lg:pointer-events-none lg:cursor-default"
+                  className="arch-layer-head flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg py-1.5 lg:pointer-events-none lg:cursor-default"
                 >
-                  <span className="flex min-w-0 items-start gap-2.5">
+                  <span className="flex min-w-0 items-center gap-3">
                     <span
-                      className="inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-md border border-gray-700 bg-black/60 px-1.5 font-mono text-[11px] font-medium text-gray-300"
+                      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-[12px] font-semibold tabular-nums text-ink"
                       aria-hidden="true"
                     >
                       {String(layerIndex + 1).padStart(2, "0")}
                     </span>
-                    <span className="min-w-0">
-                      <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-gray-100 sm:tracking-wide">
-                        {layer.label}
-                      </span>
-                      <span className="mt-1 block break-words text-xs leading-snug text-gray-400 lg:hidden">
-                        {nodeCount === 1
-                          ? layer.nodes[0]?.title
-                          : `${nodeCount} parts · ${nodePreview}`}
-                      </span>
+                    <span className="min-w-0 text-[15px] font-semibold leading-snug text-ink sm:text-[16px]">
+                      {layer.label}
                     </span>
                   </span>
-                  <span className="flex shrink-0 items-center gap-2">
-                    <span className="hidden text-xs text-gray-400 lg:inline">
+                  <span className="flex shrink-0 items-center gap-2 text-[12px] text-muted">
+                    <span>
                       {nodeCount} {nodeCount === 1 ? "part" : "parts"}
                     </span>
                     <ChevronDown
-                      className="arch-layer-chevron h-4 w-4 shrink-0 text-gray-400 transition-transform duration-200 lg:hidden"
+                      className="arch-layer-chevron h-4 w-4 shrink-0 transition-transform duration-200 lg:hidden"
                       aria-hidden="true"
                     />
                   </span>
                 </label>
 
-                <div className="arch-layer-body hidden border-t border-gray-800/70 p-3.5 peer-checked:block sm:p-4 lg:block">
+                <div
+                  id={bodyId}
+                  className="arch-layer-body hidden pb-4 pl-0 pt-2 peer-checked:block lg:block lg:pb-1 lg:pl-10"
+                >
                   <ul className={cn("grid gap-2.5 sm:gap-3", nodeGridClass(nodeCount))}>
                     {layer.nodes.map((node, nodeIndex) => (
                       <li
                         key={node.title}
                         className={cn(
-                          "min-w-0 rounded-lg border border-gray-800 bg-black/50 p-3 sm:p-3.5",
+                          "min-w-0 rounded-lg border border-line bg-surface p-3.5 sm:p-4",
                           nodeCount === 3 &&
                             nodeIndex === 2 &&
-                            "sm:col-span-2 md:col-span-1"
+                            "sm:col-span-2 md:col-span-1",
                         )}
                       >
-                        <p className="break-words text-sm font-semibold leading-snug text-white">
+                        <p className="break-words text-[14px] font-semibold leading-snug text-ink sm:text-[15px]">
                           {node.title}
                         </p>
                         {node.description && (
-                          <p className="mt-1.5 break-words text-[13px] leading-relaxed text-gray-300 sm:text-sm">
+                          <p className="mt-1.5 break-words text-[13px] leading-relaxed text-muted sm:text-[14px]">
                             {node.description}
                           </p>
                         )}
                         {node.items && node.items.length > 0 && (
-                          <ul className="mt-2.5 space-y-1.5 border-t border-gray-800 pt-2.5">
+                          <ul className="mt-3 space-y-1.5 border-t border-line pt-2.5">
                             {node.items.map((item) => (
                               <li
                                 key={item}
-                                className="flex items-start gap-2 break-words text-[12.5px] leading-relaxed text-gray-300 sm:text-[13px]"
+                                className="flex items-start gap-2 break-words text-[12.5px] leading-relaxed text-ink/75 sm:text-[13px]"
                               >
                                 <span
-                                  className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-gray-400"
+                                  className="mt-[0.55em] h-1 w-1 shrink-0 rounded-full bg-muted/70"
                                   aria-hidden="true"
                                 />
                                 <span className="min-w-0">{item}</span>
@@ -138,12 +147,14 @@ export function ArchitectureFlowDiagram({
                   </ul>
                 </div>
               </div>
+
               {layerIndex < flow.layers.length - 1 && (
                 <div
-                  className="mx-auto my-1.5 flex h-7 w-7 items-center justify-center rounded-full border border-gray-700 bg-gray-900/80 text-gray-300 sm:my-2"
+                  className="relative flex h-7 w-7 items-center justify-center"
                   aria-hidden="true"
                 >
-                  <ArrowDown className="h-3.5 w-3.5" />
+                  <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-line" />
+                  <ArrowDown className="relative h-3.5 w-3.5 bg-canvas text-muted" />
                 </div>
               )}
             </li>
@@ -152,14 +163,14 @@ export function ArchitectureFlowDiagram({
       </ol>
 
       {flow.notes.length > 0 && (
-        <ul className="mt-4 space-y-2 border-t border-gray-800 pt-3.5 sm:mt-5 sm:pt-4">
+        <ul className="mt-5 space-y-2 border-t border-line pt-4">
           {flow.notes.map((note) => (
             <li
               key={note}
-              className="flex items-start gap-2.5 break-words text-[13px] leading-relaxed text-gray-300 sm:text-sm"
+              className="flex items-start gap-2.5 break-words text-[13px] leading-relaxed text-muted sm:text-[14px]"
             >
               <span
-                className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-gray-400"
+                className="mt-[0.55em] h-1 w-1 shrink-0 rounded-full bg-muted/70"
                 aria-hidden="true"
               />
               <span className="min-w-0">{note}</span>
@@ -168,5 +179,6 @@ export function ArchitectureFlowDiagram({
         </ul>
       )}
     </figure>
+    </>
   );
 }
