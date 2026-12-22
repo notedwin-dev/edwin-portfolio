@@ -147,6 +147,76 @@ describe("case study content", () => {
     expect(serialized).not.toMatch(/gitbook\.(?:com|io|org)/i)
   })
 
+  it("keeps Miss Valentina status respectful, concise and consistent", () => {
+    const missValentina = getCaseStudy("miss-valentina")
+    if (!missValentina) throw new Error("Expected Miss Valentina case study")
+    const missValentinaCopy = JSON.stringify(missValentina)
+
+    expect(missValentina.status.paragraphs).toEqual([
+      "Miss Valentina is archived. The project is now offline and no longer maintained due to the passing of my client, Alex Lalonde, the owner of the bot and the individual client of this project.",
+    ])
+    expect(missValentina.statusLabel).toBe("Archived · Bot offline")
+    expect(missValentina.statusDetail).toBe(
+      "The bot is offline and no longer maintained."
+    )
+    expect(missValentina.sourceLabel).toBe("Private")
+    expect(missValentina.sourceDetail).toBe("The source repository is private.")
+    expect(missValentinaCopy.match(/Alex Lalonde/g)).toHaveLength(1)
+    expect(missValentinaCopy).not.toMatch(/\u2014|\u2013/)
+  })
+
+  it("keeps Miss Valentina contributions concise and scannable", () => {
+    const missValentina = getCaseStudy("miss-valentina")
+    if (!missValentina) throw new Error("Expected Miss Valentina case study")
+    const { contributions } = missValentina
+
+    expect(contributions.heading).toBe("Contributions")
+    expect(contributions.intro).toBe(
+      "I worked on Miss Valentina as a freelance developer from February 2024 to March 2026."
+    )
+    expect(contributions.groups.map((group) => group.label)).toEqual([
+      "Hands-on development",
+      "Project context",
+    ])
+    expect(contributions.groups[0].items).toEqual([
+      "I rebuilt the bot from Python to Node.js and expanded it to 120+ commands.",
+      "I added Gemini AI personas with group chat and uploaded prompt files.",
+      "I built consent-based Lovense API slash commands.",
+      "I built Vibepool for cross-server synchronization across Discord servers.",
+      "I helped the bot grow from 1,012 to 2,887+ servers.",
+    ])
+    expect(contributions.groups[1].items).toEqual([
+      "The client owned the bot and its source code.",
+      "The bot grew through partnerships and community work.",
+    ])
+
+    const contributionsCopy = JSON.stringify(contributions)
+    expect(contributionsCopy).not.toContain(
+      "What I built and the project context"
+    )
+    expect(contributionsCopy).not.toContain(
+      "I worked on this as a freelance developer."
+    )
+    expect(contributionsCopy).not.toContain(
+      "I built the command and interactive features"
+    )
+    expect(contributionsCopy).not.toContain(
+      "The AI and hardware features rely on Google Gemini and Lovense."
+    )
+    expect(contributionsCopy).not.toMatch(/\u2014|\u2013/)
+    for (const item of contributions.groups.flatMap((group) => group.items)) {
+      expect(item.length).toBeLessThanOrEqual(90)
+    }
+
+    expect(missValentina.technologies).toEqual([
+      "Node.js",
+      "Discord.js",
+      "JavaScript",
+      "Gemini API",
+      "Lovense API",
+    ])
+  })
+
   it("keeps prose factual without defensive source or privacy disclaimers", () => {
     const serialized = JSON.stringify(caseStudies)
     const defensivePatterns = [
