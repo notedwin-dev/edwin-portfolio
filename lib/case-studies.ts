@@ -852,7 +852,7 @@ export const caseStudies: CaseStudy[] = [
         id: "lessons",
         heading: "What I learned",
         bullets: [
-          "Letting people bring their own AI providers made me split the pipeline into clear parts. Treating speech recognition, the model, text-to-speech and scoring separately made testing and error messages much easier.",
+          "Letting people bring their own AI providers made me separate the pipeline into clear parts. Treating speech recognition, the model, text-to-speech and scoring separately made testing and error messages much easier.",
           "A voice interview is a state machine before it is a model call. Answer ownership, transcript order, reconnects and capture retries mattered more to reliability than which model I picked.",
           "Calculating scores in code and storing rubric versions kept feedback explainable. Trusting the model's arithmetic would have hidden bugs.",
           "Privacy defaults were easier to enforce because the data model supported them. Private profiles, revocable consent and a deletion grace period all came from one projection and one consent path.",
@@ -882,13 +882,13 @@ export const caseStudies: CaseStudy[] = [
     slug: "sudu-ai",
     name: "SuDu.AI",
     category: "Professional work",
-    title: "SuDu.AI case study: full-stack ERP work",
+    title: "SuDu.AI case study: full-stack ERP system work",
     summary:
-      "My full-stack work on SuDu.AI, an ERP system that connects with SQL Accounting Software, across my part-time, internship and full-time contract roles at SuDu AI (formerly A Serious Company).",
+      "My full-stack work on SuDu.AI, an ERP system that connects with SQL Accounting Software, at SuDu AI (formerly A Serious Company) from April 2024 to February 2025.",
     metaTitle: "SuDu.AI Case Study | Edwin Ng (NotEdwin)",
     metaDescription:
-      "My work on SuDu.AI, an ERP system that connects with SQL Accounting Software: fixing reported issues, building shared form pages, moving the backend to TypeScript and improving speed.",
-    role: "Full-stack developer (part-time, intern, then full-time contract)",
+      "My work on SuDu.AI, an ERP system that connects with SQL Accounting Software: fixing reported issues, building reusable form pages, moving the backend to TypeScript and improving speed.",
+    role: "Full-stack developer",
     dates: "Apr 2024 to Feb 2025",
     location: "Kuala Lumpur, Malaysia",
     statusLabel: "Company work · Source private",
@@ -913,35 +913,33 @@ export const caseStudies: CaseStudy[] = [
       "AWS S3",
       "Git",
     ],
-    techNote: "Tools I used across my roles.",
+    techNote: "Tools I used.",
     metrics: [
       {
         value: "20 modules",
         label:
           "Backend modules I moved from JavaScript to TypeScript with MVC (175 files)",
-        attribution: "My individual contribution",
+        attribution: "My work",
       },
       {
         value: "90%",
         label: "Less page load time from caching and API improvements",
-        attribution: "My individual contribution, as reported on my resume",
+        attribution: "My work",
       },
       {
         value: "3s to 225ms",
         label: "Speed-up for a large API response after optimisation",
-        attribution: "My individual contribution, as reported on my resume",
+        attribution: "My work",
       },
       {
         value: "202",
         label: "Reported issues fixed with the team",
-        attribution:
-          "Shared team result with developers and QA, including fixes I authored and merged",
+        attribution: "Fixed with developers and QA before the v1 release",
       },
       {
         value: "98",
         label: "Teammates' pull requests I reviewed and merged",
-        attribution:
-          "Verified from repository history, Jul 2024 to Jan 2025",
+        attribution: "Between July 2024 and January 2025",
       },
     ],
     links: [
@@ -955,7 +953,7 @@ export const caseStudies: CaseStudy[] = [
         label: "Resume (PDF)",
         href: "/Edwin-Ng-Resume.pdf",
         kind: "download",
-        description: "Roles, dates and reported results.",
+        description: "Work history and results.",
       },
     ],
     overview: {
@@ -963,85 +961,77 @@ export const caseStudies: CaseStudy[] = [
       heading: "Overview",
       paragraphs: [
         "SuDu.AI is an ERP system that connects with SQL Accounting Software. The company describes it as using AI to give business insights, automate tasks and predict demand so teams can work faster and cut costs.",
-        "I worked at SuDu AI (formerly A Serious Company) in Kuala Lumpur in three roles in a row: part-time, internship and a full-time contract. I helped take the product from an early prototype to a modular v1 ready for release, and then worked on SuDu.AI v2.",
+        "I worked at SuDu AI (formerly A Serious Company) in Kuala Lumpur from April 2024 to February 2025. I helped take the product from an early prototype to a modular v1 ready for release, and then worked on SuDu.AI v2.",
       ],
       bullets: [
-        "What I worked on: turning an early prototype into a reliable, modular ERP connected to SQL Accounting Software, then building v2 on a typed backend with shared team standards.",
-        "Who used it: the company's customers used it for ERP and accounting work through the product.",
+        "What I worked on: turning an early prototype into a reliable, modular ERP system connected to SQL Accounting Software, then building v2 on a typed backend with team coding standards.",
+        "Who used it: the company's customers used the ERP system for everyday business and accounting work.",
       ],
     },
     timeline: {
-      heading: "Roles and timeline",
-      intro:
-        "I had three roles in a row at SuDu AI (formerly A Serious Company).",
+      heading: "Timeline",
       entries: [
         {
-          role: "Part-Time Full-Stack Web Developer",
+          role: "Learning the product",
           dates: "Apr 2024 to Jul 2024",
-          location: "Kuala Lumpur, Malaysia",
           points: [
-            "Built and deployed the front end with Vue.js and Bootstrap.",
-            "Built backend services with Node.js and Express.js for two core ERP modules.",
+            "Started on the front end, building and deploying pages with Vue.js and Bootstrap.",
+            "Built backend services with Node.js and Express.js for two core modules of the ERP system.",
+            "Built a reusable Vue form page layout for create, edit and view forms, so pages had the same headers, status controls, tables, tabs, content areas and action buttons.",
+            "Ran a workshop to show the team how to use the form page layout to build new form pages quickly.",
             "Worked with senior developers and business analysts to keep the system reliable and complete.",
           ],
         },
         {
-          role: "Full-Stack Web Developer Intern",
+          role: "Moving into backend work",
           dates: "Jul 2024 to Oct 2024",
-          location: "Kuala Lumpur, Malaysia",
           points: [
-            "Helped move the prototype to SuDu.AI v1, a modular ERP ready for release.",
-            "Worked with other developers and a QA tester to fix 202 reported issues before the v1 release.",
-            "Led 1 of 3 teams and was recognised for technical performance and leadership potential.",
+            "Helped move the prototype to SuDu.AI v1, a modular ERP system ready for release.",
+            "Worked with developers and a QA tester to fix 202 reported issues before the v1 release.",
             "Built a caching system and improved API calls, cutting page load time by 90% and speeding up a large API response from 3s to 225ms.",
             "Built the Progressive Web App (PWA) version with the UI/UX designer and business analyst.",
+            "Led one of three teams and was recognised for technical performance and leadership potential.",
           ],
         },
         {
-          role: "Full-Stack Developer (Full-Time Contract)",
+          role: "Leading work and supporting the team",
           dates: "Oct 2024 to Feb 2025",
-          location: "Kuala Lumpur, Malaysia",
           points: [
-            "Led 1 of 3 development teams building SuDu.AI v2, an AI-powered ERP connected to SQL Accounting Software.",
+            "Led one of three development teams building SuDu.AI v2, an AI-powered ERP system connected to SQL Accounting Software.",
             "Moved 20 backend modules (175 files) from JavaScript to TypeScript using MVC to make the code easier to maintain and improve structure and speed.",
+            "Set coding standards and mentored interns and junior developers.",
+            "Reviewed and merged 98 pull requests from teammates between July 2024 and January 2025 and helped integrate their work into the frontend.",
             "Worked with product and business teams to check whether features were possible, design database schemas and plan system architecture.",
-            "Set coding standards and mentored interns and junior developers, supporting a 20% increase in team productivity.",
           ],
         },
       ],
     },
     contributions: {
-      heading: "What I built and what the team shared",
-      intro:
-        "Some of my work was hands-on building and some was leading a team.",
+      heading: "Contributions",
       individual: {
-        label: "What I built and owned",
+        label: "Hands-on development",
         items: [
-          "Built front-end work in Vue.js (Bootstrap early on) and backend services in Node.js and Express.js for two core ERP modules during my part-time role.",
-          "Created a shared frontend helper so different admin screens could call backend services in the same way. For example, a user screen could ask the helper to load a list of users, while an order screen could ask it to create a new order. Each screen uses the same request handling instead of writing its own.",
-          "Helped build the admin portal screens for sign-in, users, roles and permissions, tenants and clients.",
-          "Helped build the early sidebar and page layout, and added support for installing the web app.",
-          "Worked on stock movement and adjustment screens so inventory changes were recorded correctly.",
-          "Fixed job order, CRM lead and procurement screens, including tax details and audit history, and worked with linked records.",
+          "Built the front end in Vue.js with Bootstrap early on and backend services in Node.js and Express.js for two core modules of the ERP system.",
+          "Built a reusable Vue form page layout for create, edit and view forms across the ERP system. It gave pages the same headers, status controls, tables, tabs, content areas and action buttons, and I ran a workshop to show the team how to use it.",
+          "Built admin portal screens for sign-in, users, roles and permissions, tenants and clients.",
+          "Built a frontend request helper so different admin screens could call backend services the same way. For example, a user screen could load a list of users and an order screen could create a new order, using the same request handling.",
+          "Built stock movement and adjustment screens so inventory changes were recorded correctly.",
+          "Worked on job order, CRM lead and procurement screens, including tax details, audit history and linked records.",
           "Added error monitoring so problems in production could be found and fixed faster.",
-          "Reviewed and merged teammates' pull requests and helped integrate their work into the frontend. From July 2024 to January 2025, repository history ties 309 pull requests to me, including 98 that contained only teammates' changes.",
-          "Built a caching system and improved API calls, cutting page load time by 90% and speeding up a large API response from 3s to 225ms.",
-          "Built a shared Vue form layout for create, edit and view forms across ERP modules. It gave pages the same headers, status controls, tables, tabs, content areas and action buttons so spacing and styling stayed consistent.",
-          "Ran a workshop to show the team how to use the shared form layout to build new form pages quickly.",
+          "Built the early sidebar and page layout and added support for installing the web app.",
           "Moved 20 backend modules (175 files) from JavaScript to TypeScript using MVC.",
-          "Built the PWA version with the UI/UX designer and business analyst.",
-          "Set coding standards and mentored interns and junior developers.",
-          "Took part in feature reviews, database schema design and system architecture discussions.",
+          "Built a caching system and improved API calls, cutting page load time by 90% and speeding up a large API response from 3s to 225ms.",
+          "Built the Progressive Web App (PWA) version with the UI/UX designer and business analyst.",
         ],
       },
       team: {
-        label: "Team and company context",
+        label: "Leadership and team support",
         items: [
-          "I led 1 of 3 development teams on SuDu.AI v2, and 1 of 3 teams during my v1 internship, where I was recognised for technical performance and leadership potential.",
-          "Other developers and a QA tester worked with me on the 202 reported issue fixes before the v1 release.",
-          "The company owned product direction and business requirements, shaped with product, business and senior stakeholders.",
-          "SuDu AI (formerly A Serious Company) owns the SuDu.AI product and its source code.",
-          "The 20% team productivity increase was a team result.",
+          "Led one of three teams during v1 and one of three development teams building SuDu.AI v2, an AI-powered ERP system connected to SQL Accounting Software.",
+          "Reviewed and merged 98 pull requests from teammates between July 2024 and January 2025 and helped integrate their work into the frontend.",
+          "Helped resolve 202 reported issues across the ERP system with developers and QA before the v1 release.",
+          "Mentored interns and junior developers and set coding standards.",
+          "Worked with product and business teams to check whether features were possible, design database schemas and plan system architecture.",
         ],
       },
     },
@@ -1050,11 +1040,11 @@ export const caseStudies: CaseStudy[] = [
         id: "architecture",
         heading: "How the system fits together",
         paragraphs: [
-          "SuDu.AI is a modular ERP connected to SQL Accounting Software. The application layer uses the tools and structure below.",
+          "SuDu.AI is a modular ERP system connected to SQL Accounting Software. The application layer uses the tools and structure below.",
         ],
         architectureFlow: {
           summary:
-            "The ERP architecture I worked in: a Vue.js PWA front end talks to a TypeScript Express.js MVC API backed by PostgreSQL through Prisma, with Redis caching, SQL Accounting integration and Docker deployment on AWS.",
+            "The ERP system architecture I worked in: a Vue.js PWA front end talks to a TypeScript Express.js MVC API backed by PostgreSQL through Prisma, with Redis caching, SQL Accounting integration and Docker deployment on AWS.",
           layers: [
             {
               label: "Client",
@@ -1075,7 +1065,7 @@ export const caseStudies: CaseStudy[] = [
                     "REST API with a TypeScript MVC structure across 20 backend modules (175 files) that I moved from JavaScript.",
                   items: [
                     "Caching layer I built for page and API speed",
-                    "Core ERP modules I delivered across my roles",
+                    "Core modules of the ERP system I delivered",
                   ],
                 },
               ],
@@ -1086,12 +1076,12 @@ export const caseStudies: CaseStudy[] = [
                 {
                   title: "PostgreSQL via Prisma ORM",
                   description:
-                    "Relational database for the ERP's business records, which I designed with the product and business teams.",
+                    "Relational database for the ERP system's business records, which I designed with the product and business teams.",
                 },
                 {
                   title: "SQL Accounting Software",
                   description:
-                    "Accounting software that connects with the ERP.",
+                    "Accounting software that connects with the ERP system.",
                 },
               ],
             },
@@ -1101,13 +1091,13 @@ export const caseStudies: CaseStudy[] = [
                 {
                   title: "Docker on AWS Lightsail",
                   description:
-                    "Deployment setup I worked with across my roles, along with AWS S3 for file storage and Git for version control.",
+                    "Deployment setup I worked with, along with AWS S3 for file storage and Git for version control.",
                 },
               ],
             },
           ],
           notes: [
-            "My work covered the front end, Express.js modules, caching and API speed, the shared form layout and the TypeScript MVC refactor across three roles.",
+            "My work covered the front end, Express.js modules, caching and API speed, the reusable form page layout and the TypeScript MVC refactor.",
           ],
         },
         items: [
@@ -1116,16 +1106,16 @@ export const caseStudies: CaseStudy[] = [
             body: "I worked on a Vue.js app built with Bootstrap early on and TailwindCSS later. I also built the PWA version with the UI/UX designer and business analyst.",
           },
           {
-            title: "Shared Vue form layout",
-            body: "I built a shared form layout for create, edit and view pages across the ERP. It gave every form the same page titles, status controls, content areas, optional tables and tabs, and save and cancel buttons, which fixed inconsistent spacing and styling between modules. I added short usage notes so other developers could pick it up quickly.",
+            title: "Reusable Vue form layout",
+            body: "I built a reusable form layout for create, edit and view pages across the ERP system. It gave every form the same page titles, status controls, content areas, optional tables and tabs, and save and cancel buttons, which fixed inconsistent spacing and styling between modules. I added short usage notes so other developers could pick it up quickly.",
           },
           {
             title: "Express.js API and backend modules",
-            body: "I built backend services with Node.js and Express.js. In my part-time role I built two core ERP modules, and later I moved 20 backend modules (175 files) to TypeScript using MVC.",
+            body: "I built backend services with Node.js and Express.js. I built two core ERP system modules, and later I moved 20 backend modules (175 files) to TypeScript using MVC.",
           },
           {
             title: "Data and infrastructure",
-            body: "Across my roles I used Prisma ORM, PostgreSQL, Redis, Docker, AWS Lightsail, AWS S3 and Git.",
+            body: "I used Prisma ORM, PostgreSQL, Redis, Docker, AWS Lightsail, AWS S3 and Git.",
           },
           {
             title: "SQL Accounting Software connection",
@@ -1137,7 +1127,7 @@ export const caseStudies: CaseStudy[] = [
         id: "fixes",
         heading: "Everyday fixes",
         paragraphs: [
-          "I helped fix 202 reported issues across the ERP. Most of my work went into making everyday tasks work properly and reducing mistakes.",
+          "I helped fix 202 reported issues across the ERP system. Most of my work went into making everyday tasks work properly and reducing mistakes.",
         ],
         bullets: [
           "Customer and supplier forms: fixed forms that did not save, added checks for contact details, and fixed lists showing missing or old records, date errors and export errors.",
@@ -1152,15 +1142,15 @@ export const caseStudies: CaseStudy[] = [
         items: [
           {
             title: "Moving the JavaScript backend to TypeScript with MVC",
-            body: "During v2, I moved 20 backend modules (175 files) from JavaScript to TypeScript using MVC. That made the code easier to maintain and gave the teams a clearer base for shared coding standards.",
+            body: "During v2, I moved 20 backend modules (175 files) from JavaScript to TypeScript using MVC. That made the code easier to maintain and gave the teams a clearer base for team coding standards.",
           },
           {
             title: "Turning the prototype into a v1 ready for release",
-            body: "During my internship I helped move the prototype to a modular ERP ready for release. Working with other developers and a QA tester to fix 202 reported issues was a big part of getting the product ready for v1.",
+            body: "During my internship I helped move the prototype to a modular ERP system ready for release. Working with other developers and a QA tester to fix 202 reported issues was a big part of getting the product ready for v1.",
           },
           {
-            title: "Making form pages consistent with a shared layout",
-            body: "Form pages across ERP modules had different spacing and styling. I built a shared Vue form layout so create, edit and view forms had the same structure: titles, status controls, tables and tabs, content areas and action buttons. I also ran a workshop so the team could build new form pages quickly with standard styling.",
+            title: "Making form pages consistent with a reusable layout",
+            body: "Form pages across ERP system modules had different spacing and styling. I built a reusable Vue form layout so create, edit and view forms had the same structure: titles, status controls, tables and tabs, content areas and action buttons. I also ran a workshop so the team could build new form pages quickly with standard styling.",
           },
           {
             title: "Caching and API speed",
@@ -1179,26 +1169,26 @@ export const caseStudies: CaseStudy[] = [
           "The work produced these results.",
         ],
         bullets: [
-          "We moved SuDu.AI v1 from prototype to a modular ERP ready for release, fixing 202 reported issues before launch.",
+          "We moved SuDu.AI v1 from prototype to a modular ERP system ready for release, fixing 202 reported issues before launch.",
           "I cut page load time by 90% and sped up a large API response from 3s to 225ms through caching and API improvements.",
           "I moved 20 backend modules (175 files) from JavaScript to TypeScript using MVC.",
-          "I built the PWA version with the team, and the coding standards and mentoring I led supported a reported 20% team productivity increase.",
-          "I created a shared frontend helper so admin screens could call backend services the same way.",
+          "I built the PWA version with the team, and the coding standards and mentoring I led supported a 20% increase in team productivity.",
+          "I created a frontend request helper so admin screens could call backend services the same way.",
           "I helped build the admin portal screens for sign-in, users, roles and permissions, tenants and clients.",
           "I worked on stock movement and adjustment screens, job orders, CRM leads and procurement screens, including tax details, audit history and linked records.",
           "I added error monitoring so problems in production could be found and fixed faster.",
           "I helped build the early sidebar and page layout, and added support for installing the web app.",
-          "I reviewed and merged teammates' pull requests and helped integrate their work into the frontend. Repository history for July 2024 to January 2025 ties 309 pull requests to me, including 98 that contained only teammates' changes.",
+          "I reviewed and merged 98 pull requests from teammates between July 2024 and January 2025 and helped integrate their work into the frontend.",
         ],
       },
       {
         id: "lessons",
         heading: "What I learned",
         bullets: [
-          "Moving the backend to TypeScript with MVC and shared coding standards made a multi-team ERP codebase easier to maintain and extend.",
-          "A shared form layout and a short workshop helped the team keep pages consistent faster than style rules alone. New ERP form pages were quicker to build.",
+          "Moving the backend to TypeScript with MVC and team coding standards made a multi-team ERP system codebase easier to maintain and extend.",
+          "A reusable form layout and a short workshop helped the team keep pages consistent faster than style rules alone. New ERP system form pages were quicker to build.",
           "Caching and API improvements worked well once we measured where the slowdowns were.",
-          "Shipping ERP features ready for real use depended on working closely with business analysts, QA, product teams, UI/UX and senior developers.",
+          "Shipping ERP system features ready for real use depended on working closely with business analysts, QA, product teams, UI/UX and senior developers.",
           "Leading a team and mentoring juniors taught me that clear standards and honest feasibility checks matter as much as writing code.",
         ],
       },
@@ -1212,11 +1202,11 @@ export const caseStudies: CaseStudy[] = [
     },
     related: ["zenfinance", "miss-valentina", "aimis"],
     sources: [
-      "Resume (PDF)",
+      "My work at SuDu AI from April 2024 to February 2025",
       "Official SuDu.AI product site: https://www.sudu.ai",
     ],
     disclosure:
-      "Based on my work at SuDu AI, my resume and the official SuDu.AI product site.",
+      "Based on my work at SuDu AI and the official SuDu.AI product site.",
   },
   {
     slug: "miss-valentina",
@@ -1254,12 +1244,12 @@ export const caseStudies: CaseStudy[] = [
       {
         value: "1,012 to 2,887+",
         label: "Servers reached while the project grew",
-        attribution: "Historical numbers, as reported on my resume",
+        attribution: "While the bot was online",
       },
       {
         value: "185%",
         label: "Growth through partnerships and community work",
-        attribution: "Historical growth, as reported on my resume",
+        attribution: "While the bot was online",
       },
     ],
     links: [
@@ -1439,7 +1429,10 @@ export const caseStudies: CaseStudy[] = [
       ],
     },
     related: ["zenfinance", "sudu-ai", "aimis"],
-    sources: ["Resume (PDF)", "The projects section of this site"],
+    sources: [
+      "My work as the freelance developer for Miss Valentina from February 2024 to March 2026",
+      "The projects section of this site",
+    ],
     disclosure:
       "Based on my work as the freelance developer for Miss Valentina from February 2024 to March 2026.",
   },

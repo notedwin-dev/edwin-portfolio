@@ -253,7 +253,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
     ...(study.timeline
       ? [{ id: "timeline", label: study.timeline.heading }]
       : []),
-    { id: "contributions", label: "What I built" },
+    { id: "contributions", label: study.contributions.heading },
     { id: "stack", label: "Tech stack" },
     ...study.sections.map((section) => ({
       id: section.id,

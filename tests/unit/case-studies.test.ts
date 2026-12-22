@@ -153,10 +153,62 @@ describe("case study content", () => {
       /I do not link the backend/i,
       /only includes details I can share/i,
       /This page only documents/i,
+      /Verified from/i,
+      /repository history/i,
+      /history confirms/i,
+      /as reported on my resume/i,
+      /my resume reports/i,
+      /resume reports/i,
+      /listed on my resume/i,
+      /from my resume/i,
+      /as listed on/i,
+      /what the team shared/i,
     ]
     for (const pattern of defensivePatterns) {
       expect(serialized).not.toMatch(pattern)
     }
+  })
+
+  it("uses ERP system or ERP Web App wording instead of bare ERP in published case studies", () => {
+    const serialized = JSON.stringify(caseStudies)
+    expect(serialized).not.toMatch(/\bthe ERP\b(?!\s+(?:system|Web App))/i)
+    expect(serialized).not.toMatch(/\bERP\b(?!\s+(?:system|Web App))/i)
+  })
+
+  it("keeps SuDu.AI copy direct with milestone timeline and contribution blocks", () => {
+    const sudu = getCaseStudy("sudu-ai")
+    if (!sudu) throw new Error("Expected SuDu.AI case study")
+    const suduCopy = JSON.stringify(sudu)
+
+    expect(sudu.title).toBe("SuDu.AI case study: full-stack ERP system work")
+    expect(suduCopy).not.toMatch(/\u2014|\u2013/)
+    expect(suduCopy).not.toMatch(/\bthe ERP\b(?!\s+(?:system|Web App))/i)
+    expect(suduCopy).not.toMatch(/\bERP\b(?!\s+(?:system|Web App))/i)
+    expect(suduCopy).not.toMatch(/Verified from|repository history|history confirms/i)
+    expect(suduCopy).not.toMatch(
+      /my resume reports|as reported on my resume|listed on my resume|from my resume|resume reports|as listed on/i
+    )
+    expect(suduCopy).not.toMatch(
+      /what the team shared|team shared|split them here|I only share|what I owned|Team and company context/i
+    )
+    expect(suduCopy).toContain(
+      "Reviewed and merged 98 pull requests from teammates between July 2024 and January 2025"
+    )
+
+    expect(sudu.timeline?.intro).toBeUndefined()
+    expect(sudu.timeline?.entries.map((entry) => entry.role)).toEqual([
+      "Learning the product",
+      "Moving into backend work",
+      "Leading work and supporting the team",
+    ])
+    for (const entry of sudu.timeline?.entries ?? []) {
+      expect(entry.location).toBeUndefined()
+    }
+
+    expect(sudu.contributions.heading).toBe("Contributions")
+    expect(sudu.contributions.intro).toBeUndefined()
+    expect(sudu.contributions.individual.label).toBe("Hands-on development")
+    expect(sudu.contributions.team.label).toBe("Leadership and team support")
   })
 
   it("resolves studies and canonical URLs via helpers", () => {

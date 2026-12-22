@@ -129,9 +129,9 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
       src: "/images/projects/sudu-ai/cover.webp",
       width: 1440,
       height: 900,
-      alt: "SuDu.AI ERP dashboard in a local demo state showing the General Report overview, sidebar modules, a custom date range of 18 Dec 2024 to 18 Jan 2025, and summary cards for 41k products sold, 36k products shipped, and 3.7k orders processed.",
+      alt: "SuDu.AI ERP system dashboard in a local demo state showing the General Report overview, sidebar modules, a custom date range of 18 Dec 2024 to 18 Jan 2025, and summary cards for 41k products sold, 36k products shipped, and 3.7k orders processed.",
       caption:
-        "SuDu.AI ERP dashboard (General Report) from a sanitized local demo capture with December 2024 dates. This is demo/template data, not live customer data.",
+        "SuDu.AI ERP system dashboard (General Report) from a sanitized local demo capture with December 2024 dates. This is demo/template data, not live customer data.",
       kind: "screenshot",
       fit: "cover",
       position: "top",
@@ -141,9 +141,9 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
         src: "/images/projects/sudu-ai/gallery-form-page.webp",
         width: 1440,
         height: 900,
-        alt: "SuDu.AI New Job Order form in a local demo state with the standardized ERP layout, Created Date and Start/End Date of 2024-12-18, two-column fields, Production and Materials tabs, and Cancel and Save actions.",
+        alt: "SuDu.AI New Job Order form in a local demo state with the standardized ERP system layout, Created Date and Start/End Date of 2024-12-18, two-column fields, Production and Materials tabs, and Cancel and Save actions.",
         caption:
-          "New Job Order form using the standardized ERP form layout, from a sanitized local demo capture with December 2024 dates.",
+          "New Job Order form using the standardized ERP system form layout, from a sanitized local demo capture with December 2024 dates.",
         kind: "screenshot",
         fit: "cover",
         position: "top",
@@ -154,7 +154,7 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
         height: 900,
         alt: "SuDu.AI Add User create form in a local demo state with a title and status row, Created Date and Last Modified Date of 2024-12-18, two-column fields, an empty User Roles table, and Cancel and Save actions.",
         caption:
-          "Create form using the shared form layout, from a sanitized local demo capture with December 2024 dates.",
+          "Create form using the reusable form layout, from a sanitized local demo capture with December 2024 dates.",
         kind: "screenshot",
         fit: "cover",
         position: "top",

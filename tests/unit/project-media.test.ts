@@ -520,12 +520,18 @@ describe("project media manifest", () => {
     expect(formLayoutCreate).toBeDefined()
     expect(formLayoutCreate?.kind).toBe("screenshot")
     expect(formLayoutCreate?.alt).toMatch(/2024-12-18/)
-    expect(formLayoutCreate?.caption).toMatch(/shared form layout/)
+    expect(formLayoutCreate?.caption).toMatch(/reusable form layout/)
     expect(formLayoutCreate?.caption).toMatch(/sanitized local demo capture/i)
 
     for (const asset of [suduCover, ...suduGallery]) {
       expect(`${asset.alt} ${asset.caption}`).not.toMatch(/\b2026\b/)
       expect(`${asset.alt} ${asset.caption}`).not.toMatch(/A Serious Company/)
+      expect(`${asset.alt} ${asset.caption}`).not.toMatch(
+        /\bthe ERP\b(?!\s+(?:system|Web App))/i
+      )
+      expect(`${asset.alt} ${asset.caption}`).not.toMatch(
+        /\bERP\b(?!\s+(?:system|Web App))/i
+      )
       expect(`${asset.alt} ${asset.caption}`).not.toMatch(
         /[A-Za-z]:\\|\/src\/|\.tsx?\b|localhost|127\.0\.0\.1/i
       )
