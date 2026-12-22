@@ -17,6 +17,7 @@ import {
   type CaseStudyTocItem,
 } from "@/components/case-study-toc";
 import { ProjectMedia } from "@/components/project-media";
+import { ProjectVideo } from "@/components/project-video";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { cn } from "@/lib/utils";
@@ -238,10 +239,12 @@ function ContentBlock({
 export function CaseStudyPage({ study }: { study: CaseStudy }) {
   const media = getStudyMedia(study.slug);
   const gallery = media?.gallery ?? [];
+  const video = media?.video;
+  const hasGalleryMedia = gallery.length > 0 || Boolean(video);
 
   const tocItems: CaseStudyTocItem[] = [
     { id: study.overview.id, label: study.overview.heading },
-    ...(gallery.length > 0
+    ...(hasGalleryMedia
       ? [{ id: "gallery", label: "Product imagery" }]
       : []),
     ...(study.metrics
@@ -468,7 +471,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                     <SectionBody section={study.overview} />
                   </section>
 
-                  {gallery.length > 0 && (
+                  {hasGalleryMedia && (
                     <section
                       id="gallery"
                       tabIndex={-1}
@@ -487,7 +490,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                           aspectRatio="16 / 10"
                           sizes="(min-width: 1320px) 680px, (min-width: 1024px) 56vw, (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)"
                         />
-                      ) : (
+                      ) : gallery.length > 1 ? (
                         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-6">
                           {gallery.map((asset, index) => (
                             <ProjectMedia
@@ -507,6 +510,32 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                               )}
                             />
                           ))}
+                        </div>
+                      ) : null}
+                      {video && (
+                        <div
+                          className={cn(
+                            "grid grid-cols-1 gap-8 sm:grid-cols-[minmax(0,220px)_minmax(0,1fr)] sm:gap-8 lg:grid-cols-[minmax(0,260px)_minmax(0,1fr)]",
+                            gallery.length > 0 &&
+                              "border-t border-line pt-8 sm:pt-10",
+                          )}
+                        >
+                          <div className="mx-auto w-full max-w-[260px] sm:mx-0 sm:max-w-none">
+                            <ProjectVideo video={video} />
+                          </div>
+                          <div className="min-w-0">
+                            <h3 className="text-[19px] font-semibold leading-snug tracking-[-0.01em] text-ink sm:text-[20px]">
+                              Early interface prototype
+                            </h3>
+                            <div className="mt-3 text-[16px] leading-[1.7] text-ink/80 sm:text-[17px]">
+                              <p>
+                                A July 2024 prototype of the sidebar
+                                interaction: one accordion section expands at a
+                                time while the active header is highlighted in
+                                teal.
+                              </p>
+                            </div>
+                          </div>
                         </div>
                       )}
                     </section>

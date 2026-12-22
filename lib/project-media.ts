@@ -46,9 +46,28 @@ export interface ProjectMediaAsset {
   position?: string
 }
 
+export interface ProjectMediaVideo {
+  /** Root-relative public path to the video, e.g. `/images/projects/sudu-ai/clip.webm`. */
+  src: string
+  /** Root-relative public path to the poster still shown before playback. */
+  poster: string
+  width: number
+  height: number
+  /** Clip duration in seconds, kept accurate to the file. */
+  durationSeconds: number
+  type: "video/webm"
+  /** Describes the visible content of the clip, not just the project name. */
+  alt: string
+  /** Truthful, visible caption shown below the quiet frame. */
+  caption: string
+  /** Optional attribution line for clips that came from elsewhere. */
+  credit?: string
+}
+
 export interface ProjectMediaSet {
   cover: ProjectMediaAsset
   gallery?: ProjectMediaAsset[]
+  video?: ProjectMediaVideo
 }
 
 export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
@@ -141,6 +160,17 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
         position: "top",
       },
     ],
+    video: {
+      src: "/images/projects/sudu-ai/sidebar-prototype-july-2024.webm",
+      poster:
+        "/images/projects/sudu-ai/sidebar-prototype-july-2024-poster.webp",
+      width: 352,
+      height: 1168,
+      durationSeconds: 4.633,
+      type: "video/webm",
+      alt: "Early July 2024 SuDu.Ai sidebar prototype cycling expanded Procurement, Production, and Sales & Distribution sections, with the active header highlighted in teal.",
+      caption: "Early sidebar prototype · July 2024.",
+    },
   },
   "miss-valentina": {
     cover: {

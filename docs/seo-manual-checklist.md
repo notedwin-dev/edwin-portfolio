@@ -85,6 +85,8 @@ The UI overhaul was merged into `staging` via PR #79 (merge commit `45ee94039888
 | Accessibility improvements | Enlarged skip-link targets, minimum 44px interactive targets, visible focus outlines, keyboard-operable dialogs/sheets, reduced-motion support | **Live** - skip link/main landmark, enlarged targets, keyboard-operable dialogs, and reduced-motion support present in shipped UI; release-review focus-return fix included in deployed `be7aa9a` tree |
 | Quality gate snapshot | Release-stage validation on post-fix `staging` (`e5bfbe8`): `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm typecheck`, `pnpm lint` (zero warnings), `pnpm test` (8 test files / 105 tests), `pnpm build` (17 static routes), `pnpm audit --prod` (0 vulnerabilities), `git diff --check` | Production validation on `be7aa9a` (deployment `8748545279`) passed strict smoke 78/0/0, supplemental checks 96/0, and production audit 0 |
 
+Unreleased work pending merge and release (not live and not production-verified): the owner-approved, privacy-cleaned SuDu.AI sidebar prototype recording (`sidebar-prototype-july-2024.webm` plus poster) via `ProjectVideo` in the SuDu.AI "Product imagery" section is on `feature/sudu-sidebar-video`. The live `v0.4.0` production verification above does not include it; verify the video route, assets, and caption only after release deployment.
+
 ---
 
 ## 2. Google Search Console (owner access required)

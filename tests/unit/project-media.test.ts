@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto"
 import { existsSync, readFileSync, statSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
@@ -8,6 +9,7 @@ import {
   isProjectMediaKey,
   type ProjectMediaAsset,
   type ProjectMediaKey,
+  type ProjectMediaVideo,
 } from "@/lib/project-media"
 
 const EXPECTED_KEYS: readonly ProjectMediaKey[] = [
@@ -88,6 +90,33 @@ const EXPECTED_GALLERIES: Record<
   "miss-valentina": [],
   devoverflow: [],
   apspace: [],
+}
+
+const EXPECTED_VIDEOS: Record<
+  ProjectMediaKey,
+  {
+    src: string
+    poster: string
+    width: number
+    height: number
+    durationSeconds: number
+    type: ProjectMediaVideo["type"]
+  } | null
+> = {
+  zenfinance: null,
+  aimis: null,
+  "sudu-ai": {
+    src: "/images/projects/sudu-ai/sidebar-prototype-july-2024.webm",
+    poster:
+      "/images/projects/sudu-ai/sidebar-prototype-july-2024-poster.webp",
+    width: 352,
+    height: 1168,
+    durationSeconds: 4.633,
+    type: "video/webm",
+  },
+  "miss-valentina": null,
+  devoverflow: null,
+  apspace: null,
 }
 
 const VALID_KINDS = ["screenshot", "legacy", "illustration"]
@@ -215,7 +244,7 @@ describe("project media manifest", () => {
     expect(isProjectMediaKey("does-not-exist")).toBe(false)
   })
 
-  it("matches the expected cover and gallery inventory and dimensions", () => {
+  it("matches the expected cover, gallery, and video inventory and dimensions", () => {
     for (const key of EXPECTED_KEYS) {
       const media = PROJECT_MEDIA[key]
       const cover = EXPECTED_COVERS[key]
@@ -231,11 +260,29 @@ describe("project media manifest", () => {
         height: asset.height,
       }))
       expect(galleries).toEqual(EXPECTED_GALLERIES[key])
+
+      const expectedVideo = EXPECTED_VIDEOS[key]
+      if (expectedVideo) {
+        expect(media.video).toBeDefined()
+        expect(
+          media.video && {
+            src: media.video.src,
+            poster: media.video.poster,
+            width: media.video.width,
+            height: media.video.height,
+            durationSeconds: media.video.durationSeconds,
+            type: media.video.type,
+          }
+        ).toEqual(expectedVideo)
+      } else {
+        expect(media.video).toBeUndefined()
+      }
     }
 
     expect(PROJECT_MEDIA.zenfinance.gallery?.length).toBeGreaterThanOrEqual(1)
     expect(PROJECT_MEDIA.aimis.gallery?.length).toBeGreaterThanOrEqual(1)
     expect(PROJECT_MEDIA["sudu-ai"].gallery).toHaveLength(2)
+    expect(PROJECT_MEDIA["sudu-ai"].video).toBeDefined()
   })
 
   it("points every asset at an existing, non-empty WebP file with matching real dimensions", () => {
@@ -271,6 +318,121 @@ describe("project media manifest", () => {
       expect(info.width).toBe(asset.width)
       expect(info.height).toBe(asset.height)
     }
+  })
+
+  it("points the SuDu.AI video at an existing lightweight VP9 WebM and matching WebP poster", () => {
+    const video = PROJECT_MEDIA["sudu-ai"].video
+    expect(video).toBeDefined()
+    if (!video) throw new Error("Expected SuDu.AI video metadata")
+
+    expect(video.src).toMatch(
+      /^\/images\/projects\/sudu-ai\/[a-z0-9-]+\.webm$/
+    )
+    expect(video.poster).toMatch(
+      /^\/images\/projects\/sudu-ai\/[a-z0-9-]+\.webp$/
+    )
+    expect(video.src).not.toBe(video.poster)
+    expect(video.type).toBe("video/webm")
+    expect(video.width).toBe(352)
+    expect(video.height).toBe(1168)
+    expect(Number.isInteger(video.width)).toBe(true)
+    expect(Number.isInteger(video.height)).toBe(true)
+    expect(video.durationSeconds).toBeCloseTo(4.633, 3)
+    expect(video.durationSeconds).toBeGreaterThan(4)
+    expect(video.durationSeconds).toBeLessThan(5)
+
+    const imageSrcs = allAssets().map(({ asset }) => asset.src)
+    expect(imageSrcs).not.toContain(video.src)
+    expect(imageSrcs).not.toContain(video.poster)
+
+    const videoPath = publicPath(video.src)
+    const posterPath = publicPath(video.poster)
+    expect(existsSync(videoPath)).toBe(true)
+    expect(existsSync(posterPath)).toBe(true)
+
+    const videoSize = statSync(videoPath).size
+    expect(videoSize).toBe(625_008)
+    expect(videoSize).toBeGreaterThan(100_000)
+    expect(videoSize).toBeLessThan(1024 * 1024)
+
+    const posterSize = statSync(posterPath).size
+    expect(posterSize).toBe(22_996)
+    expect(posterSize).toBeGreaterThan(1000)
+    expect(posterSize).toBeLessThan(100 * 1024)
+
+    const videoBytes = readFileSync(videoPath)
+    expect(createHash("sha256").update(videoBytes).digest("hex")).toBe(
+      "c346780b5f07d087fd88f37e79e224980145dc4956d80990cbd8e68bc1e537a8"
+    )
+    // EBML header magic bytes identify a WebM/Matroska container.
+    expect([...videoBytes.subarray(0, 4)]).toEqual([0x1a, 0x45, 0xdf, 0xa3])
+    // VP9 video track only: the privacy-cleaned clip carries no audio track.
+    expect(videoBytes.includes(Buffer.from("V_VP9"))).toBe(true)
+    expect(videoBytes.includes(Buffer.from("A_OPUS"))).toBe(false)
+    expect(videoBytes.includes(Buffer.from("A_VORBIS"))).toBe(false)
+
+    const videoAscii = videoBytes.toString("latin1").toLowerCase()
+    for (const forbidden of [
+      "localhost",
+      "127.0.0.1",
+      "customer",
+      "registration",
+      "a serious company",
+      "notedwin.codes",
+    ]) {
+      expect(videoAscii).not.toContain(forbidden)
+    }
+
+    const posterBytes = readFileSync(posterPath)
+    expect(createHash("sha256").update(posterBytes).digest("hex")).toBe(
+      "1551c416ad25e52faba31610139e4721efc972d3b899cd2deac6f4cc35257365"
+    )
+    expect(posterBytes.subarray(0, 4).toString("ascii")).toBe("RIFF")
+    expect(posterBytes.subarray(8, 12).toString("ascii")).toBe("WEBP")
+    expect(readImageInfo(posterPath)).toEqual({
+      format: "webp",
+      width: video.width,
+      height: video.height,
+    })
+  })
+
+  it("uses valid video metadata, types, and truthful visible copy", () => {
+    const video = PROJECT_MEDIA["sudu-ai"].video
+    expect(video).toBeDefined()
+    if (!video) throw new Error("Expected SuDu.AI video metadata")
+
+    expect(video.type).toBe("video/webm")
+    if (video.credit !== undefined) {
+      expect(video.credit.trim().length).toBeGreaterThan(0)
+    }
+    expect(video.alt).toBe(video.alt.trim())
+    expect(video.caption).toBe(video.caption.trim())
+    expect(video.alt.length).toBeGreaterThanOrEqual(20)
+    expect(video.caption.length).toBeGreaterThanOrEqual(20)
+
+    expect(video.alt).toMatch(/July 2024/)
+    expect(video.alt).toMatch(/sidebar prototype/i)
+    expect(video.alt).toMatch(/Procurement/)
+    expect(video.alt).toMatch(/Production/)
+    expect(video.alt).toMatch(/Sales & Distribution/)
+    expect(video.alt).toMatch(/teal/i)
+
+    expect(video.caption).toBe("Early sidebar prototype · July 2024.")
+
+    const videoCopy = `${video.alt} ${video.caption} ${video.credit ?? ""}`
+    expect(videoCopy).not.toMatch(
+      /\b(?:localhost|127\.0\.0\.1|taskbar|bookmarks?|browser tabs?|customer|registration)\b/i
+    )
+    expect(videoCopy).not.toMatch(/A Serious Company/)
+    expect(videoCopy).not.toMatch(/\b2026\b/)
+    expect(videoCopy).not.toMatch(/[A-Za-z]:\\|\/src\/|\.tsx?\b/)
+    expect(videoCopy).not.toMatch(/notedwin\.codes/i)
+    expect(videoCopy).not.toMatch(/discord/i)
+    expect(videoCopy).not.toMatch(/(?<![a-z0-9.-])sudu\.ai(?![a-z0-9-])/)
+    expect(videoCopy).not.toMatch(/\bcollapse|\brail\b/i)
+    expect(videoCopy).not.toMatch(
+      /\b(?:muted|looped|looping|sidebar-only|no page navigation|phone recording|handheld|crop)\b/i
+    )
   })
 
   it("uses valid metadata fields, kinds, fit values, and meaningful copy", () => {
@@ -368,6 +530,13 @@ describe("project media manifest", () => {
         /[A-Za-z]:\\|\/src\/|\.tsx?\b|localhost|127\.0\.0\.1/i
       )
     }
+
+    const suduVideo = suduMedia.video
+    expect(suduVideo).toBeDefined()
+    expect(suduVideo?.caption).toBe("Early sidebar prototype · July 2024.")
+    expect(`${suduVideo?.alt ?? ""} ${suduVideo?.caption ?? ""}`).not.toMatch(
+      /\b2026\b|A Serious Company|localhost|127\.0\.0\.1|customer|registration/i
+    )
 
     const missValentina = PROJECT_MEDIA["miss-valentina"].cover
     expect(missValentina.kind).toBe("legacy")
