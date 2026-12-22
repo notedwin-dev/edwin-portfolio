@@ -1,131 +1,77 @@
-import type React from "react"
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Database, Globe, Server, Bot } from "lucide-react"
+const SKILL_GROUPS = [
+  {
+    title: "Backend",
+    items: ["Node.js", "TypeScript", "Express.js", "JavaScript", "REST APIs"],
+  },
+  {
+    title: "Frontend",
+    items: ["Next.js", "Vue.js", "React", "HTML/CSS", "Tailwind CSS"],
+  },
+  {
+    title: "Data & tools",
+    items: ["PostgreSQL", "Prisma ORM", "Redis", "Git", "CI/CD"],
+  },
+  {
+    title: "Automation & bots",
+    items: [
+      "Discord.js",
+      "API integration",
+      "Webhooks",
+      "AI integration",
+      "Process automation",
+    ],
+  },
+]
 
-interface Skill {
-  name: string
-  category: string
-}
-
-interface SkillCategory {
-  title: string
-  icon: React.ReactNode
-  skills: Skill[]
-  color: string
-}
+const PRACTICES = [
+  "Team leadership",
+  "Code review",
+  "Mentoring",
+  "API design",
+  "Performance optimisation",
+  "Technical writing",
+]
 
 export function Skills() {
-  const skillCategories: SkillCategory[] = [
-    {
-      title: "Backend Development",
-      icon: <Server className="h-6 w-6" />,
-      color: "from-blue-500 to-cyan-500",
-      skills: [
-        { name: "Node.js", category: "backend" },
-        { name: "TypeScript", category: "backend" },
-        { name: "Express.js", category: "backend" },
-        { name: "JavaScript", category: "backend" },
-        { name: "REST APIs", category: "backend" },
-      ],
-    },
-    {
-      title: "Frontend Development",
-      icon: <Globe className="h-6 w-6" />,
-      color: "from-green-500 to-emerald-500",
-      skills: [
-        { name: "Next.js", category: "frontend" },
-        { name: "Vue.js", category: "frontend" },
-        { name: "React", category: "frontend" },
-        { name: "HTML/CSS", category: "frontend" },
-        { name: "Tailwind CSS", category: "frontend" },
-      ],
-    },
-    {
-      title: "Database & Tools",
-      icon: <Database className="h-6 w-6" />,
-      color: "from-purple-500 to-pink-500",
-      skills: [
-        { name: "PostgreSQL", category: "database" },
-        { name: "Prisma ORM", category: "database" },
-        { name: "Redis", category: "database" },
-        { name: "Git", category: "tools" },
-        { name: "CI/CD", category: "tools" },
-      ],
-    },
-    {
-      title: "Automation & Bots",
-      icon: <Bot className="h-6 w-6" />,
-      color: "from-orange-500 to-red-500",
-      skills: [
-        { name: "Discord.js", category: "automation" },
-        { name: "API Integration", category: "automation" },
-        { name: "Webhooks", category: "automation" },
-        { name: "AI Integration", category: "automation" },
-        { name: "Process Automation", category: "automation" },
-      ],
-    },
-  ]
-
   return (
-    <section id="skills" className="py-20 px-4 sm:px-6 lg:px-8 bg-gray-950/50">
-      <div className="max-w-6xl mx-auto">
-        <div>
-          <h2 className="text-3xl sm:text-4xl font-bold text-center mb-16 bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
-            Skills & Technologies
-          </h2>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {skillCategories.map((category, categoryIndex) => (
-              <Card
-                key={categoryIndex}
-                className="bg-gray-900/50 border-gray-800 hover:bg-gray-900/70 transition-all duration-300"
-              >
-                <CardContent className="p-8">
-                  <div className="flex items-center mb-6">
-                    <div className={`p-3 bg-gradient-to-r ${category.color} rounded-lg mr-4`}>{category.icon}</div>
-                    <h3 className="text-xl font-bold text-white">{category.title}</h3>
-                  </div>
-
-                  <div className="flex flex-wrap gap-3">
-                    {category.skills.map((skill, skillIndex) => (
-                      <Badge
-                        key={skillIndex}
-                        variant="secondary"
-                        className="bg-gray-800 text-gray-300 hover:bg-gray-700 transition-colors text-sm py-2 px-3"
-                      >
-                        {skill.name}
-                      </Badge>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+    <section
+      id="skills"
+      aria-labelledby="skills-heading"
+      className="border-b border-line"
+    >
+      <div className="site-container py-10 sm:py-14">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-3">
+            <h2
+              id="skills-heading"
+              className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl"
+            >
+              Skills
+            </h2>
           </div>
 
-          {/* Additional Skills Summary */}
-          <div className="mt-12 text-center">
-            <h3 className="text-xl font-semibold text-white mb-6">Core Competencies</h3>
-            <div className="flex flex-wrap justify-center gap-3">
-              {[
-                "Full-Stack Development",
-                "Team Leadership",
-                "Code Review",
-                "Mentoring",
-                "API Design",
-                "Performance Optimization",
-                "Community Building",
-                "Technical Writing",
-              ].map((competency, index) => (
-                <Badge
-                  key={index}
-                  variant="outline"
-                  className="bg-gray-900/50 border-gray-700 text-gray-300 hover:bg-gray-800 transition-colors py-2 px-4"
+          <div className="min-w-0 lg:col-span-9">
+            <dl className="grid grid-cols-1 border-t border-line sm:grid-cols-2 sm:gap-x-8">
+              {SKILL_GROUPS.map((group) => (
+                <div
+                  key={group.title}
+                  className="flex flex-col gap-1 border-b border-line py-3 sm:flex-row sm:gap-4"
                 >
-                  {competency}
-                </Badge>
+                  <dt className="w-36 shrink-0 text-sm font-medium text-ink">
+                    {group.title}
+                  </dt>
+                  <dd className="text-sm leading-relaxed text-muted">
+                    {group.items.join(" · ")}
+                  </dd>
+                </div>
               ))}
-            </div>
+            </dl>
+            <p className="mt-4 text-sm leading-relaxed text-muted">
+              <span className="font-medium text-ink">
+                Working with teams:
+              </span>{" "}
+              {PRACTICES.join(" · ")}
+            </p>
           </div>
         </div>
       </div>
