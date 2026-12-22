@@ -1275,27 +1275,24 @@ export const caseStudies: CaseStudy[] = [
       ],
     },
     contributions: {
-      heading: "What I built and the project context",
+      heading: "Contributions",
       intro:
-        "I worked on this as a freelance developer.",
+        "I worked on Miss Valentina as a freelance developer from February 2024 to March 2026.",
       individual: {
-        label: "My work",
+        label: "Hands-on development",
         items: [
-          "I rebuilt the bot from Python to Node.js and expanded it to 120+ commands to improve speed and scaling.",
-          "I added Google Gemini for custom persona chats, including group chat and user-uploaded prompt text files.",
-          "I built a real-time Lovense API integration that lets people control devices through consent-based slash commands.",
-          "I built Vibepool, a cross-server feature with anonymous participation and central remote control across Discord communities.",
-          "I built the command and interactive features, including moderation and community tools.",
-          "I helped grow the bot from 1,012 to 2,887+ servers through partnerships and community work.",
+          "I rebuilt the bot from Python to Node.js and expanded it to 120+ commands.",
+          "I added Gemini AI personas with group chat and uploaded prompt files.",
+          "I built consent-based Lovense API slash commands.",
+          "I built Vibepool for cross-server synchronization across Discord servers.",
+          "I helped the bot grow from 1,012 to 2,887+ servers.",
         ],
       },
       team: {
         label: "Project context",
         items: [
-          "This was a freelance engagement. I handled the rebuild, AI, hardware and cross-server work.",
-          "Growth came partly from partnerships and working with server owners and communities.",
-          "The client owns the bot, its source code, server configuration and user data.",
-          "The AI and hardware features rely on Google Gemini and Lovense.",
+          "The client owned the bot and its source code.",
+          "The bot grew through partnerships and community work.",
         ],
       },
     },
@@ -1427,7 +1424,7 @@ export const caseStudies: CaseStudy[] = [
       id: "status",
       heading: "Current status",
       paragraphs: [
-        "Miss Valentina is archived. The bot is offline and no longer maintained.",
+        "Miss Valentina is archived. The project is now offline and no longer maintained due to the passing of my client, Alex Lalonde, the owner of the bot and the individual client of this project.",
       ],
     },
     related: ["zenfinance", "sudu-ai", "aimis"],
