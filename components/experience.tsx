@@ -23,6 +23,7 @@ const EXPERIENCES = [
     highlights: [
       "I led one of three teams building SuDu.AI v2, set up coding standards and mentored interns and junior developers.",
       "I converted 20 backend modules (175 files) from JavaScript to TypeScript using an MVC structure.",
+      "I worked with developers and a QA tester to fix 202 reported issues before version 1 shipped.",
       "I added caching and improved how the API loads data. That cut page load time by 90% and reduced a large API response from 3s to 225ms.",
     ],
     technologies: [

@@ -32,6 +32,21 @@ const PRACTICES = [
   "Technical writing",
 ]
 
+const STORY_MILESTONES = [
+  {
+    phase: "2021",
+    body: "My coding journey began in August 2021 when I discovered Discord bot development through Autocode.com. What started as curiosity about building Discord bots quickly evolved into a passion for full-stack development.",
+  },
+  {
+    phase: "Growth",
+    body: "Through self-learning and hands-on experience, I progressed from creating simple automation scripts to leading development teams and building complex ERP systems. My experience mentoring and supporting developers in the Autocode community taught me the importance of clean code, clear communication, and collaborative problem-solving.",
+  },
+  {
+    phase: "Today",
+    body: "Today, I specialize in building scalable web applications and automation tools, with a focus on performance optimization and user experience. I believe in continuous learning and sharing knowledge with the developer community.",
+  },
+]
+
 export function About() {
   return (
     <section
@@ -51,49 +66,66 @@ export function About() {
             >
               About
             </h2>
-            <p className="mt-6 max-w-[22ch] text-[24px] font-medium leading-[1.25] tracking-[-0.01em] text-ink sm:text-[28px]">
-              I started with Discord bots in 2021. Now I build web apps and
-              tools that people use every day.
+            <p className="mt-6 max-w-[20ch] font-display text-[30px] font-normal leading-[1.12] tracking-[-0.02em] text-ink sm:text-[34px]">
+              I&apos;m Edwin Ng, known online as NotEdwin.
             </p>
-            <div className="mt-5 max-w-[46ch] space-y-4 text-[16px] leading-relaxed text-muted">
-              <p>
-                I&apos;m Edwin Ng, known online as NotEdwin. One bot turned
-                into more bots, then web apps, internal tools and accounting
-                systems for companies.
-              </p>
-              <p>
-                I care about apps that load fast, are easy to look after and
-                make sense to the next person who reads the code.
-              </p>
-            </div>
+            <p className="mt-5 max-w-[42ch] text-[16px] leading-[1.7] text-muted">
+              I&apos;m a self-taught full-stack developer based in Kuala Lumpur,
+              Malaysia. I started with Discord bots and now build web apps and
+              automation.
+            </p>
           </div>
 
-          <div id="skills" className="min-w-0 scroll-mt-24 lg:col-span-7">
+          <div className="min-w-0 lg:col-span-7">
             <h3 className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted">
-              Toolkit
+              My story
             </h3>
-            <dl className="mt-4 grid grid-cols-1 border-t border-line sm:grid-cols-2 sm:gap-x-8">
-              {SKILL_GROUPS.map((group) => (
+            <dl className="mt-4 border-t border-line">
+              {STORY_MILESTONES.map((milestone) => (
                 <div
-                  key={group.title}
-                  className="border-b border-line py-4"
+                  key={milestone.phase}
+                  className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4 border-b border-line py-5 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:gap-x-6"
                 >
-                  <dt className="text-[14px] font-medium text-ink">
-                    {group.title}
+                  <dt className="pt-0.5 text-[11px] font-medium uppercase tracking-[0.14em] text-muted">
+                    {milestone.phase}
                   </dt>
-                  <dd className="mt-1.5 text-[14px] leading-relaxed text-muted">
-                    {group.items.join(" · ")}
+                  <dd className="text-[16px] leading-[1.7] text-ink sm:text-[17px]">
+                    {milestone.body}
                   </dd>
                 </div>
               ))}
             </dl>
-            <p className="mt-4 text-[13px] leading-relaxed text-muted">
+          </div>
+        </div>
+
+        <div
+          id="skills"
+          className="mt-12 grid scroll-mt-24 grid-cols-1 gap-6 border-t border-line pt-8 lg:mt-14 lg:grid-cols-12 lg:gap-8"
+        >
+          <div className="min-w-0 lg:col-span-3">
+            <h3 className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted">
+              Toolkit
+            </h3>
+            <p className="mt-3 max-w-[32ch] text-[13px] leading-[1.7] text-muted">
               <span className="font-medium text-ink">
                 Working with teams
-              </span>{" "}
-              · {PRACTICES.join(" · ")}
+              </span>
+              <br />
+              {PRACTICES.join(" · ")}
             </p>
           </div>
+          <dl className="grid min-w-0 grid-cols-2 gap-x-4 gap-y-6 sm:gap-x-8 lg:col-span-9 lg:grid-cols-4">
+            {SKILL_GROUPS.map((group) => (
+              <div key={group.title} className="min-w-0">
+                <dt className="text-[13px] font-medium text-ink">
+                  {group.title}
+                </dt>
+                <dd className="mt-1.5 text-[13px] leading-[1.65] text-muted">
+                  {group.items.join(" · ")}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
     </section>

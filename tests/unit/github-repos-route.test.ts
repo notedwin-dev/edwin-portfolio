@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { NextRequest } from "next/server"
 import { GET } from "@/app/api/github/repos/route"
+import { sanitizeDisplayText } from "@/lib/utils"
 
 const originalToken = process.env.GITHUB_TOKEN
 const SUCCESS_CACHE =
@@ -324,5 +325,16 @@ describe("GET /api/github/repos", () => {
     await expect(readJson(failed)).resolves.toEqual({
       error: "Failed to fetch GitHub repositories.",
     })
+  })
+})
+
+describe("sanitizeDisplayText", () => {
+  it("replaces em and en dashes in third-party descriptions", () => {
+    expect(
+      sanitizeDisplayText(
+        "Personal portfolio \u2014 full-stack developer. Active 2021\u20132024.",
+      ),
+    ).toBe("Personal portfolio · full-stack developer. Active 2021-2024.")
+    expect(sanitizeDisplayText("No dashes here.")).toBe("No dashes here.")
   })
 })

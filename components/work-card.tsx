@@ -65,7 +65,7 @@ function WorkMeta({
   meta,
   tone,
 }: {
-  meta: NonNullable<WorkCardData["meta"]>
+  meta: WorkCardData["meta"]
   tone: WorkCardTone
 }) {
   const isInk = tone === "ink"
@@ -73,7 +73,7 @@ function WorkMeta({
   return (
     <dl
       className={cn(
-        "grid grid-cols-1 gap-x-6 gap-y-3 border-t pt-4 sm:grid-cols-2",
+        "grid grid-cols-1 gap-x-6 gap-y-3 border-t pt-4 md:min-h-[8.875rem] lg:grid-cols-2 lg:min-h-[6.6875rem] min-[1200px]:min-h-[5.3125rem]",
         isInk ? "border-line-ink" : "border-line",
       )}
     >
@@ -81,14 +81,14 @@ function WorkMeta({
         <dt
           className={cn(
             "text-[11px] font-medium uppercase tracking-[0.14em]",
-            isInk ? "text-white/55" : "text-muted",
+            isInk ? "text-white/60" : "text-muted",
           )}
         >
           Role
         </dt>
         <dd
           className={cn(
-            "mt-1 text-[14px] leading-relaxed",
+            "mt-1 text-[14px] leading-[1.625]",
             isInk ? "text-white/80" : "text-ink/80",
           )}
         >
@@ -99,14 +99,14 @@ function WorkMeta({
         <dt
           className={cn(
             "text-[11px] font-medium uppercase tracking-[0.14em]",
-            isInk ? "text-white/55" : "text-muted",
+            isInk ? "text-white/60" : "text-muted",
           )}
         >
           Stack
         </dt>
         <dd
           className={cn(
-            "mt-1 text-[14px] leading-relaxed",
+            "mt-1 break-words text-[14px] leading-[1.625]",
             isInk ? "text-white/80" : "text-ink/80",
           )}
         >
@@ -149,14 +149,14 @@ function ActionLink({
   )
   const className = isPrimary
     ? cn(
-        "inline-flex min-h-11 items-center gap-2 rounded-control border px-4 text-[14px] font-medium transition-colors",
+        "inline-flex min-h-11 items-center gap-2 rounded-control border px-3 text-[14px] font-medium transition-colors sm:px-4",
         isInk
           ? "border-white/25 text-white hover:border-white hover:bg-white hover:text-ink"
           : "border-ink/25 text-ink hover:border-ink hover:bg-ink hover:text-white",
       )
     : cn(
         "inline-flex min-h-11 items-center gap-1.5 rounded-control text-[14px] font-medium transition-colors",
-        isInk ? "text-white/70 hover:text-white" : "text-muted hover:text-ink",
+        isInk ? "text-white/75 hover:text-white" : "text-muted hover:text-ink",
       )
 
   return action.external ? (
@@ -178,9 +178,11 @@ function ActionLink({
 }
 
 /**
- * Editorial gallery card used by the homepage Selected Work section (ink tone)
- * and the /projects index (paper tone). The title carries a stretched link over
- * the plate and copy; secondary actions sit above it in the stacking order.
+ * Equal-weight gallery card used by the homepage Selected Work section (ink
+ * tone) and the /projects index (paper tone). Every card shares the same
+ * 16:10 plate, status, title, description, role/stack and action anatomy; the
+ * stretched title link covers the whole card and secondary actions sit above
+ * it in the stacking order.
  */
 export function WorkCard({
   card,
@@ -196,178 +198,99 @@ export function WorkCard({
     throw new Error(`Missing primary action for work card: ${card.id}`)
   }
 
-  const statusRow = (
-    <p
-      className={cn(
-        "flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium uppercase leading-relaxed tracking-[0.12em]",
-        isInk ? "text-white/70" : "text-muted",
-      )}
-    >
-      <span
-        aria-hidden="true"
-        className={cn("tabular-nums", isInk ? "text-white/55" : "text-muted")}
-      >
-        {card.index}
-      </span>
-      <StatusMark kind={card.status.kind} tone={tone} />
-      <span>{card.status.label}</span>
-    </p>
-  )
-
-  const titleSize =
-    card.tier === "lead"
-      ? "text-[32px] leading-[1.02] tracking-[-0.025em] sm:text-[38px] lg:text-[44px]"
-      : card.tier === "archive"
-        ? "text-[28px] leading-[1.05] tracking-[-0.02em] sm:text-[32px] lg:text-[34px]"
-        : card.tier === "compact"
-          ? "text-[24px] leading-[1.08] tracking-[-0.02em]"
-          : "text-[26px] leading-[1.06] tracking-[-0.02em] sm:text-[30px] lg:text-[32px]"
-
-  const titleLinkClass =
-    "rounded-control after:absolute after:inset-0 after:z-0 focus-visible:outline-offset-4"
-
-  const title = (
-    <h3
-      className={cn(
-        "font-display font-normal group-hover:underline group-focus-within:underline underline-offset-[6px] decoration-1",
-        titleSize,
-        isInk
-          ? "text-white decoration-accent-ink/80"
-          : "text-ink decoration-accent/70",
-      )}
-    >
-      {primary.external ? (
-        <a
-          href={primary.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={titleLinkClass}
-        >
-          {card.title}
-          <span className="sr-only"> (opens in new tab)</span>
-        </a>
-      ) : (
-        <Link href={primary.href} className={titleLinkClass}>
-          {card.title}
-        </Link>
-      )}
-    </h3>
-  )
-
-  const deck = (
-    <p
-      className={cn(
-        "mt-3 max-w-[50ch] leading-relaxed",
-        isInk ? "text-white/70" : "text-muted",
-        card.tier === "compact"
-          ? "text-[15px] sm:text-base"
-          : "text-[15px] sm:text-base lg:text-[17px]",
-      )}
-    >
-      {card.deck}
-    </p>
-  )
-
-  const actions = (
-    <div className="relative z-10 flex flex-wrap items-center gap-x-5 gap-y-2">
-      <ActionLink
-        action={primary}
-        cardTitle={card.title}
-        tone={tone}
-        variant="primary"
-      />
-      {secondary ? (
-        <ActionLink
-          action={secondary}
-          cardTitle={card.title}
-          tone={tone}
-          variant="secondary"
-        />
-      ) : null}
-    </div>
-  )
-
-  const matteHover = cn(
-    "transition-[box-shadow] duration-300",
-    isInk
-      ? "group-hover:ring-accent-ink/70 group-focus-within:ring-accent-ink/70"
-      : "group-hover:ring-accent/50 group-focus-within:ring-accent/50",
-  )
-
-  if (card.tier === "archive") {
-    return (
-      <article
-        className={cn(
-          "work-card group relative min-w-0 scroll-mt-24 rounded-plate p-6 lg:p-8",
-          isInk ? "bg-ink-2 text-white" : "bg-stone text-ink",
-        )}
-      >
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-          <div className="min-w-0 lg:col-span-4">
-            {statusRow}
-            <div className="mt-4">{title}</div>
-            {deck}
-            <div className="mt-6">{actions}</div>
-          </div>
-          <div className="pointer-events-none min-w-0 lg:col-span-8">
-            <ProjectPlate
-              asset={asset}
-              sizes={sizes}
-              tone={tone}
-              matteClassName={matteHover}
-            />
-          </div>
-        </div>
-      </article>
-    )
-  }
-
-  if (card.tier === "lead") {
-    return (
-      <article className="work-card group relative min-w-0">
-        <ProjectPlate
-          asset={asset}
-          sizes={sizes}
-          tone={tone}
-          priority={priority}
-          matteClassName={matteHover}
-        />
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:mt-7 lg:grid-cols-12 lg:items-end lg:gap-8">
-          <div className="min-w-0 lg:col-span-7">
-            {statusRow}
-            <div className="mt-4">{title}</div>
-            {deck}
-          </div>
-          <div className="min-w-0 lg:col-span-5">
-            {card.meta ? <WorkMeta meta={card.meta} tone={tone} /> : null}
-            <div className={card.meta ? "mt-5" : undefined}>{actions}</div>
-          </div>
-        </div>
-      </article>
-    )
-  }
-
   return (
-    <article className="work-card group relative min-w-0">
+    <article
+      data-work-card={card.id}
+      className="work-card group relative grid min-w-0 grid-rows-[repeat(5,auto)] md:row-span-5 md:h-full md:grid-rows-subgrid"
+    >
       <ProjectPlate
         asset={asset}
         sizes={sizes}
         tone={tone}
         priority={priority}
-        matteClassName={matteHover}
+        matteClassName={cn(
+          isInk
+            ? "group-hover:ring-accent-ink/70 group-focus-within:ring-accent-ink/70"
+            : "group-hover:ring-accent/50 group-focus-within:ring-accent/50",
+        )}
       />
-      <div className={card.tier === "compact" ? "mt-5" : "mt-5 lg:mt-6"}>
-        {statusRow}
-        <div className="mt-3">{title}</div>
-        {deck}
-        {card.meta ? (
-          <div className="mt-5">
-            <WorkMeta meta={card.meta} tone={tone} />
-          </div>
+      <div className="pt-5">
+        <p
+          className={cn(
+            "flex min-h-[1.5rem] flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-medium uppercase leading-relaxed tracking-[0.08em] lg:text-xs lg:tracking-[0.12em]",
+            isInk ? "text-white/75" : "text-muted",
+          )}
+        >
+          <span
+            aria-hidden="true"
+            className={cn(
+              "tabular-nums",
+              isInk ? "text-white/55" : "text-muted",
+            )}
+          >
+            {card.index}
+          </span>
+          <StatusMark kind={card.status.kind} tone={tone} />
+          <span>{card.status.label}</span>
+        </p>
+
+        <h3
+          className={cn(
+            "mt-3 font-display text-[28px] font-normal leading-[1.08] tracking-[-0.02em] underline-offset-[6px] decoration-1 group-hover:underline group-focus-within:underline sm:text-[30px] lg:text-[32px]",
+            isInk
+              ? "text-white decoration-accent-ink/80"
+              : "text-ink decoration-accent/70",
+          )}
+        >
+          {primary.external ? (
+            <a
+              href={primary.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-control after:absolute after:inset-0 after:z-0 focus-visible:outline-offset-4"
+            >
+              {card.title}
+              <span className="sr-only"> (opens in new tab)</span>
+            </a>
+          ) : (
+            <Link
+              href={primary.href}
+              className="rounded-control after:absolute after:inset-0 after:z-0 focus-visible:outline-offset-4"
+            >
+              {card.title}
+            </Link>
+          )}
+        </h3>
+      </div>
+
+      <p
+        className={cn(
+          "mt-3 max-w-[60ch] text-[15px] leading-[1.6] sm:text-base md:min-h-[6rem] lg:min-h-[4.5rem] xl:min-h-[3rem]",
+          isInk ? "text-white/70" : "text-muted",
+        )}
+      >
+        {card.deck}
+      </p>
+
+      <div className="mt-5">
+        <WorkMeta meta={card.meta} tone={tone} />
+      </div>
+
+      <div className="relative z-10 flex flex-wrap items-center gap-x-3 gap-y-2 self-end pt-5 sm:gap-x-5">
+        <ActionLink
+          action={primary}
+          cardTitle={card.title}
+          tone={tone}
+          variant="primary"
+        />
+        {secondary ? (
+          <ActionLink
+            action={secondary}
+            cardTitle={card.title}
+            tone={tone}
+            variant="secondary"
+          />
         ) : null}
-        <div className={card.tier === "compact" ? "mt-4" : "mt-5"}>
-          {actions}
-        </div>
       </div>
     </article>
   )

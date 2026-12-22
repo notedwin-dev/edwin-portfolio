@@ -1,64 +1,45 @@
 import { describe, expect, it } from "vitest"
-import { getCaseStudy } from "@/lib/case-studies"
+import { caseStudies, getCaseStudy } from "@/lib/case-studies"
 import { communityProjects, featuredProjects } from "@/lib/featured-projects"
 import { getProjectMedia, isProjectMediaKey } from "@/lib/project-media"
+import { SITE_URL } from "@/lib/site"
 import {
   getWorkCard,
   workCards,
-  type WorkCard as WorkCardData,
+  type WorkCardId,
 } from "@/lib/work-cards"
 
-const EXPECTED_ORDER = [
-  "zenfinance",
-  "aimis",
-  "sudu-ai",
-  "miss-valentina",
-  "devoverflow",
-  "apspace",
-] as const
-
-const EXPECTED_STATUS: Record<
-  WorkCardData["id"],
-  { label: string; kind: WorkCardData["status"]["kind"] }
-> = {
-  zenfinance: { label: "Live app · Code is public", kind: "live" },
-  aimis: { label: "Live demo · Code is public", kind: "live" },
-  "sudu-ai": { label: "Company work · Code is private", kind: "private" },
-  "miss-valentina": {
-    label: "Archived, offline · Code is private",
-    kind: "archived",
-  },
-  devoverflow: { label: "No live demo · Code is public", kind: "repo" },
-  apspace: { label: "Self-hosted · Code is public", kind: "repo" },
-}
+const ALL_PROJECTS = [...featuredProjects, ...communityProjects]
+const OPEN_SOURCE_PROJECTS = ALL_PROJECTS.filter(
+  (project) => !caseStudies.some((study) => study.slug === project.id),
+)
+const AUTHORITATIVE_ORDER = [
+  ...caseStudies.map((study) => study.slug),
+  ...OPEN_SOURCE_PROJECTS.map((project) => project.id),
+]
 
 describe("work-cards gallery contract", () => {
-  it("keeps the curated order, tiers and aria-hidden indexes", () => {
-    expect(workCards.map((card) => card.id)).toEqual(EXPECTED_ORDER)
-    expect(workCards.map((card) => card.tier)).toEqual([
-      "lead",
-      "feature",
-      "feature",
-      "archive",
-      "compact",
-      "compact",
-    ])
-    expect(workCards.map((card) => card.group)).toEqual([
-      "case-study",
-      "case-study",
-      "case-study",
-      "case-study",
-      "open-source",
-      "open-source",
-    ])
-    expect(workCards.map((card) => card.index)).toEqual([
-      "01",
-      "02",
-      "03",
-      "04",
-      "05",
-      "06",
-    ])
+  it("follows authoritative order and derives indexes and tiers", () => {
+    expect(workCards.map((card) => card.id)).toEqual(AUTHORITATIVE_ORDER)
+    expect(workCards.map((card) => card.index)).toEqual(
+      workCards.map((_, index) => String(index + 1).padStart(2, "0")),
+    )
+
+    const caseStudyCards = workCards.filter(
+      (card) => card.group === "case-study",
+    )
+    const openSourceCards = workCards.filter(
+      (card) => card.group === "open-source",
+    )
+
+    expect(caseStudyCards).toHaveLength(caseStudies.length)
+    expect(openSourceCards).toHaveLength(OPEN_SOURCE_PROJECTS.length)
+    expect(caseStudyCards[0]?.tier).toBe("lead")
+    expect(caseStudyCards[caseStudyCards.length - 1]?.tier).toBe("archive")
+    expect(caseStudyCards.slice(1, -1).every((card) => card.tier === "feature")).toBe(
+      true,
+    )
+    expect(openSourceCards.every((card) => card.tier === "compact")).toBe(true)
   })
 
   it("every card maps to an existing manifest cover", () => {
@@ -73,25 +54,58 @@ describe("work-cards gallery contract", () => {
     }
   })
 
-  it("uses concise, factual status labels and kinds", () => {
+  it("derives status kinds and labels from authoritative project facts", () => {
     for (const card of workCards) {
-      expect(card.status).toEqual(EXPECTED_STATUS[card.id])
+      const study = getCaseStudy(card.id)
+
+      if (study) {
+        const expectedKind =
+          study.statusTone === "public"
+            ? "live"
+            : study.statusTone === "archived"
+              ? "archived"
+              : "private"
+        const expectedCode = study.sourceLabel
+          .trim()
+          .toLowerCase()
+          .startsWith("public")
+          ? "Code is public"
+          : "Code is private"
+
+        expect(card.status.kind).toBe(expectedKind)
+        expect(card.status.label).toContain(expectedCode)
+
+        if (expectedKind === "archived") {
+          expect(card.status.label).toMatch(/^Archived, offline/)
+        } else if (expectedKind === "live") {
+          expect(card.status.label).toMatch(/^Live (app|demo)/)
+        } else {
+          expect(card.status.label).toMatch(/^(Company work|Private work)/)
+        }
+      } else {
+        const project = ALL_PROJECTS.find((entry) => entry.id === card.id)
+        expect(project).toBeDefined()
+        expect(card.status.kind).toBe("repo")
+        expect(card.status.label).toContain("Code is public")
+        if (/self-hosted/i.test(project?.status.label ?? "")) {
+          expect(card.status.label).toMatch(/^Self-hosted/)
+        } else {
+          expect(card.status.label).toMatch(/^No live demo/)
+        }
+      }
+
       expect(card.status.label).not.toMatch(/undefined|null/i)
     }
   })
 
-  it("role/stack metadata appears only on lead and feature cards", () => {
+  it("gives every gallery card role and stack metadata", () => {
     for (const card of workCards) {
-      if (card.tier === "lead" || card.tier === "feature") {
-        expect(card.meta?.role).toBeTruthy()
-        expect(card.meta?.stack).toBeTruthy()
-      } else {
-        expect(card.meta).toBeUndefined()
-      }
+      expect(card.meta.role.length).toBeGreaterThan(10)
+      expect(card.meta.stack.length).toBeGreaterThan(10)
     }
   })
 
-  it("matches case-study facts, links and primary internal actions", () => {
+  it("derives case-study titles and actions from case-study links", () => {
     for (const card of workCards.filter(
       (entry) => entry.group === "case-study",
     )) {
@@ -104,51 +118,47 @@ describe("work-cards gallery contract", () => {
       const [primary, secondary] = card.actions
       expect(primary).toEqual({
         label: "Read case study",
-        href: `/projects/${card.id}`,
+        href: `/projects/${study?.slug}`,
         external: false,
       })
 
-      const studyExternalHrefs = (study?.links ?? [])
-        .filter((link) => link.kind === "external")
-        .map((link) => link.href)
+      const productLink = study?.links.find(
+        (link) =>
+          link.kind === "external" &&
+          !/github\.com/i.test(link.href) &&
+          !/resume/i.test(link.href),
+      )
 
-      if (secondary) {
-        expect(secondary.external).toBe(true)
-        expect(secondary.href).toMatch(/^https:\/\//)
-        expect(studyExternalHrefs).toContain(secondary.href)
+      if (productLink) {
+        expect(secondary).toBeDefined()
+        expect(secondary?.href).toBe(productLink.href)
+        expect(secondary?.external).toBe(true)
+        expect(secondary?.label).toMatch(/^(Live app|Live demo|Official site)$/)
+      } else {
+        expect(secondary).toBeUndefined()
       }
     }
   })
 
-  it("keeps open-source cards to one repo action with no dead demo links", () => {
-    const allProjects = [...featuredProjects, ...communityProjects]
-
+  it("derives open-source titles and single repo actions", () => {
     for (const card of workCards.filter(
       (entry) => entry.group === "open-source",
     )) {
-      const project = allProjects.find((entry) => entry.id === card.id)
+      const project = OPEN_SOURCE_PROJECTS.find(
+        (entry) => entry.id === card.id,
+      )
       expect(project).toBeDefined()
       expect(card.title).toBe(project?.title)
       expect(card.actions).toHaveLength(1)
 
-      const repoHrefs = (project?.links ?? [])
-        .filter((link) => link.kind === "repo")
-        .map((link) => link.href)
-      const [action] = card.actions
-      expect(action.external).toBe(true)
-      expect(repoHrefs).toContain(action.href)
-      expect(action.label).toBe("Source on GitHub")
+      const repoLink = project?.links.find((link) => link.kind === "repo")
+      expect(repoLink).toBeDefined()
+      expect(card.actions[0]).toEqual({
+        label: "Source on GitHub",
+        href: repoLink?.href,
+        external: true,
+      })
     }
-
-    const devoverflow = getWorkCard("devoverflow")
-    expect(devoverflow.actions.map((action) => action.href)).toEqual([
-      "https://github.com/notedwin-dev/dev_overflow_nextjs13",
-    ])
-
-    const apspace = getWorkCard("apspace")
-    expect(apspace.actions.map((action) => action.href)).toEqual([
-      "https://github.com/notedwin-dev/ApSpace-Discord-Bot",
-    ])
   })
 
   it("uses canonical external domains and no legacy or local URLs", () => {
@@ -164,25 +174,39 @@ describe("work-cards gallery contract", () => {
     expect(hrefs).not.toContain("https://sudu.ai")
     expect(hrefs).toContain("https://finance.notedwin.dev")
     expect(hrefs).toContain("https://aimis.notedwin.dev")
+
+    for (const card of workCards.filter(
+      (entry) => entry.group === "case-study",
+    )) {
+      const primary = card.actions[0]
+      expect(primary?.external).toBe(false)
+      expect(primary?.href.startsWith("/projects/")).toBe(true)
+      expect(primary?.href).not.toMatch(/^https?:\/\//)
+      expect(primary?.href).not.toContain(SITE_URL)
+    }
   })
 
-  it("keeps the archive card internal-only", () => {
-    const archive = getWorkCard("miss-valentina")
-    expect(archive.actions).toEqual([
-      {
-        label: "Read case study",
-        href: "/projects/miss-valentina",
-        external: false,
-      },
-    ])
+  it("keeps visible card copy free of en and em dashes", () => {
+    const copy = workCards
+      .flatMap((card) => [
+        card.title,
+        card.status.label,
+        card.deck,
+        card.meta.role,
+        card.meta.stack,
+        ...card.actions.map((action) => action.label),
+      ])
+      .join("\n")
+
+    expect(copy).not.toMatch(/[\u2013\u2014]/)
   })
 
-  it("looks up cards by id and rejects unknown ids", () => {
+  it("looks up cards by literal id and rejects unknown ids", () => {
     for (const card of workCards) {
-      expect(getWorkCard(card.id)).toBe(card)
+      expect(getWorkCard(card.id as WorkCardId)).toBe(card)
     }
     expect(() =>
-      getWorkCard("unknown" as unknown as WorkCardData["id"]),
+      getWorkCard("unknown" as unknown as WorkCardId),
     ).toThrow("Missing work card")
   })
 })

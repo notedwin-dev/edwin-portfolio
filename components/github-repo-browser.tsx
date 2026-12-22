@@ -11,7 +11,7 @@ import {
   Star,
 } from "lucide-react";
 import { GITHUB_PROFILE_URL } from "@/lib/case-studies";
-import { cn } from "@/lib/utils";
+import { cn, sanitizeDisplayText } from "@/lib/utils";
 
 interface GitHubRepo {
   id: number;
@@ -386,7 +386,9 @@ export function GitHubRepoBrowser() {
                       )}
                     </div>
                     <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
-                      {repo.description || "No description provided."}
+                      {sanitizeDisplayText(
+                        repo.description || "No description provided.",
+                      )}
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
                       {repo.language && (

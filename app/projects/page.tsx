@@ -16,6 +16,7 @@ import {
   GITHUB_PROFILE_URL,
 } from "@/lib/case-studies"
 import { PERSON_ID, SITE_NAME, SITE_URL } from "@/lib/site"
+import { workCards } from "@/lib/work-cards"
 
 const CONTACT_EMAIL = "hi@notedwin.dev"
 
@@ -26,6 +27,14 @@ const STUDY_NAME_LIST = new Intl.ListFormat("en", {
   type: "conjunction",
 }).format(caseStudies.map((study) => study.name))
 const PROJECTS_DESCRIPTION = `Projects and case studies by Edwin Ng (NotEdwin): ${STUDY_NAME_LIST}. Each one covers the problem, what I built and where to find the code.`
+
+const CASE_STUDY_CARD_COUNT = workCards.filter(
+  (card) => card.group === "case-study",
+).length
+const OPEN_SOURCE_CARD_COUNT = workCards.filter(
+  (card) => card.group === "open-source",
+).length
+const PROJECTS_INTRO = `${CASE_STUDY_CARD_COUNT} case studies and ${OPEN_SOURCE_CARD_COUNT} open-source projects. Each story covers the problem, what I built and where to find the code.`
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -192,7 +201,7 @@ export default function ProjectsPage() {
             </ol>
           </nav>
 
-          <header className="border-b border-line pb-8 sm:pb-10">
+          <header className="pb-3">
             <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted">
               Selected work by Edwin Ng
             </p>
@@ -200,8 +209,7 @@ export default function ProjectsPage() {
               Projects &amp; case studies
             </h1>
             <p className="mt-4 max-w-[56ch] text-[17px] leading-relaxed text-muted">
-              Four case studies and two open-source projects. Each story covers
-              the problem, what I built and where to find the code.
+              {PROJECTS_INTRO}
             </p>
             <p className="mt-3 text-[13px] leading-relaxed text-muted">
               {caseStudies.length} case studies
@@ -276,7 +284,7 @@ export default function ProjectsPage() {
               <div className="flex flex-wrap items-center gap-x-5 gap-y-3 lg:col-span-5 lg:justify-end">
                 <Link
                   href="/#contact"
-                  className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-control bg-white px-5 text-[14px] font-medium text-ink transition-colors hover:bg-accent-ink"
+                  className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-control bg-surface px-5 text-[14px] font-medium text-ink transition-colors hover:bg-stone"
                 >
                   Contact form
                   <ArrowRight

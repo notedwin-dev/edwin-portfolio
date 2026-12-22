@@ -95,10 +95,21 @@
     outline-color: #ffffff !important;
   }
 
-  /* Light surfaces nested inside a dark band keep the accent focus ring for
-     contrast against their light background. */
-  [data-ink-section] :is(.bg-surface, .bg-canvas)
-    :is(a, button, [role="button"], summary, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
+  /* Light surfaces inside a dark band keep the accent focus ring for
+     contrast against their light background. This covers descendants of
+     light panels plus white-filled controls and hover-filled buttons. */
+  [data-ink-section]
+    :is(.bg-surface, .bg-canvas, .bg-white)
+    :is(a, button, [role="button"], summary, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible,
+  [data-ink-section]
+    :is(a, button, [role="button"], summary, input, select, textarea, [tabindex]:not([tabindex="-1"])):is(
+      .bg-surface,
+      .bg-canvas,
+      .bg-white,
+      .hover\:bg-white:hover,
+      .hover\:bg-surface:hover,
+      .focus\:bg-white:focus
+    ):focus-visible {
     outline-color: #2c4bdb !important;
   }
 }

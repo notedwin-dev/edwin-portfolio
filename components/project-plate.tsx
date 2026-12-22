@@ -27,14 +27,13 @@ export function ProjectPlate({
 }: ProjectPlateProps) {
   const caption = asset.caption.trim()
   const credit = asset.credit?.trim()
-  const fullCaption = [caption, credit].filter(Boolean).join(" · ")
   const isInk = tone === "ink"
 
   return (
     <figure className={cn("m-0 flex min-w-0 flex-col gap-2.5", className)}>
       <div
         className={cn(
-          "rounded-plate bg-ink-3 p-2.5 ring-1 lg:p-3",
+          "rounded-plate bg-ink-3 p-2.5 ring-1 transition-[box-shadow] duration-300 lg:p-3",
           isInk ? "ring-white/10" : "ring-ink/10",
           matteClassName,
         )}
@@ -55,9 +54,8 @@ export function ProjectPlate({
       </div>
       {caption || credit ? (
         <figcaption
-          title={fullCaption}
           className={cn(
-            "line-clamp-2 min-h-[2.25rem] text-xs leading-[1.5]",
+            "min-h-[2.25rem] break-words text-xs leading-[1.5] md:min-h-[7.875rem] lg:min-h-[5.625rem] min-[1230px]:min-h-[4.5rem]",
             isInk ? "text-white/55" : "text-muted",
           )}
         >

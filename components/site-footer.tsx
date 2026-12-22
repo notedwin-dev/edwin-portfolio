@@ -29,8 +29,8 @@ export function SiteFooter() {
       className="border-t border-line-ink bg-ink text-white"
     >
       <div className="site-container py-12 sm:py-14">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8">
-          <div className="min-w-0 md:col-span-12 lg:col-span-5">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-x-8 md:gap-y-10 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1.5fr)]">
+          <div className="min-w-0 md:col-span-2 lg:col-span-1">
             <Link
               href="/"
               aria-label="Edwin Ng, home"
@@ -48,7 +48,7 @@ export function SiteFooter() {
 
           <nav
             aria-labelledby="footer-explore-heading"
-            className="min-w-0 md:col-span-5 lg:col-span-3"
+            className="min-w-0"
           >
             <h2
               id="footer-explore-heading"
@@ -56,7 +56,7 @@ export function SiteFooter() {
             >
               Explore
             </h2>
-            <ul className="mt-2 flex flex-wrap gap-x-5">
+            <ul className="mt-2 flex flex-wrap gap-x-4">
               {FOOTER_NAV.map((link) => (
                 <li key={link.href}>
                   <Link href={link.href} className={footerLinkClass}>
@@ -81,7 +81,7 @@ export function SiteFooter() {
           <nav
             id="profiles"
             aria-labelledby="footer-elsewhere-heading"
-            className="min-w-0 scroll-mt-24 md:col-span-7 lg:col-span-4"
+            className="min-w-0 scroll-mt-24 lg:justify-self-end"
           >
             <h2
               id="footer-elsewhere-heading"

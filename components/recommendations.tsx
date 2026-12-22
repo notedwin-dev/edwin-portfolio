@@ -35,75 +35,73 @@ export function Recommendations() {
       className="bg-stone"
     >
       <div className="site-container py-20 sm:py-24 lg:py-28">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-8">
-          <div className="min-w-0 lg:col-span-4">
-            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted">
-              04 / Recommendations
-            </p>
-            <h2
-              id="recommendations-heading"
-              className="mt-4 text-[clamp(2.25rem,3.4vw,2.75rem)] font-semibold leading-[0.98] tracking-[-0.03em] text-ink"
+        <div className="min-w-0">
+          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted">
+            04 / Recommendations
+          </p>
+          <h2
+            id="recommendations-heading"
+            className="mt-4 text-[clamp(1.75rem,9vw,3.75rem)] font-semibold leading-[0.98] tracking-[-0.03em] text-ink"
+          >
+            Recommendations
+          </h2>
+        </div>
+
+        <div className="mt-8 grid min-w-0 grid-cols-1 gap-10 md:grid-cols-2 md:grid-rows-[auto_auto] md:gap-x-10 md:gap-y-0 lg:mt-10">
+          {RECOMMENDATIONS.map((recommendation) => (
+            <article
+              key={recommendation.name}
+              className="flex min-w-0 flex-col border-t border-ink/15 pt-6 md:row-span-2 md:grid md:grid-rows-subgrid"
             >
-              Recommendations
-            </h2>
-          </div>
+              <blockquote className="text-[18px] leading-[1.55] text-ink/90 lg:text-[19px]">
+                <p>&ldquo;{recommendation.content}&rdquo;</p>
+              </blockquote>
 
-          <div className="grid min-w-0 grid-cols-1 gap-10 lg:col-span-8 lg:grid-cols-2">
-            {RECOMMENDATIONS.map((recommendation) => (
-              <article
-                key={recommendation.name}
-                className="flex min-w-0 flex-col border-t border-ink/15 pt-6"
-              >
-                <blockquote className="text-[18px] leading-[1.55] text-ink/90 lg:text-[19px]">
-                  <p>&ldquo;{recommendation.content}&rdquo;</p>
-                </blockquote>
-
-                <div className="mt-6 flex items-start gap-3">
-                  <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-control bg-surface ring-1 ring-ink/10">
-                    <Image
-                      src={recommendation.profileImage}
-                      alt=""
-                      width={44}
-                      height={44}
-                      sizes="44px"
-                      quality={85}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="text-[15px] font-medium leading-snug text-ink">
-                      {recommendation.name}
-                    </h3>
-                    <p className="text-[13px] leading-snug text-muted">
-                      {recommendation.title}
-                      {recommendation.company
-                        ? ` at ${recommendation.company}`
-                        : ""}
-                    </p>
-                    <p className="mt-1 text-[12px] leading-relaxed text-muted">
-                      {recommendation.relationship} · {recommendation.date}
-                    </p>
-                    <a
-                      href={recommendation.linkedinUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group mt-1 inline-flex min-h-11 items-center gap-1 rounded-control text-[13px] font-medium text-ink transition-colors hover:text-accent"
-                    >
-                      View LinkedIn profile
-                      <ArrowUpRight
-                        className="h-3.5 w-3.5 shrink-0 transition-transform motion-safe:group-hover:translate-x-[3px]"
-                        aria-hidden="true"
-                      />
-                      <span className="sr-only">
-                        {" "}
-                        for {recommendation.name} (opens in new tab)
-                      </span>
-                    </a>
-                  </div>
+              <div className="mt-6 flex items-start gap-3">
+                <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-control bg-surface ring-1 ring-ink/10">
+                  <Image
+                    src={recommendation.profileImage}
+                    alt=""
+                    width={44}
+                    height={44}
+                    sizes="44px"
+                    quality={85}
+                    className="h-full w-full object-cover"
+                  />
                 </div>
-              </article>
-            ))}
-          </div>
+                <div className="min-w-0">
+                  <h3 className="text-[15px] font-medium leading-snug text-ink">
+                    {recommendation.name}
+                  </h3>
+                  <p className="text-[13px] leading-snug text-muted">
+                    {recommendation.title}
+                    {recommendation.company
+                      ? ` at ${recommendation.company}`
+                      : ""}
+                  </p>
+                  <p className="mt-1 text-[12px] leading-relaxed text-muted">
+                    {recommendation.relationship} · {recommendation.date}
+                  </p>
+                  <a
+                    href={recommendation.linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group mt-1 inline-flex min-h-11 items-center gap-1 rounded-control text-[13px] font-medium text-ink transition-colors hover:text-accent"
+                  >
+                    View LinkedIn profile
+                    <ArrowUpRight
+                      className="h-3.5 w-3.5 shrink-0 transition-transform motion-safe:group-hover:translate-x-[3px]"
+                      aria-hidden="true"
+                    />
+                    <span className="sr-only">
+                      {" "}
+                      for {recommendation.name} (opens in new tab)
+                    </span>
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>

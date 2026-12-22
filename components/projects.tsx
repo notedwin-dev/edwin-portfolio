@@ -14,7 +14,7 @@ export function Projects() {
       className="scroll-mt-24 bg-ink text-white"
     >
       <div className="site-container pb-20 pt-12 sm:pb-24 sm:pt-14 lg:pb-28">
-        <div className="grid grid-cols-1 gap-6 border-b border-line-ink pb-5 lg:grid-cols-12 lg:items-end lg:gap-8">
+        <div className="grid grid-cols-1 gap-6 pb-3 lg:grid-cols-12 lg:items-end lg:gap-8">
           <div className="min-w-0 lg:col-span-7">
             <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/50">
               01 / Selected work
