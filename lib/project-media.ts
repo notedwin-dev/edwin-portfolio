@@ -76,14 +76,36 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
       src: "/images/projects/zenfinance/cover.webp",
       width: 1440,
       height: 900,
-      alt: "ZenFinance dashboard in local-only mode with a welcome header, a total balance of RM 0.00, an empty My Assets area, and Local Only Mode and Privacy Mode controls in the sidebar.",
+      alt: "ZenFinance dashboard in my live account with the total balance visible and the name, logo, balance and trend for each individual account blurred. The sidebar shows Dashboard, Transactions, Goals & Pots, My Assets and Profile, with Privacy Mode off.",
       caption:
-        "ZenFinance dashboard in local-only mode with empty demo data (finance.notedwin.dev), December 2026.",
+        "ZenFinance dashboard in my live account with individual account details blurred and the total balance visible (finance.notedwin.dev), December 2026.",
       kind: "screenshot",
       fit: "cover",
       position: "top",
     },
     gallery: [
+      {
+        src: "/images/projects/zenfinance/gallery-assets.webp",
+        width: 1440,
+        height: 900,
+        alt: "ZenFinance My Assets page with a grid of account cards. Each card's logo, account name, balance and trend chart is blurred while the account type labels, page heading and sidebar navigation remain visible.",
+        caption:
+          "ZenFinance My Assets page in my live account with individual account details blurred (finance.notedwin.dev), December 2026.",
+        kind: "screenshot",
+        fit: "cover",
+        position: "top",
+      },
+      {
+        src: "/images/projects/zenfinance/gallery-goals.webp",
+        width: 1440,
+        height: 900,
+        alt: "ZenFinance Limits and Goals page with the Financial Goals tab selected and two goal cards. Goal names, linked accounts, amounts and progress are blurred while the sidebar navigation and tabs remain visible.",
+        caption:
+          "ZenFinance Financial Goals view in my live account with goal details blurred (finance.notedwin.dev), December 2026.",
+        kind: "screenshot",
+        fit: "cover",
+        position: "top",
+      },
       {
         src: "/images/projects/zenfinance/gallery-landing.webp",
         width: 1440,

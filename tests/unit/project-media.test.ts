@@ -63,6 +63,16 @@ const EXPECTED_GALLERIES: Record<
 > = {
   zenfinance: [
     {
+      src: "/images/projects/zenfinance/gallery-assets.webp",
+      width: 1440,
+      height: 900,
+    },
+    {
+      src: "/images/projects/zenfinance/gallery-goals.webp",
+      width: 1440,
+      height: 900,
+    },
+    {
       src: "/images/projects/zenfinance/gallery-landing.webp",
       width: 1440,
       height: 900,
@@ -479,9 +489,54 @@ describe("project media manifest", () => {
 
   it("describes project provenance truthfully", () => {
     const zenfinance = PROJECT_MEDIA.zenfinance.cover
-    expect(zenfinance.alt).toMatch(/local-only|offline/i)
-    expect(zenfinance.caption).toMatch(/local-only|offline/i)
+    expect(zenfinance.kind).toBe("screenshot")
+    expect(zenfinance.alt).toMatch(/live account/i)
+    expect(zenfinance.alt).toMatch(/total balance/i)
+    expect(zenfinance.alt).toMatch(/blurred/i)
+    expect(zenfinance.alt).toMatch(/Privacy Mode off/i)
+    expect(zenfinance.caption).toMatch(/live account/i)
+    expect(zenfinance.caption).toMatch(/blurred/i)
+    expect(zenfinance.caption).toMatch(/total balance/i)
     expect(zenfinance.caption).toContain("finance.notedwin.dev")
+    expect(zenfinance.caption).toMatch(/December 2026/)
+
+    const zenfinanceCopy = JSON.stringify(PROJECT_MEDIA.zenfinance)
+    expect(zenfinanceCopy).not.toMatch(/local-only|offline|empty demo/i)
+    expect(zenfinanceCopy).not.toMatch(
+      /\b(?:CIMB|StashAway|ShopeePay|MOOMOO|Ryt Bank|GX Bank|Touch 'n Go|PTPTN)\b/
+    )
+    expect(zenfinanceCopy).not.toMatch(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/)
+
+    const zenfinanceCoverPath = publicPath(zenfinance.src)
+    const zenfinanceCoverSize = statSync(zenfinanceCoverPath).size
+    expect(zenfinanceCoverSize).toBeGreaterThan(1000)
+    expect(zenfinanceCoverSize).toBeLessThan(300 * 1024)
+
+    const zenfinanceGallery = PROJECT_MEDIA.zenfinance.gallery ?? []
+    expect(zenfinanceGallery).toHaveLength(3)
+    const assetsShot = zenfinanceGallery.find((asset) =>
+      asset.src.includes("gallery-assets")
+    )
+    expect(assetsShot?.kind).toBe("screenshot")
+    expect(assetsShot?.alt).toMatch(/My Assets/i)
+    expect(assetsShot?.alt).toMatch(/blurred/i)
+    expect(assetsShot?.caption).toMatch(/live account/i)
+    expect(assetsShot?.caption).toMatch(/blurred/i)
+
+    const goalsShot = zenfinanceGallery.find((asset) =>
+      asset.src.includes("gallery-goals")
+    )
+    expect(goalsShot?.kind).toBe("screenshot")
+    expect(goalsShot?.alt).toMatch(/Financial Goals/i)
+    expect(goalsShot?.alt).toMatch(/blurred/i)
+    expect(goalsShot?.caption).toMatch(/live account/i)
+    expect(goalsShot?.caption).toMatch(/blurred/i)
+
+    const landingShot = zenfinanceGallery.find((asset) =>
+      asset.src.includes("gallery-landing")
+    )
+    expect(landingShot?.kind).toBe("screenshot")
+    expect(landingShot?.caption).toContain("finance.notedwin.dev")
 
     const aimisAssets = [PROJECT_MEDIA.aimis.cover, ...(PROJECT_MEDIA.aimis.gallery ?? [])]
     for (const asset of aimisAssets) {
