@@ -30,8 +30,8 @@ const EXPECTED_COVERS: Record<
   },
   aimis: {
     src: "/images/projects/aimis/cover.webp",
-    width: 1440,
-    height: 900,
+    width: 1600,
+    height: 1000,
   },
   "sudu-ai": {
     src: "/images/projects/sudu-ai/cover.webp",
@@ -311,6 +311,18 @@ describe("project media manifest", () => {
     expect(zenfinance.caption).toMatch(/local-only|offline/i)
     expect(zenfinance.caption).toContain("finance.notedwin.dev")
 
+    const aimisCover = PROJECT_MEDIA.aimis.cover
+    expect(aimisCover.kind).toBe("screenshot")
+    expect(aimisCover.alt).toMatch(/AIMIS public landing page/i)
+    expect(aimisCover.alt).toMatch(/Sign in/i)
+    expect(aimisCover.alt).toMatch(/Create account/i)
+    expect(aimisCover.caption).toMatch(/public landing page/i)
+    expect(aimisCover.caption).toMatch(/pre-sign-in hero/i)
+    expect(aimisCover.caption).toMatch(/interview room requires an account/i)
+    expect(aimisCover.caption).not.toMatch(/live interview|question UI|interview room screenshot/i)
+    expect(aimisCover.credit).toMatch(/public landing page/i)
+    expect(aimisCover.credit).toMatch(/site's own assets/i)
+
     const aimisGallery = PROJECT_MEDIA.aimis.gallery ?? []
     const aimisIllustration = aimisGallery.find((asset) =>
       asset.src.includes("gallery-illustration")
@@ -319,22 +331,43 @@ describe("project media manifest", () => {
     expect(aimisIllustration?.kind).toBe("illustration")
     expect(aimisIllustration?.caption).toMatch(/official.*illustration/i)
 
-    const suduGallery = PROJECT_MEDIA["sudu-ai"].gallery ?? []
+    const suduMedia = PROJECT_MEDIA["sudu-ai"]
+    const suduCover = suduMedia.cover
+    expect(suduCover.kind).toBe("screenshot")
+    expect(suduCover.alt).toMatch(/local demo state/i)
+    expect(suduCover.alt).toMatch(/18 Dec 2024/)
+    expect(suduCover.caption).toMatch(/sanitized local demo capture/i)
+    expect(suduCover.caption).toMatch(/demo\/template data/i)
+    expect(suduCover.caption).toMatch(/not live customer data/i)
+    expect(suduCover.caption).toMatch(/December 2024/)
+
+    const suduGallery = suduMedia.gallery ?? []
     const formPage = suduGallery.find((asset) =>
       asset.src.includes("gallery-form-page")
     )
     expect(formPage).toBeDefined()
+    expect(formPage?.kind).toBe("screenshot")
     expect(formPage?.alt).toMatch(/standardized/i)
+    expect(formPage?.alt).toMatch(/2024-12-18/)
     expect(formPage?.caption).toMatch(/standardized/i)
+    expect(formPage?.caption).toMatch(/sanitized local demo capture/i)
 
     const formLayoutCreate = suduGallery.find((asset) =>
       asset.src.includes("gallery-form-layout-create")
     )
     expect(formLayoutCreate).toBeDefined()
+    expect(formLayoutCreate?.kind).toBe("screenshot")
+    expect(formLayoutCreate?.alt).toMatch(/2024-12-18/)
     expect(formLayoutCreate?.caption).toMatch(/FormPageLayout/)
-    expect(PROJECT_MEDIA["sudu-ai"].cover.caption).toMatch(
-      /demo\/template data/i
-    )
+    expect(formLayoutCreate?.caption).toMatch(/sanitized local demo capture/i)
+
+    for (const asset of [suduCover, ...suduGallery]) {
+      expect(`${asset.alt} ${asset.caption}`).not.toMatch(/\b2026\b/)
+      expect(`${asset.alt} ${asset.caption}`).not.toMatch(/A Serious Company/)
+      expect(`${asset.alt} ${asset.caption}`).not.toMatch(
+        /[A-Za-z]:\\|\/src\/|\.tsx?\b|localhost|127\.0\.0\.1/i
+      )
+    }
 
     const missValentina = PROJECT_MEDIA["miss-valentina"].cover
     expect(missValentina.kind).toBe("legacy")
@@ -344,6 +377,18 @@ describe("project media manifest", () => {
     const devoverflow = PROJECT_MEDIA.devoverflow.cover
     expect(devoverflow.caption).toMatch(/archived/i)
     expect(devoverflow.caption).toMatch(/placeholder/i)
+
+    const apspace = PROJECT_MEDIA.apspace.cover
+    expect(apspace.kind).toBe("screenshot")
+    expect(apspace.alt).toMatch(/\/timetable empty-rooms/)
+    expect(apspace.alt).toMatch(/Thu Jun 12 2025/)
+    expect(apspace.caption).toMatch(/public repository README screenshot/i)
+    expect(apspace.caption).toMatch(/June 2025 timetable data/i)
+    expect(apspace.caption).toMatch(/not live availability/i)
+    expect(apspace.caption).toMatch(/cropped after the Block E/i)
+    expect(apspace.caption).toMatch(/1\.9x/)
+    expect(apspace.credit).toMatch(/public ApSpace-Discord-Bot repository/i)
+    expect(apspace.credit).toMatch(/Edwin Ng/)
   })
 })
 

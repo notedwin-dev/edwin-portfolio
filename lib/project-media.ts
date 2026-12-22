@@ -81,10 +81,13 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
   aimis: {
     cover: {
       src: "/images/projects/aimis/cover.webp",
-      width: 1440,
-      height: 900,
-      alt: "AIMIS public landing page with a centered card reading 'The green room for your next interview.' beside an illustration of a robot at a laptop.",
-      caption: "AIMIS public landing page (aimis.notedwin.dev), December 2026.",
+      width: 1600,
+      height: 1000,
+      alt: "AIMIS public landing page on a dark green-tinted grid with the AIMIS mark above a large card reading 'The green room for your next interview.' with Sign in and Create account buttons, beside a robot-at-laptop illustration with CSS, PHP, HTML, and JS badges.",
+      caption:
+        "AIMIS public landing page (aimis.notedwin.dev), captured live December 2026 at a 1024x640 viewport. Pre-sign-in hero card with the site's robot illustration; the interview room requires an account.",
+      credit:
+        "Public landing page of Edwin Ng's AIMIS final-year project (aimis.notedwin.dev); AIMIS mark, copy, buttons, and robot illustration are the site's own assets.",
       kind: "screenshot",
       fit: "cover",
       position: "top",
@@ -107,8 +110,9 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
       src: "/images/projects/sudu-ai/cover.webp",
       width: 1440,
       height: 900,
-      alt: "SuDu.AI ERP dashboard showing a General Report overview, sidebar modules, and summary cards for products sold, products shipped, and orders processed.",
-      caption: "SuDu.AI ERP dashboard (General Report). Demo/template data.",
+      alt: "SuDu.AI ERP dashboard in a local demo state showing the General Report overview, sidebar modules, a custom date range of 18 Dec 2024 to 18 Jan 2025, and summary cards for 41k products sold, 36k products shipped, and 3.7k orders processed.",
+      caption:
+        "SuDu.AI ERP dashboard (General Report) from a sanitized local demo capture with December 2024 dates; demo/template data, not live customer data.",
       kind: "screenshot",
       fit: "cover",
       position: "top",
@@ -118,9 +122,9 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
         src: "/images/projects/sudu-ai/gallery-form-page.webp",
         width: 1440,
         height: 900,
-        alt: "SuDu.AI New Job Order form with the standardized ERP layout, two-column fields, Production and Materials tabs, and Cancel and Save actions.",
+        alt: "SuDu.AI New Job Order form in a local demo state with the standardized ERP layout, Created Date and Start/End Date of 2024-12-18, two-column fields, Production and Materials tabs, and Cancel and Save actions.",
         caption:
-          "New Job Order form using the standardized ERP form layout.",
+          "New Job Order form using the standardized ERP form layout, from a sanitized local demo capture with December 2024 dates.",
         kind: "screenshot",
         fit: "cover",
         position: "top",
@@ -129,9 +133,9 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
         src: "/images/projects/sudu-ai/gallery-form-layout-create.webp",
         width: 1440,
         height: 900,
-        alt: "SuDu.AI Add User create form with a title and status row, two-column fields, an empty User Roles table, and Cancel and Save actions.",
+        alt: "SuDu.AI Add User create form in a local demo state with a title and status row, Created Date and Last Modified Date of 2024-12-18, two-column fields, an empty User Roles table, and Cancel and Save actions.",
         caption:
-          "Create form built with the reusable FormPageLayout component.",
+          "Create form built with the reusable FormPageLayout component, from a sanitized local demo capture with December 2024 dates.",
         kind: "screenshot",
         fit: "cover",
         position: "top",
@@ -169,9 +173,11 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
       src: "/images/projects/apspace/cover.webp",
       width: 1600,
       height: 1000,
-      alt: "Discord embed from the ApSpace bot replying to /timetable empty-rooms with an empty rooms list grouped by block and floor, centered on a dark background.",
+      alt: "Discord message showing Edwin using the /timetable empty-rooms command and the ApSpace bot replying with 'Empty Rooms from 14:30 to 16:30 on Thu Jun 12 2025', 'Found 37 empty rooms available', and room lists grouped by block and floor, enlarged on a dark presentation card.",
       caption:
-        "ApSpace Discord bot answering /timetable empty-rooms (public README screenshot, June 2025 timetable data).",
+        "ApSpace Discord bot answering /timetable empty-rooms (public repository README screenshot; June 2025 timetable data, not live availability). The authentic reply is cropped after the Block E room lists and enlarged 1.9x on a dark presentation canvas; remaining lists are outside the crop.",
+      credit:
+        "Screenshot from the public ApSpace-Discord-Bot repository by Edwin Ng (notedwin-dev).",
       kind: "screenshot",
       fit: "cover",
       position: "top",
