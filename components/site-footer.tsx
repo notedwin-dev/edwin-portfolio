@@ -24,7 +24,7 @@ const EXTERNAL_PROFILES = [
 ]
 
 const footerLinkClass =
-  "inline-flex min-h-11 items-center rounded-lg text-[15px] text-muted underline-offset-4 transition-colors hover:text-accent hover:underline"
+  "inline-flex min-h-11 min-w-11 items-center rounded-lg text-[15px] text-muted underline decoration-muted/80 decoration-2 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
 
 export function SiteFooter() {
   const currentYear = new Date().getFullYear()

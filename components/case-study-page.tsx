@@ -28,9 +28,8 @@ import {
   type ResourceLink,
 } from "@/lib/case-studies";
 import {
-  PROJECT_MEDIA_KEYS,
   getProjectMedia,
-  type ProjectMediaKey,
+  isProjectMediaKey,
   type ProjectMediaSet,
 } from "@/lib/project-media";
 
@@ -63,10 +62,7 @@ const statusIconClasses: Record<CaseStudy["statusTone"], string> = {
 };
 
 function getStudyMedia(slug: string): ProjectMediaSet | null {
-  if ((PROJECT_MEDIA_KEYS as readonly string[]).includes(slug)) {
-    return getProjectMedia(slug as ProjectMediaKey);
-  }
-  return null;
+  return isProjectMediaKey(slug) ? getProjectMedia(slug) : null;
 }
 
 function formatMetricValue(value: string) {
@@ -102,7 +98,7 @@ function ResourceAnchor({
       "justify-center border border-line bg-surface px-4 py-2.5 text-ink hover:border-ink/25 hover:bg-line/30",
     variant === "quiet" && "justify-center px-3 text-muted hover:text-accent",
     variant === "list" &&
-      "px-0 text-[17px] text-ink underline decoration-line underline-offset-4 hover:text-accent hover:decoration-accent",
+      "px-0 text-[17px] text-ink underline decoration-ink/50 decoration-2 underline-offset-4 hover:text-accent hover:decoration-accent",
     className,
   );
 
@@ -278,7 +274,6 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
     caseStudies.length > 1 && studyIndex >= 0
       ? caseStudies[(studyIndex + 1) % caseStudies.length]
       : undefined;
-  const nextMedia = nextStudy ? getStudyMedia(nextStudy.slug) : null;
 
   const hasLocation = Boolean(study.location);
   const metricCount = study.metrics?.length ?? 0;
@@ -373,7 +368,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                     ))}
                     <Link
                       href="/#contact"
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-[15px] font-medium text-muted transition-colors hover:text-accent sm:justify-start"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-[15px] font-medium text-muted underline decoration-muted/80 decoration-2 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent sm:justify-start"
                     >
                       <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
                       Contact Edwin about this work
@@ -396,11 +391,11 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
           </div>
 
           <div className="site-container mt-10 sm:mt-12">
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-y border-line py-5 sm:py-6 md:grid-cols-4 md:gap-x-8">
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-y border-line py-5 sm:py-6 md:grid-cols-12 md:gap-x-8">
               <div
                 className={cn(
                   "min-w-0 col-span-2",
-                  hasLocation ? "md:col-span-2" : "md:col-span-1",
+                  hasLocation ? "md:col-span-4" : "md:col-span-5",
                 )}
               >
                 <dt className="text-[13px] font-medium leading-snug text-muted">
@@ -410,7 +405,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                   {study.role}
                 </dd>
               </div>
-              <div className="min-w-0 col-span-1">
+              <div className="min-w-0 col-span-1 md:col-span-3">
                 <dt className="text-[13px] font-medium leading-snug text-muted">
                   Dates
                 </dt>
@@ -419,7 +414,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                 </dd>
               </div>
               {study.location && (
-                <div className="min-w-0 col-span-1">
+                <div className="min-w-0 col-span-1 md:col-span-2">
                   <dt className="text-[13px] font-medium leading-snug text-muted">
                     Location
                   </dt>
@@ -432,21 +427,8 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                 className={cn(
                   "min-w-0",
                   hasLocation
-                    ? "col-span-2 md:col-span-2"
-                    : "col-span-1 md:col-span-1",
-                )}
-              >
-                <dt className="text-[13px] font-medium leading-snug text-muted">
-                  Status
-                </dt>
-                <dd className="mt-1.5 text-[15px] leading-relaxed text-ink/85">
-                  {study.statusLabel}
-                </dd>
-              </div>
-              <div
-                className={cn(
-                  "min-w-0 col-span-2",
-                  hasLocation ? "md:col-span-2" : "md:col-span-1",
+                    ? "col-span-2 md:col-span-3"
+                    : "col-span-1 md:col-span-4",
                 )}
               >
                 <dt className="text-[13px] font-medium leading-snug text-muted">
@@ -742,13 +724,6 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                         />
                         {study.statusLabel}
                       </p>
-                      {study.statusTone === "archived" && (
-                        <p className="mt-3 text-[16px] font-medium leading-[1.7] text-ink">
-                          Archived project: the bot is offline and no longer
-                          maintained. The source is private, and there is no
-                          live demo, public repository, or invite link.
-                        </p>
-                      )}
                       {study.status.paragraphs &&
                         study.status.paragraphs.length > 0 && (
                           <div className="mt-3 space-y-4">
@@ -915,67 +890,56 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
           aria-label="More case studies"
           className="site-container mt-16 border-t border-line pt-10 sm:mt-20 sm:pt-12"
         >
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-8">
+          <div
+            className={cn(
+              "grid grid-cols-1 gap-4",
+              previousStudy && nextStudy && "md:grid-cols-2 md:gap-6 lg:gap-8",
+            )}
+          >
             {previousStudy && (
-              <div className="min-w-0 lg:col-span-4">
-                <Link
-                  href={`/projects/${previousStudy.slug}`}
-                  className="group flex min-h-11 flex-col gap-1.5 rounded-lg"
-                >
-                  <span className="flex items-center gap-2 text-[13px] font-medium text-muted">
-                    <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    Previous case study
-                  </span>
-                  <span className="text-[24px] font-semibold leading-tight tracking-[-0.02em] text-ink transition-colors group-hover:text-accent sm:text-[28px]">
-                    {previousStudy.name}
-                  </span>
-                  <span className="line-clamp-2 max-w-[42ch] text-[15px] leading-relaxed text-muted">
-                    {previousStudy.summary}
-                  </span>
-                </Link>
-              </div>
+              <Link
+                href={`/projects/${previousStudy.slug}`}
+                className="group flex min-w-0 flex-col rounded-xl border border-line bg-surface p-5 transition-colors hover:border-ink/25 sm:p-6"
+              >
+                <span className="flex items-center gap-2 text-[13px] font-medium text-muted">
+                  <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  Previous case study
+                </span>
+                <span className="mt-2.5 text-[22px] font-semibold leading-tight tracking-[-0.02em] text-ink transition-colors group-hover:text-accent sm:text-[24px]">
+                  {previousStudy.name}
+                </span>
+                <span className="mt-2 text-[15px] leading-relaxed text-muted">
+                  {previousStudy.summary}
+                </span>
+              </Link>
             )}
 
             {nextStudy && (
-              <div
-                className={cn(
-                  "min-w-0",
-                  previousStudy ? "lg:col-span-8" : "lg:col-span-12",
-                )}
+              <Link
+                href={`/projects/${nextStudy.slug}`}
+                className="group flex min-w-0 flex-col rounded-xl border border-line bg-surface p-5 transition-colors hover:border-ink/25 sm:p-6"
               >
-                <Link
-                  href={`/projects/${nextStudy.slug}`}
-                  className="group block rounded-xl"
-                >
-                  <ProjectMedia
-                    asset={nextMedia?.cover}
-                    aspectRatio="16 / 10"
-                    sizes="(min-width: 1320px) 760px, (min-width: 1024px) 60vw, (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)"
-                    showCaption={false}
-                    className="transition-opacity group-hover:opacity-95"
+                <span className="flex items-center justify-between gap-2 text-[13px] font-medium text-muted">
+                  <span>Next case study</span>
+                  <ArrowRight
+                    className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
+                    aria-hidden="true"
                   />
-                  <span className="mt-4 flex items-center justify-between gap-4 text-[13px] font-medium text-muted">
-                    <span>Next case study</span>
-                    <ArrowRight
-                      className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1 group-hover:text-accent"
-                      aria-hidden="true"
-                    />
-                  </span>
-                  <span className="mt-1.5 block text-[24px] font-semibold leading-tight tracking-[-0.02em] text-ink transition-colors group-hover:text-accent sm:text-[28px]">
-                    {nextStudy.name}
-                  </span>
-                  <span className="mt-1.5 block max-w-[52ch] text-[15px] leading-relaxed text-muted">
-                    {nextStudy.summary}
-                  </span>
-                </Link>
-              </div>
+                </span>
+                <span className="mt-2.5 text-[22px] font-semibold leading-tight tracking-[-0.02em] text-ink transition-colors group-hover:text-accent sm:text-[24px]">
+                  {nextStudy.name}
+                </span>
+                <span className="mt-2 text-[15px] leading-relaxed text-muted">
+                  {nextStudy.summary}
+                </span>
+              </Link>
             )}
           </div>
 
           <div className="mt-10 border-t border-line pt-6 sm:mt-12">
             <Link
               href="/projects"
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg text-[15px] font-medium text-ink transition-colors hover:text-accent"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg text-[15px] font-medium text-ink underline decoration-ink/50 decoration-2 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               All projects

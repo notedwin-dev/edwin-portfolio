@@ -45,7 +45,7 @@ export function SiteHeader() {
   const closeMenu = useCallback((returnFocus = true) => {
     setOpen(false)
     if (returnFocus) {
-      triggerRef.current?.focus()
+      triggerRef.current?.focus({ preventScroll: true })
     }
   }, [])
 
@@ -88,8 +88,24 @@ export function SiteHeader() {
         !element.contains(panel) &&
         !element.contains(trigger),
     )
-    const previousInert = backgroundElements.map((element) => element.inert)
-    backgroundElements.forEach((element) => {
+    // The header stays visible above the dialog, but only its menu trigger
+    // belongs to the modal interaction. Make the logo and desktop navigation
+    // inert too so they cannot be reached while the modal is open.
+    const header = trigger.closest("header")
+    const headerElements = header
+      ? Array.from(header.querySelectorAll<HTMLElement>("a[href], nav")).filter(
+          (element) =>
+            element !== trigger &&
+            !element.contains(trigger) &&
+            !element.contains(panel) &&
+            !panel.contains(element),
+        )
+      : []
+    const inertElements = Array.from(
+      new Set([...backgroundElements, ...headerElements]),
+    )
+    const previousInert = inertElements.map((element) => element.inert)
+    inertElements.forEach((element) => {
       element.inert = true
     })
 
@@ -104,7 +120,7 @@ export function SiteHeader() {
       if (event.key === "Escape") {
         event.preventDefault()
         setOpen(false)
-        trigger.focus()
+        trigger.focus({ preventScroll: true })
         return
       }
 
@@ -133,11 +149,11 @@ export function SiteHeader() {
       if (event.shiftKey) {
         if (activeElement === first || !activeIsInside) {
           event.preventDefault()
-          last.focus()
+          last.focus({ preventScroll: true })
         }
       } else if (activeElement === last || !activeIsInside) {
         event.preventDefault()
-        first.focus()
+        first.focus({ preventScroll: true })
       }
     }
 
@@ -146,7 +162,7 @@ export function SiteHeader() {
     return () => {
       document.removeEventListener("keydown", handleKeyDown)
       document.body.style.overflow = previousBodyOverflow
-      backgroundElements.forEach((element, index) => {
+      inertElements.forEach((element, index) => {
         element.inert = previousInert[index] ?? false
       })
     }
@@ -186,7 +202,7 @@ export function SiteHeader() {
                     "inline-flex min-h-11 items-center rounded-lg px-3 text-[15px] font-medium transition-colors",
                     isActive
                       ? "text-ink underline decoration-accent decoration-2 underline-offset-[6px]"
-                      : "text-muted hover:text-ink",
+                      : "text-muted underline decoration-muted/80 decoration-2 underline-offset-[6px] hover:text-ink hover:decoration-ink/50",
                   )}
                 >
                   {link.label}
@@ -262,7 +278,7 @@ export function SiteHeader() {
                             "flex min-h-12 items-center rounded-lg px-2 text-[17px] font-medium transition-colors",
                             isActive
                               ? "text-ink underline decoration-accent decoration-2 underline-offset-[6px]"
-                              : "text-muted hover:text-ink",
+                              : "text-muted underline decoration-muted/80 decoration-2 underline-offset-4 hover:text-ink hover:decoration-ink/50",
                           )}
                         >
                           {link.label}

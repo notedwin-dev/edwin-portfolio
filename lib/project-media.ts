@@ -18,6 +18,14 @@ export const PROJECT_MEDIA_KEYS = [
 
 export type ProjectMediaKey = (typeof PROJECT_MEDIA_KEYS)[number]
 
+/**
+ * Runtime guard for persisted or route-derived keys. Use this instead of
+ * casting strings with `as ProjectMediaKey`.
+ */
+export function isProjectMediaKey(value: string): value is ProjectMediaKey {
+  return (PROJECT_MEDIA_KEYS as readonly string[]).includes(value)
+}
+
 export type ProjectMediaKind = "screenshot" | "legacy" | "illustration"
 
 export interface ProjectMediaAsset {

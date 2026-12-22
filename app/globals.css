@@ -84,6 +84,20 @@
     outline: 2px solid #2c4bdb !important;
     outline-offset: 2px !important;
   }
+
+  /* Elements placed directly on a dark ink band (for example the contact
+     section) need a light focus ring with at least 3:1 contrast. */
+  [data-ink-section]
+    :is(a, button, [role="button"], summary, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline-color: #ffffff !important;
+  }
+
+  /* Light surfaces nested inside a dark band (the contact form card) keep
+     the accent focus ring for contrast against their light background. */
+  [data-ink-section] .bg-surface
+    :is(a, button, [role="button"], summary, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline-color: #2c4bdb !important;
+  }
 }
 
 @layer components {

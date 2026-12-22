@@ -13,7 +13,6 @@ import {
 
 const schibstedGrotesk = Schibsted_Grotesk({
   subsets: ["latin"],
-  style: ["normal", "italic"],
   display: "swap",
   variable: "--font-schibsted",
 })

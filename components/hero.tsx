@@ -2,13 +2,11 @@ import Image from "next/image"
 import Link from "next/link"
 import { DEFAULT_OG_IMAGE } from "@/lib/site"
 
-const RESUME_HREF = "/Edwin-Ng-Resume.pdf"
-
 export function Hero() {
   return (
     <section id="home" aria-labelledby="hero-heading" className="border-b border-line">
-      <div className="site-container grid grid-cols-1 items-center gap-10 py-12 sm:py-14 lg:grid-cols-12 lg:gap-8 lg:py-24">
-        <div className="min-w-0 lg:col-span-7">
+      <div className="site-container grid grid-cols-1 items-center gap-10 py-12 sm:py-14 md:grid-cols-12 md:gap-8 lg:py-24">
+        <div className="min-w-0 md:col-span-7">
           <p className="text-sm font-medium text-muted">
             Full-stack developer · Kuala Lumpur, Malaysia
           </p>
@@ -30,26 +28,17 @@ export function Hero() {
             >
               See selected work
             </Link>
-            <a
-              href={RESUME_HREF}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-4 text-[15px] font-medium text-ink transition-colors hover:border-ink/25 hover:bg-line/40"
-            >
-              Résumé
-              <span className="sr-only"> (PDF, opens in new tab)</span>
-            </a>
             <Link
               href="#contact"
-              className="inline-flex min-h-11 items-center rounded-lg px-1 text-[15px] font-medium text-ink underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
+              className="inline-flex min-h-11 items-center rounded-lg px-1 text-[15px] font-medium text-ink underline decoration-ink/50 decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
             >
               Get in touch
             </Link>
           </div>
         </div>
 
-        <div className="min-w-0 lg:col-span-5 lg:justify-self-end">
-          <div className="w-full max-w-[240px] sm:max-w-[320px] lg:max-w-[400px]">
+        <div className="min-w-0 md:col-span-5 md:justify-self-end">
+          <div className="mx-auto w-full max-w-[240px] sm:max-w-[320px] md:mx-0 md:max-w-[320px] lg:max-w-[400px]">
             <div className="relative aspect-square overflow-hidden rounded-xl border border-line bg-surface">
               <Image
                 src="/images/profile.jpg"
@@ -57,7 +46,7 @@ export function Hero() {
                 width={800}
                 height={800}
                 priority
-                sizes="(min-width: 1024px) 400px, (min-width: 640px) 320px, 240px"
+                sizes="(min-width: 1024px) 400px, (min-width: 768px) min(320px, calc((100vw - 96px) * 0.42)), (min-width: 640px) 320px, 240px"
                 className="h-full w-full object-cover"
               />
             </div>

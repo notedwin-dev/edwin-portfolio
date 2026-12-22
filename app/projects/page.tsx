@@ -12,7 +12,11 @@ import {
   GITHUB_PROFILE_URL,
   type CaseStudy,
 } from "@/lib/case-studies";
-import { getProjectMedia, type ProjectMediaKey } from "@/lib/project-media";
+import {
+  getProjectMedia,
+  isProjectMediaKey,
+  type ProjectMediaSet,
+} from "@/lib/project-media";
 import {
   communityProjects,
   featuredProjects,
@@ -178,7 +182,7 @@ function StudyLinks({ study }: { study: CaseStudy }) {
     <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
       <Link
         href={`/projects/${study.slug}`}
-        className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-accent underline decoration-accent/35 decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
+        className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-accent underline decoration-accent/70 decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
       >
         Read the {study.name} case study
       </Link>
@@ -188,7 +192,7 @@ function StudyLinks({ study }: { study: CaseStudy }) {
           href={link.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-ink underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
+          className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-ink underline decoration-ink/50 decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
         >
           {link.label}
           <span className="sr-only">
@@ -198,28 +202,6 @@ function StudyLinks({ study }: { study: CaseStudy }) {
         </a>
       ))}
     </div>
-  );
-}
-
-function StudyFacts({ study }: { study: CaseStudy }) {
-  return (
-    <dl className="mt-4 space-y-1.5 text-[13px] leading-relaxed text-muted">
-      <div className="flex gap-2">
-        <dt className="w-12 shrink-0 font-medium text-ink">Role</dt>
-        <dd>{study.role}</dd>
-      </div>
-      <div className="flex gap-2">
-        <dt className="w-12 shrink-0 font-medium text-ink">Dates</dt>
-        <dd>
-          {study.dates}
-          {study.location ? ` · ${study.location}` : ""}
-        </dd>
-      </div>
-      <div className="flex gap-2">
-        <dt className="w-12 shrink-0 font-medium text-ink">Stack</dt>
-        <dd>{study.technologies.slice(0, 6).join(" · ")}</dd>
-      </div>
-    </dl>
   );
 }
 
@@ -235,10 +217,6 @@ function StudyBody({ study }: { study: CaseStudy }) {
       </h3>
       <p className="mt-2 text-[15px] leading-relaxed text-muted">
         {study.summary}
-      </p>
-      <StudyFacts study={study} />
-      <p className="mt-3 text-sm leading-relaxed text-muted">
-        {study.statusDetail}
       </p>
       <div className="mt-2">
         <StudyLinks study={study} />
@@ -257,16 +235,6 @@ function OpenSourceBody({ project }: { project: PortfolioProject }) {
       <p className="mt-2 text-[15px] leading-relaxed text-muted">
         {project.purpose}
       </p>
-      <dl className="mt-3 space-y-1 text-[13px] leading-relaxed text-muted">
-        <div className="flex gap-2">
-          <dt className="w-12 shrink-0 font-medium text-ink">Role</dt>
-          <dd>{project.role}</dd>
-        </div>
-        <div className="flex gap-2">
-          <dt className="w-12 shrink-0 font-medium text-ink">Stack</dt>
-          <dd>{project.stack.join(" · ")}</dd>
-        </div>
-      </dl>
       <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1">
         {project.links
           .filter((link) => link.kind === "repo")
@@ -276,7 +244,7 @@ function OpenSourceBody({ project }: { project: PortfolioProject }) {
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg text-[15px] font-medium text-ink underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg text-[15px] font-medium text-ink underline decoration-ink/50 decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
             >
               <Github className="h-4 w-4 shrink-0" aria-hidden="true" />
               {link.label}
@@ -291,25 +259,16 @@ function OpenSourceBody({ project }: { project: PortfolioProject }) {
   );
 }
 
-function getMediaKey(slug: string): ProjectMediaKey {
-  return slug as ProjectMediaKey;
+function getStudyMedia(slug: string): ProjectMediaSet | null {
+  return isProjectMediaKey(slug) ? getProjectMedia(slug) : null;
 }
 
 export default function ProjectsPage() {
   const [featuredStudy, ...otherStudies] = caseStudies;
   const openSourceProjects = [
-    {
-      project: featuredProjects.find((project) => project.id === "devoverflow"),
-      mediaKey: "devoverflow" as ProjectMediaKey,
-    },
-    {
-      project: communityProjects.find((project) => project.id === "apspace"),
-      mediaKey: "apspace" as ProjectMediaKey,
-    },
-  ].filter(
-    (entry): entry is { project: PortfolioProject; mediaKey: ProjectMediaKey } =>
-      Boolean(entry.project),
-  );
+    ...featuredProjects.filter((project) => project.id === "devoverflow"),
+    ...communityProjects.filter((project) => project.id === "apspace"),
+  ];
 
   return (
     <>
@@ -405,7 +364,7 @@ export default function ProjectsPage() {
                 <article className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-start lg:gap-8">
                   <div className="min-w-0 md:col-span-7">
                     <ProjectMedia
-                      asset={getProjectMedia(getMediaKey(featuredStudy.slug)).cover}
+                      asset={getStudyMedia(featuredStudy.slug)?.cover}
                       sizes={SIZES.seven}
                       priority
                     />
@@ -423,7 +382,7 @@ export default function ProjectsPage() {
                         className="min-w-0 md:col-span-6"
                       >
                         <ProjectMedia
-                          asset={getProjectMedia(getMediaKey(study.slug)).cover}
+                          asset={getStudyMedia(study.slug)?.cover}
                           sizes={SIZES.six}
                         />
                         <div className="mt-5">
@@ -443,7 +402,7 @@ export default function ProjectsPage() {
                           </div>
                           <div className="min-w-0 md:col-span-7">
                             <ProjectMedia
-                              asset={getProjectMedia(getMediaKey(study.slug)).cover}
+                              asset={getStudyMedia(study.slug)?.cover}
                               sizes={SIZES.seven}
                             />
                           </div>
@@ -480,10 +439,10 @@ export default function ProjectsPage() {
             </div>
 
             <div className="grid grid-cols-1 gap-x-6 gap-y-12 md:grid-cols-12 lg:gap-x-8">
-              {openSourceProjects.map(({ project, mediaKey }) => (
+              {openSourceProjects.map((project) => (
                 <article key={project.id} className="min-w-0 md:col-span-6">
                   <ProjectMedia
-                    asset={getProjectMedia(mediaKey).cover}
+                    asset={getStudyMedia(project.id)?.cover}
                     sizes={SIZES.six}
                   />
                   <div className="mt-5">
@@ -516,7 +475,7 @@ export default function ProjectsPage() {
                 href={`${GITHUB_PROFILE_URL}?tab=repositories`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-lg text-[15px] font-medium text-ink underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-accent sm:self-auto"
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-lg text-[15px] font-medium text-ink underline decoration-ink/50 decoration-2 underline-offset-4 transition-colors hover:decoration-accent sm:self-auto"
               >
                 <Github className="h-4 w-4 shrink-0" aria-hidden="true" />
                 Full GitHub profile
@@ -553,7 +512,7 @@ export default function ProjectsPage() {
                 </Link>
                 <a
                   href={`mailto:${CONTACT_EMAIL}`}
-                  className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-ink underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
+                  className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-ink underline decoration-ink/50 decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
                 >
                   Email {CONTACT_EMAIL}
                 </a>
@@ -561,7 +520,7 @@ export default function ProjectsPage() {
                   href="/Edwin-Ng-Resume.pdf"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-ink underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
+                  className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-ink underline decoration-ink/50 decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
                 >
                   View résumé (PDF)
                   <span className="sr-only"> (opens in new tab)</span>

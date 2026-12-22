@@ -10,7 +10,7 @@ import { getProfile } from "@/lib/site"
 const FIELD_FOCUS_TOP_OFFSET = 96
 
 const FIELD_CLASS =
-  "min-h-11 w-full scroll-mt-28 rounded-lg border border-line bg-surface px-3 py-2 text-[15px] text-ink placeholder:text-muted/60 transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+  "min-h-11 w-full scroll-mt-28 rounded-lg border border-line bg-surface px-3 py-2 text-[15px] text-ink placeholder:text-muted transition-colors disabled:cursor-not-allowed disabled:opacity-60"
 
 const LABEL_CLASS = "mb-1.5 block text-sm font-medium text-ink"
 
@@ -79,6 +79,7 @@ export function Contact() {
   return (
     <section
       id="contact"
+      data-ink-section
       aria-labelledby="contact-heading"
       className="scroll-mt-24 bg-ink text-white"
     >
@@ -101,7 +102,7 @@ export function Contact() {
               <p className="text-[13px] font-medium text-white/60">Email</p>
               <a
                 href="mailto:hi@notedwin.dev"
-                className="mt-0.5 inline-flex min-h-11 items-center rounded-lg text-lg font-medium text-white underline decoration-white/30 decoration-2 underline-offset-4 transition-colors hover:decoration-white"
+                className="mt-0.5 inline-flex min-h-11 items-center rounded-lg text-lg font-medium text-white underline decoration-white/70 decoration-2 underline-offset-4 transition-colors hover:decoration-white"
               >
                 hi@notedwin.dev
               </a>
@@ -118,7 +119,7 @@ export function Contact() {
                 href={github.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-white/85 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-white"
+                className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-white/85 underline decoration-white/70 decoration-2 underline-offset-4 transition-colors hover:text-white hover:decoration-white"
               >
                 GitHub
                 <span className="sr-only"> (opens in new tab)</span>
@@ -127,7 +128,7 @@ export function Contact() {
                 href={linkedin.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-white/85 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-white"
+                className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-white/85 underline decoration-white/70 decoration-2 underline-offset-4 transition-colors hover:text-white hover:decoration-white"
               >
                 LinkedIn
                 <span className="sr-only"> (opens in new tab)</span>

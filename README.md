@@ -13,7 +13,7 @@ Live site: [https://notedwin.dev](https://notedwin.dev)
 ## Features
 
 - **Light Editorial Design System**: Warm canvas (`#F5F5F1`), surface (`#FFFFFF`), ink (`#131512`), muted (`#5E6560`), accent (`#2C4BDB`), live (`#167A55`), hairline (`#E2E4DF`), and danger (`#B42318`) tokens in `tailwind.config.ts` and `app/globals.css`; no dark theme or legacy HUD/gradient styling
-- **Typography**: Schibsted Grotesk loaded through `next/font/google` in `app/layout.tsx` (normal and italic, CSS variable `--font-schibsted`), mapped to Tailwind `font-sans`
+- **Typography**: Schibsted Grotesk loaded through `next/font/google` in `app/layout.tsx` (CSS variable `--font-schibsted`), mapped to Tailwind `font-sans`
 - **Shared Chrome**: Sticky `components/site-header.tsx` (client component with desktop navigation and an accessible mobile menu dialog using focus trapping, background inertness, scroll lock, Escape/backdrop dismissal, and route-change close) and server-rendered `components/site-footer.tsx`, used on the homepage, `/projects`, and all case-study routes
 - **Server-Rendered Homepage**: `app/page.tsx` is a Server Component rendering Hero, Selected Work (`Projects`), About, Skills, Experience, Education, Recommendations, Official Profiles, and Contact in the initial HTML; `components/contact.tsx` is the only section client island (form, Turnstile, and `useActionState` logic). The legacy shell and drawer navigation pattern is removed
 - **Quiet Project Media**: Typed `lib/project-media.ts` manifest and server-compatible `components/project-media.tsx` frame (hairline border, surface background, 12px radius, no shadow); every featured, community, and case-study project displays a cover image from the manifest (screenshot, legacy documentation card, or illustration, labeled truthfully by `kind` and caption), and gallery-enabled case studies show additional project imagery
@@ -123,7 +123,7 @@ If a script is unavailable in your checkout, run the underlying tool directly (f
 
 `next.config.mjs` does not ignore ESLint or TypeScript errors: both are enforced during `next build`. `pnpm lint` uses `eslint . --max-warnings=0`, so warnings fail the check. Run `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `pnpm build` before pushing; the quality gate must pass with zero lint warnings before merge. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full validation workflow and CI requirements.
 
-`pnpm test` runs the Vitest suite in `tests/unit/` configured by `vitest.config.mts`. Current tests cover case study contracts, SEO/sitemap/robots contracts, contact actions/screening, email verification, the GitHub repositories route, and production smoke script behavior. Project media manifest contract coverage (`tests/unit/project-media.test.ts`) is being added on the UI test branch and will merge with the overhaul. `node scripts/smoke-prod.mjs` performs read-only checks against production; `.github/workflows/prod-smoke.yml` runs it weekly and on manual dispatch and is not part of the PR gate. CI (`.github/workflows/ci.yml`) runs `pnpm test`, `pnpm typecheck`, `pnpm lint`, and `pnpm build` on Node 22.
+`pnpm test` runs the Vitest suite in `tests/unit/` configured by `vitest.config.mts`. Current tests cover case study contracts, SEO/sitemap/robots contracts, contact actions/screening, email verification, the GitHub repositories route, project media manifest contracts, and production smoke script behavior. `node scripts/smoke-prod.mjs` performs read-only checks against production; `.github/workflows/prod-smoke.yml` runs it weekly and on manual dispatch and is not part of the PR gate. CI (`.github/workflows/ci.yml`) runs `pnpm test`, `pnpm typecheck`, `pnpm lint`, and `pnpm build` on Node 22.
 
 Production includes `/projects/aimis` (introduced in v0.3.0), and the strict smoke run passes against production. The optional `--allow-missing=/projects/aimis` flag remains available only for pre-release checks when a route is not yet live; it skips the missing route in both the HTML and sitemap checks while still requiring every other canonical page and rejecting unknown sitemap URLs.
 
@@ -148,7 +148,7 @@ edwin-portfolio/
 |   |-- icon.tsx                      # Generated favicon
 |   |-- layout.tsx                    # Root layout, Schibsted Grotesk font, metadata, Person/WebSite JSON-LD
 |   |-- manifest.ts                   # Web app manifest (/manifest.webmanifest, light theme, icons in /icons/)
-|   |-- not-found.tsx                 # Not found page with shared footer
+|   |-- not-found.tsx                 # Not found page with shared header and footer
 |   |-- opengraph-image.tsx           # Dynamic light homepage Open Graph image (1200x630)
 |   |-- page.tsx                      # Server Component homepage: SiteHeader, sections, Contact island, SiteFooter
 |   |-- robots.ts                     # Generated robots.txt (allow /, disallow /api/, sitemap)
@@ -166,7 +166,6 @@ edwin-portfolio/
 |   |-- experience.tsx                # Experience timeline (server-rendered)
 |   |-- github-repo-browser.tsx       # Restyled GitHub repository browser (client island, paginated)
 |   |-- hero.tsx                      # Hero section (server-rendered, refreshed LinkedIn portrait)
-|   |-- inner-site-header.tsx         # Legacy inner-route header helper (current routes use site-header)
 |   |-- official-profiles.tsx         # Official profiles directory (server-rendered)
 |   |-- project-media.tsx             # Quiet Frame project media figure (server-compatible)
 |   |-- projects.tsx                  # Selected work section with project covers (server-rendered)
@@ -178,7 +177,7 @@ edwin-portfolio/
 |   |-- case-studies.ts               # Case study content, types, status, related studies, and case-study URLs
 |   |-- contact-screening.ts          # Heuristic + optional Gemini contact screening
 |   |-- email-verification.ts         # Optional QuickEmailVerification deliverability check
-|   |-- featured-projects.ts          # Verified featured, case-study, and community project data/links
+|   |-- featured-projects.ts          # Verified featured and community project data/links
 |   |-- project-media.ts              # Typed project media manifest (covers/galleries, dimensions, alt, captions)
 |   |-- site.ts                       # Site constants, profiles (visible/sameAs), Person JSON-LD, default OG image
 |   `-- utils.ts                      # Utility functions
@@ -207,6 +206,7 @@ edwin-portfolio/
 |       |-- contact-screening.test.ts # Heuristic and Gemini screening logic
 |       |-- email-verification.test.ts # QuickEmailVerification response handling
 |       |-- github-repos-route.test.ts # GitHub API route behavior
+|       |-- project-media.test.ts     # Project media manifest assets, dimensions, and copy contracts
 |       |-- seo.test.ts               # Metadata, JSON-LD, robots, and sitemap contracts
 |       `-- smoke-prod.test.ts        # Smoke script sitemap/allow-missing checks
 |-- docs/
@@ -235,8 +235,6 @@ edwin-portfolio/
 |-- tsconfig.json                     # TypeScript configuration
 `-- vitest.config.mts                 # Vitest Node config with @/ alias
 ```
-
-Note: `tests/unit/project-media.test.ts` (project media manifest contract coverage) is being added on the UI test branch and is not present on this docs branch yet; merge it with the UI overhaul.
 
 ## Design System and Contributor Conventions
 

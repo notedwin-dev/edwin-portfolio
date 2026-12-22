@@ -1,7 +1,11 @@
 import Link from "next/link"
 import { ProjectMedia } from "@/components/project-media"
-import { getProjectMedia, type ProjectMediaKey } from "@/lib/project-media"
-import { caseStudies } from "@/lib/case-studies"
+import {
+  getProjectMedia,
+  isProjectMediaKey,
+  type ProjectMediaKey,
+} from "@/lib/project-media"
+import { getCaseStudy } from "@/lib/case-studies"
 import {
   communityProjects,
   featuredProjects,
@@ -17,8 +21,7 @@ interface WorkEntry {
   status: string
   live: boolean
   deck: string
-  role: string
-  stack: string
+  role?: string
   caseStudyHref?: string
   links: { label: string; href: string }[]
 }
@@ -32,66 +35,25 @@ const SIZES = {
     "(min-width: 1320px) 800px, (min-width: 768px) calc((100vw - 112px) * 0.66), calc(100vw - 40px)",
 }
 
-// Homepage copy for the four case studies, kept faithful to lib/case-studies.ts.
-const CASE_STUDY_COPY: Record<
-  string,
-  { deck: string; role: string; stack: string[] }
-> = {
-  zenfinance: {
-    deck: "A privacy-first personal finance tracker that keeps the user's own Google Sheet as its source of truth, with client-side encryption, passkeys and permissioned Gemini insights.",
-    role: "Solo developer — creator, product designer, full-stack engineer",
-    stack: [
-      "React 19",
-      "TypeScript",
-      "Google Sheets API",
-      "Gemini API",
-      "Web Crypto API",
-    ],
-  },
-  aimis: {
-    deck: "A voice-first AI mock interview platform with LiveKit rooms, criteria-weighted feedback reports and opt-in recruiter discovery.",
-    role: "Solo developer — final-year project",
-    stack: ["Next.js 16", "TypeScript", "PostgreSQL 17", "Prisma 7", "LiveKit"],
-  },
-  "sudu-ai": {
-    deck: "An AI-powered ERP integrated with SQL Accounting Software — full-stack product work across part-time, internship and contract roles.",
-    role: "Full Stack Developer — part-time, intern, then full-time contract",
-    stack: [
-      "Vue.js",
-      "TypeScript",
-      "Node.js",
-      "Express.js",
-      "PostgreSQL",
-      "Redis",
-    ],
-  },
-  "miss-valentina": {
-    deck: "A roleplay-focused Discord bot built and maintained as a freelance project, rebuilt in Node.js with 120+ commands and Gemini AI personas.",
-    role: "Freelance developer",
-    stack: ["Node.js", "Discord.js", "Gemini API", "JavaScript"],
-  },
-}
-
 function getCaseStudyEntry(slug: string): WorkEntry {
-  const study = caseStudies.find((item) => item.slug === slug)
+  const study = getCaseStudy(slug)
   if (!study) {
     throw new Error(`Missing case study: ${slug}`)
   }
-  const copy = CASE_STUDY_COPY[slug]
-  const status =
-    slug === "miss-valentina"
-      ? `${study.statusLabel} · ${study.sourceLabel.toLowerCase()} source`
-      : study.statusLabel
+  if (!isProjectMediaKey(study.slug)) {
+    throw new Error(`Missing project media: ${study.slug}`)
+  }
+  const status = /source/i.test(study.statusLabel)
+    ? study.statusLabel
+    : `${study.statusLabel} · ${study.sourceLabel.toLowerCase()} source`
 
   return {
     id: study.slug,
     title: study.name,
-    mediaKey: study.slug as ProjectMediaKey,
+    mediaKey: study.slug,
     status,
     live: study.statusTone === "public",
-    deck: copy?.deck ?? study.summary,
-    role: copy?.role ?? study.role,
-    stack: (copy?.stack ?? study.technologies.slice(0, 5)).join(" · "),
+    deck: study.summary,
     caseStudyHref: `/projects/${study.slug}`,
     links: study.links
       .filter((link) => link.kind === "external")
@@ -103,15 +65,17 @@ function getOpenSourceEntry(project: PortfolioProject | undefined): WorkEntry {
   if (!project) {
     throw new Error("Missing open-source project data")
   }
+  if (!isProjectMediaKey(project.id)) {
+    throw new Error(`Missing project media: ${project.id}`)
+  }
   return {
     id: project.id,
     title: project.title,
-    mediaKey: project.id as ProjectMediaKey,
+    mediaKey: project.id,
     status: project.status.label,
-    live: false,
+    live: project.status.kind === "live",
     deck: project.purpose,
-    role: project.id === "devoverflow" ? "Independent project" : "Community project",
-    stack: project.stack.slice(0, 5).join(" · "),
+    role: project.role,
     links: project.links
       .filter((link) => link.kind === "repo")
       .map((link) => ({ label: link.label, href: link.href })),
@@ -143,21 +107,16 @@ function EntryText({ entry }: { entry: WorkEntry }) {
       <p className="mt-1.5 text-sm leading-relaxed text-muted sm:mt-2 sm:text-[15px]">
         {entry.deck}
       </p>
-      <dl className="mt-2 space-y-1 text-[13px] leading-relaxed text-muted">
-        <div className="flex gap-2">
-          <dt className="shrink-0 font-medium text-ink">Role</dt>
-          <dd>{entry.role}</dd>
-        </div>
-        <div className="flex gap-2">
-          <dt className="shrink-0 font-medium text-ink">Stack</dt>
-          <dd>{entry.stack}</dd>
-        </div>
-      </dl>
+      {entry.role ? (
+        <p className="mt-2 text-[13px] leading-relaxed text-muted">
+          <span className="font-medium text-ink">Role:</span> {entry.role}
+        </p>
+      ) : null}
       <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1">
         {entry.caseStudyHref ? (
           <Link
             href={entry.caseStudyHref}
-            className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-accent underline decoration-accent/35 decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
+            className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-accent underline decoration-accent/70 decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
           >
             Read the {entry.title} case study
           </Link>
@@ -168,7 +127,7 @@ function EntryText({ entry }: { entry: WorkEntry }) {
             href={link.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-ink underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
+            className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-ink underline decoration-ink/50 decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
           >
             {link.label}
             <span className="sr-only">
@@ -209,7 +168,7 @@ export function Projects() {
           </div>
           <p className="max-w-md text-[15px] leading-relaxed text-muted lg:col-span-5 lg:justify-self-end">
             Six projects across independent products, company work and open
-            source — with the real screens and honest status for each.
+            source — selected work with real product images and legacy captures.
           </p>
         </div>
 
@@ -219,6 +178,7 @@ export function Projects() {
               asset={getProjectMedia(zenfinance.mediaKey).cover}
               sizes={SIZES.seven}
               aspectRatio="16 / 9"
+              showCaption={false}
             />
             <div className="mt-4">
               <EntryText entry={zenfinance} />
@@ -230,6 +190,7 @@ export function Projects() {
               asset={getProjectMedia(aimis.mediaKey).cover}
               sizes={SIZES.five}
               aspectRatio="16 / 9"
+              showCaption={false}
             />
             <div className="mt-4">
               <EntryText entry={aimis} />
@@ -243,6 +204,7 @@ export function Projects() {
                   asset={getProjectMedia(suduAi.mediaKey).cover}
                   sizes={SIZES.eight}
                   aspectRatio="16 / 9"
+                  showCaption={false}
                 />
               </div>
               <div className="min-w-0 md:order-2 md:col-span-4">
@@ -261,6 +223,7 @@ export function Projects() {
                   asset={getProjectMedia(missValentina.mediaKey).cover}
                   sizes={SIZES.seven}
                   aspectRatio="16 / 9"
+                  showCaption={false}
                 />
               </div>
             </div>
@@ -271,6 +234,7 @@ export function Projects() {
               asset={getProjectMedia(devoverflow.mediaKey).cover}
               sizes={SIZES.six}
               aspectRatio="16 / 9"
+              showCaption={false}
             />
             <div className="mt-4">
               <EntryText entry={devoverflow} />
@@ -282,6 +246,7 @@ export function Projects() {
               asset={getProjectMedia(apspace.mediaKey).cover}
               sizes={SIZES.six}
               aspectRatio="16 / 9"
+              showCaption={false}
             />
             <div className="mt-4">
               <EntryText entry={apspace} />
@@ -292,7 +257,7 @@ export function Projects() {
         <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-5 lg:mt-12">
           <Link
             href="/projects"
-            className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-ink underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
+            className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-ink underline decoration-ink/50 decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
           >
             All projects &amp; case studies
           </Link>
@@ -300,7 +265,7 @@ export function Projects() {
             href={github.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-muted underline decoration-line decoration-2 underline-offset-4 transition-colors hover:text-ink hover:decoration-accent"
+            className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-muted underline decoration-muted/80 decoration-2 underline-offset-4 transition-colors hover:text-ink hover:decoration-accent"
           >
             GitHub profile
             <span className="sr-only"> (opens in new tab)</span>

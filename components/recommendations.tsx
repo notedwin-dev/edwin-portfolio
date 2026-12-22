@@ -55,12 +55,12 @@ export function Recommendations() {
                 </blockquote>
 
                 <div className="mt-4 flex items-start gap-3">
-                  <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-line bg-surface">
+                  <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-surface ring-1 ring-line">
                     <Image
                       src={recommendation.profileImage}
                       alt=""
-                      width={48}
-                      height={48}
+                      width={44}
+                      height={44}
                       sizes="44px"
                       quality={85}
                       className="h-full w-full object-cover"
@@ -83,7 +83,7 @@ export function Recommendations() {
                       href={recommendation.linkedinUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-1 inline-flex min-h-11 items-center rounded-lg text-sm font-medium text-ink underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
+                      className="mt-1 inline-flex min-h-11 items-center rounded-lg text-sm font-medium text-ink underline decoration-ink/50 decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
                     >
                       View LinkedIn profile
                       <span className="sr-only">

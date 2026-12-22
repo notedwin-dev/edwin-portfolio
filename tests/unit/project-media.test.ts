@@ -5,18 +5,19 @@ import {
   PROJECT_MEDIA,
   PROJECT_MEDIA_KEYS,
   getProjectMedia,
+  isProjectMediaKey,
   type ProjectMediaAsset,
   type ProjectMediaKey,
 } from "@/lib/project-media"
 
-const EXPECTED_KEYS = [
+const EXPECTED_KEYS: readonly ProjectMediaKey[] = [
   "zenfinance",
   "aimis",
   "sudu-ai",
   "miss-valentina",
   "devoverflow",
   "apspace",
-] as const
+]
 
 const EXPECTED_COVERS: Record<
   ProjectMediaKey,
@@ -204,9 +205,14 @@ describe("project media manifest", () => {
       expect(media.cover.src.length).toBeGreaterThan(0)
     }
 
-    expect(() =>
-      getProjectMedia("does-not-exist" as ProjectMediaKey)
-    ).toThrow(/Unknown project media key/)
+    expect(() => getProjectMedia("does-not-exist" as ProjectMediaKey)).toThrow(
+      /Unknown project media key/
+    )
+    expect(isProjectMediaKey("aimis")).toBe(true)
+    for (const key of EXPECTED_KEYS) {
+      expect(isProjectMediaKey(key)).toBe(true)
+    }
+    expect(isProjectMediaKey("does-not-exist")).toBe(false)
   })
 
   it("matches the expected cover and gallery inventory and dimensions", () => {

@@ -54,10 +54,14 @@ const actionButtonClasses =
   "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-4 text-sm font-medium text-ink transition-colors hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-surface";
 
 const profileLinkClasses =
-  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-medium text-ink underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-accent";
+  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-medium text-ink underline decoration-ink/50 decoration-2 underline-offset-4 transition-colors hover:decoration-accent";
 
 const cardLinkClasses =
-  "inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-medium underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-accent";
+  "inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-medium underline decoration-ink/50 decoration-2 underline-offset-4 transition-colors hover:decoration-accent";
+
+function formatCountLabel(count: number, singular: string) {
+  return `${count} ${count === 1 ? singular : `${singular}s`}`;
+}
 
 function formatDate(dateString: string) {
   const date = new Date(dateString);
@@ -401,13 +405,13 @@ export function GitHubRepoBrowser() {
                       {repo.stargazers_count > 0 && (
                         <span className="inline-flex items-center gap-1">
                           <Star className="h-3 w-3" aria-hidden="true" />
-                          {repo.stargazers_count} stars
+                          {formatCountLabel(repo.stargazers_count, "star")}
                         </span>
                       )}
                       {repo.forks_count > 0 && (
                         <span className="inline-flex items-center gap-1">
                           <GitFork className="h-3 w-3" aria-hidden="true" />
-                          {repo.forks_count} forks
+                          {formatCountLabel(repo.forks_count, "fork")}
                         </span>
                       )}
                       {topics.slice(0, 2).map((topic) => (

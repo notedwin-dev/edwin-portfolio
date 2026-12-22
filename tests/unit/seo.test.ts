@@ -121,6 +121,7 @@ describe("sitemap", () => {
     }
     for (const entry of entries) {
       expect(entry.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+      expect(entry.lastModified).toBe("2026-12-22")
     }
   })
 

@@ -164,7 +164,7 @@ All pull requests should follow [`.github/pull_request_template.md`](.github/pul
 
    CI (`.github/workflows/ci.yml`) runs the quality gate (typecheck, lint, test, build) on Node 22. **CI must pass before merge**; do not merge a pull request with failing CI, failing checks, or lint warnings. `.github/workflows/prod-smoke.yml` runs read-only production smoke checks (`scripts/smoke-prod.mjs`) on manual dispatch and a weekly schedule. It is not part of the PR gate. Production includes `/projects/aimis` (introduced in v0.3.0), so the strict smoke run passes; `--allow-missing=/projects/aimis` is only for pre-release checks when a route is not yet live.
 
-   Tests live in `tests/unit/` and use Vitest (`vitest.config.mts`). They cover case study content/link contracts, SEO metadata/robots/sitemap contracts, contact action ordering and screening, email verification, the GitHub repositories route, and production smoke script behavior. Update the relevant tests when changing those areas; project media manifest contract coverage (`tests/unit/project-media.test.ts`) is being added on the UI test branch and will merge with the UI overhaul. Do not hard-code test counts in docs.
+   Tests live in `tests/unit/` and use Vitest (`vitest.config.mts`). They cover case study content/link contracts, SEO metadata/robots/sitemap contracts, contact action ordering and screening, email verification, the GitHub repositories route, project media manifest contracts, and production smoke script behavior. Update the relevant tests when changing those areas. Do not hard-code test counts in docs.
 4. Push the branch and open a pull request targeting `staging`:
 
    ```bash

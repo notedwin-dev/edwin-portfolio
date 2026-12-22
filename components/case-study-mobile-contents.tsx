@@ -189,10 +189,10 @@ export function CaseStudyMobileContents({
             block: "start",
           });
         } else {
-          trigger?.focus();
+          trigger?.focus({ preventScroll: true });
         }
       } else if (returnFocusRef.current) {
-        trigger?.focus();
+        trigger?.focus({ preventScroll: true });
       }
       returnFocusRef.current = false;
     };
