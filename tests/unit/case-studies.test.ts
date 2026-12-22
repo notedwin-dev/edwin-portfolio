@@ -211,6 +211,79 @@ describe("case study content", () => {
     expect(sudu.contributions.team.label).toBe("Leadership and team support")
   })
 
+  it("keeps ZenFinance copy concise with linkable status URLs and clean tech names", () => {
+    const zen = getCaseStudy("zenfinance")
+    if (!zen) throw new Error("Expected ZenFinance case study")
+    const zenCopy = JSON.stringify(zen)
+
+    expect(zenCopy).not.toMatch(/\u2014|\u2013/)
+    expect(zen.statusDetail).toBe(
+      "Live at https://finance.notedwin.dev. I still maintain the app."
+    )
+    expect(zen.statusDetail).toContain("https://finance.notedwin.dev")
+    expect(zen.sourceDetail).toBe(
+      "Public frontend (MIT) and OAuth backend repositories on GitHub."
+    )
+
+    const statusParagraphs = (zen.status.paragraphs ?? []).join(" ")
+    expect(statusParagraphs).toContain("https://finance.notedwin.dev")
+    expect(statusParagraphs).toContain(
+      "https://github.com/notedwin-dev/finance-tracker-app"
+    )
+    expect(statusParagraphs).toContain(
+      "https://github.com/notedwin-dev/finance-tracker-app-backend"
+    )
+    expect(statusParagraphs).not.toContain(
+      "The frontend repository is public and MIT-licensed"
+    )
+    expect(zenCopy).not.toContain(
+      "Frontend and Express OAuth backend repositories are public; the frontend is MIT-licensed."
+    )
+    expect(zenCopy).not.toContain(
+      "Live at finance.notedwin.dev. The frontend and OAuth backend repositories are public, and I still maintain the project."
+    )
+
+    expect(zen.contributions.heading).toBe("What I built")
+    expect(zen.contributions.intro).toBe(
+      "I designed and built ZenFinance as a solo project, and I still maintain it."
+    )
+    expect(zen.contributions.individual.label).toBe("What I built")
+    expect(zen.contributions.team.label).toBe("Services it uses")
+    expect(zen.contributions.individual.items).toHaveLength(6)
+    expect(zen.contributions.team.items).toHaveLength(2)
+    for (const item of [
+      ...zen.contributions.individual.items,
+      ...zen.contributions.team.items,
+    ]) {
+      expect(item.length).toBeLessThanOrEqual(120)
+      expect(item).not.toMatch(/[\u2014\u2013]/)
+    }
+    expect(zenCopy).not.toContain(
+      "ZenFinance is a solo project. I built the product, and it relies on a few external services."
+    )
+
+    expect(zen.technologies).toEqual([
+      "React",
+      "Vite",
+      "TypeScript",
+      "Tailwind CSS",
+      "Google Sheets API",
+      "Google Drive API",
+      "Google OAuth",
+      "Express",
+      "Gemini",
+      "Chart.js",
+      "React Router",
+      "Web Crypto",
+      "WebAuthn",
+      "PWA",
+      "Vitest",
+    ])
+    expect(zen.technologies.join(" ")).not.toMatch(
+      /React 19|Tailwind CSS v4|Google OAuth 2\.0|Express\.js|Web Crypto API|WebAuthn \/ Passkeys|Google Drive Picker|Gemini API/
+    )
+  })
+
   it("frames SuDu.AI status as earlier work while noting the product is still running", () => {
     const sudu = getCaseStudy("sudu-ai")
     if (!sudu) throw new Error("Expected SuDu.AI case study")
