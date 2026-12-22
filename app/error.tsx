@@ -37,14 +37,14 @@ export default function Error({
       >
         <div className="w-full max-w-xl rounded-xl border border-line bg-surface p-6 text-center sm:p-10">
           <p className="mb-4 text-xs font-semibold uppercase tracking-wide text-muted">
-            Unexpected error
+            Page error
           </p>
           <h1 className="mb-4 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
             Something went wrong
           </h1>
           <p className="mb-8 text-base leading-relaxed text-muted">
-            An unexpected error occurred while loading this page. You can try
-            again, or head back to the homepage.
+            Something went wrong while loading this page. Try again, or go
+            back to the homepage.
           </p>
           <div className="flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
             <button
@@ -57,11 +57,11 @@ export default function Error({
             </button>
             <Link href="/" className={secondaryActionClass}>
               <Home className="h-4 w-4" aria-hidden="true" />
-              Back to home
+              Back to homepage
             </Link>
             <Link href="/#contact" className={secondaryActionClass}>
               <Mail className="h-4 w-4" aria-hidden="true" />
-              Contact Edwin
+              Contact me
             </Link>
           </div>
           {error.digest && (

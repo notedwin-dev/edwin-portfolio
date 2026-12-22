@@ -1,9 +1,9 @@
 export const SITE_URL = "https://notedwin.dev"
 export const SITE_NAME = "Edwin Ng"
 export const SITE_NAME_WITH_ALIAS = "Edwin Ng (NotEdwin)"
-export const SITE_TITLE = "Edwin Ng (NotEdwin) — Full-Stack Web Developer"
+export const SITE_TITLE = "Edwin Ng (NotEdwin) | Full-Stack Web Developer"
 export const SITE_DESCRIPTION =
-  "Edwin Ng, known online as NotEdwin, is a self-taught full-stack web developer based in Kuala Lumpur, Malaysia, building modern web applications with TypeScript, Node.js, Next.js, and Vue.js."
+  "I'm Edwin Ng (NotEdwin), a self-taught full-stack web developer based in Kuala Lumpur, Malaysia. I build web apps with TypeScript, Node.js, Next.js and Vue.js."
 export const PERSON_ID = `${SITE_URL}/#person`
 
 export const DEFAULT_OG_IMAGE = {
@@ -120,7 +120,7 @@ export const PROFILES: readonly ProfileLink[] = [
     url: "https://www.youtube.com/@NotEdwinDev",
     group: "youtube",
     description:
-      "Coding tutorials, tech content, and side-project breakdowns / behind-the-scenes.",
+      "Coding tutorials, tech videos and side-project breakdowns.",
     visible: true,
     sameAs: true,
   },
