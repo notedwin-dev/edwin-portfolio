@@ -26,17 +26,17 @@ const EXPECTED_COVERS: Record<
   { src: string; width: number; height: number }
 > = {
   zenfinance: {
-    src: "/images/projects/zenfinance/cover.webp",
+    src: "/images/projects/zenfinance/cover-live.webp",
     width: 1440,
     height: 900,
   },
   aimis: {
-    src: "/images/projects/aimis/cover.webp",
+    src: "/images/projects/aimis/cover-dashboard.webp",
     width: 1440,
     height: 900,
   },
   "sudu-ai": {
-    src: "/images/projects/sudu-ai/cover.webp",
+    src: "/images/projects/sudu-ai/cover-general-report.webp",
     width: 1440,
     height: 900,
   },
@@ -51,7 +51,7 @@ const EXPECTED_COVERS: Record<
     height: 900,
   },
   apspace: {
-    src: "/images/projects/apspace/cover.webp",
+    src: "/images/projects/apspace/cover-empty-rooms.webp",
     width: 1600,
     height: 1000,
   },
@@ -63,12 +63,12 @@ const EXPECTED_GALLERIES: Record<
 > = {
   zenfinance: [
     {
-      src: "/images/projects/zenfinance/gallery-assets.webp",
+      src: "/images/projects/zenfinance/gallery-assets-live.webp",
       width: 1440,
       height: 900,
     },
     {
-      src: "/images/projects/zenfinance/gallery-goals.webp",
+      src: "/images/projects/zenfinance/gallery-goals-live.webp",
       width: 1440,
       height: 900,
     },
@@ -97,12 +97,12 @@ const EXPECTED_GALLERIES: Record<
   ],
   "sudu-ai": [
     {
-      src: "/images/projects/sudu-ai/gallery-form-page.webp",
+      src: "/images/projects/sudu-ai/gallery-form-page-2024.webp",
       width: 1440,
       height: 900,
     },
     {
-      src: "/images/projects/sudu-ai/gallery-form-layout-create.webp",
+      src: "/images/projects/sudu-ai/gallery-form-layout-create-2024.webp",
       width: 1440,
       height: 900,
     },
@@ -570,12 +570,25 @@ describe("project media manifest", () => {
       expect(size).toBeLessThan(300 * 1024)
     }
     expect(aimisAssets.map((asset) => asset.src)).toEqual([
-      "/images/projects/aimis/cover.webp",
+      "/images/projects/aimis/cover-dashboard.webp",
       "/images/projects/aimis/gallery-feedback.webp",
       "/images/projects/aimis/gallery-configuration.webp",
       "/images/projects/aimis/gallery-profile.webp",
     ])
     expect(existsSync(publicPath("/images/projects/aimis/gallery-illustration.webp"))).toBe(false)
+    expect(existsSync(publicPath("/images/projects/aimis/cover.webp"))).toBe(false)
+
+    for (const obsolete of [
+      "/images/projects/zenfinance/cover.webp",
+      "/images/projects/zenfinance/gallery-assets.webp",
+      "/images/projects/zenfinance/gallery-goals.webp",
+      "/images/projects/sudu-ai/cover.webp",
+      "/images/projects/sudu-ai/gallery-form-page.webp",
+      "/images/projects/sudu-ai/gallery-form-layout-create.webp",
+      "/images/projects/apspace/cover.webp",
+    ]) {
+      expect(existsSync(publicPath(obsolete))).toBe(false)
+    }
 
     const suduMedia = PROJECT_MEDIA["sudu-ai"]
     const suduCover = suduMedia.cover
@@ -682,8 +695,9 @@ describe("project media manifest", () => {
 
 describe("profile image asset", () => {
   it("exists as a non-empty 800x800 JPEG", () => {
-    const filePath = path.join(process.cwd(), "public", "images", "profile.jpg")
+    const filePath = path.join(process.cwd(), "public", "images", "profile-linkedin.jpg")
     expect(existsSync(filePath)).toBe(true)
+    expect(existsSync(path.join(process.cwd(), "public", "images", "profile.jpg"))).toBe(false)
     expect(statSync(filePath).size).toBeGreaterThan(1000)
 
     const bytes = readFileSync(filePath)

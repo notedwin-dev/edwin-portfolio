@@ -7,7 +7,7 @@ export const SITE_DESCRIPTION =
 export const PERSON_ID = `${SITE_URL}/#person`
 
 export const DEFAULT_OG_IMAGE = {
-  url: `${SITE_URL}/images/profile.jpg`,
+  url: `${SITE_URL}/images/profile-linkedin.jpg`,
   width: 800,
   height: 800,
   alt: "Edwin Ng (NotEdwin), Full-Stack Web Developer",

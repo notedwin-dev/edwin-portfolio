@@ -55,7 +55,7 @@ export function Hero() {
           <div className="hidden min-w-0 md:col-span-5 md:col-start-8 md:block">
             <div className="relative mx-auto aspect-[4/5] w-full max-w-[240px] overflow-hidden rounded-control bg-stone ring-1 ring-ink/10 lg:max-w-[280px]">
               <Image
-                src="/images/profile.jpg"
+                src="/images/profile-linkedin.jpg"
                 alt={DEFAULT_OG_IMAGE.alt}
                 fill
                 loading="lazy"

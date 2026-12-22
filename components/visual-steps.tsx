@@ -28,6 +28,7 @@ import type {
   VisualFlow,
   VisualStepIcon,
 } from "@/lib/case-studies";
+import { cn } from "@/lib/utils";
 
 const STEP_ICONS: Record<VisualStepIcon, typeof Lock> = {
   key: KeyRound,
@@ -57,6 +58,10 @@ const STEP_ICONS: Record<VisualStepIcon, typeof Lock> = {
 };
 
 export function VisualSteps({ flow }: { flow: VisualFlow }) {
+  const stepCount = flow.steps.length;
+  const gridClass =
+    stepCount === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2";
+
   return (
     <figure className="overflow-hidden rounded-xl border border-line bg-surface">
       <figcaption className="border-b border-line px-5 py-5 sm:px-6">
@@ -72,11 +77,26 @@ export function VisualSteps({ flow }: { flow: VisualFlow }) {
           </p>
         )}
       </figcaption>
-      <ol className="grid grid-cols-1 gap-px bg-line sm:grid-cols-2 lg:grid-cols-4">
+      <ol
+        className={cn(
+          "grid auto-rows-fr grid-cols-1 gap-px bg-line",
+          gridClass,
+        )}
+      >
         {flow.steps.map((step, index) => {
           const Icon = STEP_ICONS[step.icon];
+          const spansTrailingRow =
+            stepCount >= 5 &&
+            stepCount % 2 === 1 &&
+            index === stepCount - 1;
           return (
-            <li key={`${index}-${step.title}`} className="min-w-0 bg-surface p-5 sm:p-6">
+            <li
+              key={`${index}-${step.title}`}
+              className={cn(
+                "min-w-0 bg-surface p-5 sm:p-6",
+                spansTrailingRow && "sm:col-span-2",
+              )}
+            >
               <div className="flex items-center justify-between gap-3">
                 <span
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-canvas text-ink"

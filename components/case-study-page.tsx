@@ -495,34 +495,46 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                         <ProjectMedia
                           asset={gallery[0]}
                           aspectRatio="16 / 10"
-                          sizes="(min-width: 1320px) 680px, (min-width: 1024px) 56vw, (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)"
+                          sizes="(min-width: 1320px) 686px, (min-width: 1024px) 598px, (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)"
                         />
                       ) : gallery.length > 1 ? (
-                        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-6">
-                          {gallery.map((asset, index) => (
-                            <ProjectMedia
-                              key={asset.src}
-                              asset={asset}
-                              aspectRatio="16 / 10"
-                              sizes={
-                                index === 0
-                                  ? "(min-width: 1024px) 420px, (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)"
-                                  : "(min-width: 1024px) 300px, (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)"
-                              }
-                              className={cn(
-                                "min-w-0",
-                                index === 0
-                                  ? "lg:col-span-7"
-                                  : "lg:col-span-5 lg:mt-12",
-                              )}
-                            />
-                          ))}
+                        <div
+                          className={cn(
+                            "grid grid-cols-1 gap-8 sm:gap-6",
+                            gallery.length === 3
+                              ? "sm:grid-cols-3"
+                              : "sm:grid-cols-2",
+                          )}
+                        >
+                          {gallery.map((asset, index) => {
+                            const spansTrailingRow =
+                              gallery.length >= 5 &&
+                              gallery.length % 2 === 1 &&
+                              index === gallery.length - 1;
+                            const sizes = spansTrailingRow
+                              ? "(min-width: 1320px) 686px, (min-width: 1024px) 598px, (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)"
+                              : gallery.length === 3
+                                ? "(min-width: 1320px) 213px, (min-width: 1024px) 185px, (min-width: 640px) calc((100vw - 112px) / 3), calc(100vw - 40px)"
+                                : "(min-width: 1320px) 331px, (min-width: 1024px) 287px, (min-width: 640px) calc((100vw - 88px) / 2), calc(100vw - 40px)";
+                            return (
+                              <ProjectMedia
+                                key={asset.src}
+                                asset={asset}
+                                aspectRatio="16 / 10"
+                                sizes={sizes}
+                                className={cn(
+                                  "h-full min-w-0",
+                                  spansTrailingRow && "sm:col-span-2",
+                                )}
+                              />
+                            );
+                          })}
                         </div>
                       ) : null}
                       {video && (
                         <div
                           className={cn(
-                            "grid grid-cols-1 gap-8 sm:grid-cols-[minmax(0,220px)_minmax(0,1fr)] sm:gap-8 lg:grid-cols-[minmax(0,260px)_minmax(0,1fr)]",
+                            "grid grid-cols-1 gap-8 sm:grid-cols-[minmax(0,220px)_minmax(0,1fr)] sm:items-center sm:gap-8 lg:grid-cols-[minmax(0,240px)_minmax(0,1fr)]",
                             gallery.length > 0 &&
                               "border-t border-line pt-8 sm:pt-10",
                           )}
@@ -530,7 +542,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                           <div className="mx-auto w-full max-w-[260px] sm:mx-0 sm:max-w-none">
                             <ProjectVideo video={video} />
                           </div>
-                          <div className="min-w-0">
+                          <div className="min-w-0 sm:max-w-[46ch]">
                             <h3 className="text-[19px] font-semibold leading-snug tracking-[-0.01em] text-ink sm:text-[20px]">
                               Early interface prototype
                             </h3>

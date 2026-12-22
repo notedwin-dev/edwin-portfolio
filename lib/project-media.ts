@@ -29,7 +29,7 @@ export function isProjectMediaKey(value: string): value is ProjectMediaKey {
 export type ProjectMediaKind = "screenshot" | "legacy" | "illustration"
 
 export interface ProjectMediaAsset {
-  /** Root-relative public path, e.g. `/images/projects/aimis/cover.webp`. */
+  /** Root-relative public path, e.g. `/images/projects/aimis/cover-dashboard.webp`. */
   src: string
   width: number
   height: number
@@ -73,7 +73,7 @@ export interface ProjectMediaSet {
 export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
   zenfinance: {
     cover: {
-      src: "/images/projects/zenfinance/cover.webp",
+      src: "/images/projects/zenfinance/cover-live.webp",
       width: 1440,
       height: 900,
       alt: "ZenFinance dashboard in my live account showing account names, logos and type labels, with monetary numbers masked by solid black bars and the RM and MYR currency labels left visible. The sidebar shows Dashboard, Transactions, Goals & Pots, My Assets and Profile, with Privacy Mode off.",
@@ -85,7 +85,7 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
     },
     gallery: [
       {
-        src: "/images/projects/zenfinance/gallery-assets.webp",
+        src: "/images/projects/zenfinance/gallery-assets-live.webp",
         width: 1440,
         height: 900,
         alt: "ZenFinance My Assets page with a grid of account cards showing logos, account names and type labels. Monetary numbers are masked with solid black bars while the RM currency labels, trend percentages, page heading and sidebar navigation remain visible.",
@@ -96,7 +96,7 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
         position: "top",
       },
       {
-        src: "/images/projects/zenfinance/gallery-goals.webp",
+        src: "/images/projects/zenfinance/gallery-goals-live.webp",
         width: 1440,
         height: 900,
         alt: "ZenFinance Limits and Goals page with the Financial Goals tab selected and two goal cards showing goal names, linked accounts and progress. Monetary numbers are masked with solid black bars while the MYR currency labels and progress percentages remain visible.",
@@ -121,10 +121,10 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
   },
   aimis: {
     cover: {
-      src: "/images/projects/aimis/cover.webp",
+      src: "/images/projects/aimis/cover-dashboard.webp",
       width: 1440,
       height: 900,
-      alt: "AIMIS app candidate dashboard in the Dev Candidate demo account showing completed and evaluated interview counts, an average score of 2.6 out of 5, recent scores, upcoming interviews and past interviews.",
+      alt: "AIMIS app candidate dashboard in the Dev Candidate demo account showing completed and evaluated interview counts, an average score of 2.6 out of 5, recent scores and upcoming interviews.",
       caption:
         "AIMIS app dashboard from the Dev Candidate demo account, captured in December 2026.",
       kind: "screenshot",
@@ -169,7 +169,7 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
   },
   "sudu-ai": {
     cover: {
-      src: "/images/projects/sudu-ai/cover.webp",
+      src: "/images/projects/sudu-ai/cover-general-report.webp",
       width: 1440,
       height: 900,
       alt: "SuDu.AI ERP system dashboard in a local demo state showing the General Report overview, sidebar modules, a custom date range of 18 Dec 2024 to 18 Jan 2025, and summary cards for 41k products sold, 36k products shipped, and 3.7k orders processed.",
@@ -181,7 +181,7 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
     },
     gallery: [
       {
-        src: "/images/projects/sudu-ai/gallery-form-page.webp",
+        src: "/images/projects/sudu-ai/gallery-form-page-2024.webp",
         width: 1440,
         height: 900,
         alt: "SuDu.AI New Job Order form in a local demo state with the standardized ERP system layout, Created Date and Start/End Date of 2024-12-18, two-column fields, Production and Materials tabs, and Cancel and Save actions.",
@@ -192,7 +192,7 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
         position: "top",
       },
       {
-        src: "/images/projects/sudu-ai/gallery-form-layout-create.webp",
+        src: "/images/projects/sudu-ai/gallery-form-layout-create-2024.webp",
         width: 1440,
         height: 900,
         alt: "SuDu.AI Add User create form in a local demo state with a title and status row, Created Date and Last Modified Date of 2024-12-18, two-column fields, an empty User Roles table, and Cancel and Save actions.",
@@ -243,7 +243,7 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
   },
   apspace: {
     cover: {
-      src: "/images/projects/apspace/cover.webp",
+      src: "/images/projects/apspace/cover-empty-rooms.webp",
       width: 1600,
       height: 1000,
       alt: "Discord message showing Edwin using the /timetable empty-rooms command and the ApSpace bot replying with 'Empty Rooms from 14:30 to 16:30 on Thu Jun 12 2025', 'Found 37 empty rooms available', and room lists grouped by block and floor, enlarged on a dark presentation card.",
