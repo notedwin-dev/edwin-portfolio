@@ -69,9 +69,9 @@ const CASE_STUDY_LAYOUTS: Record<
     },
   },
   "sudu-ai": {
-    deck: "I worked on SuDu.AI, a business app that connects to SQL Accounting and uses AI. I led one of three teams building version 2.",
+    deck: "SuDu.AI is a company ERP system that connects to SQL Accounting and uses AI. I worked on it from April 2024 to February 2025 and led one of three teams building version 2.",
     meta: {
-      role: "Full Stack Developer. I led one of three teams building version 2.",
+      role: "Full Stack Developer on the SuDu.AI team. I led one of three teams building version 2.",
       stack: "Vue.js · Node.js · TypeScript · PostgreSQL",
     },
   },

@@ -2,12 +2,14 @@ import { existsSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 import {
+  CONTRIBUTION_ICONS,
   GITHUB_PROFILE_URL,
   VISUAL_STEP_ICONS,
   caseStudies,
   getCaseStudy,
   getCaseStudyUrl,
 } from "@/lib/case-studies"
+import { getProjectMedia } from "@/lib/project-media"
 import { parseInlineLinks } from "@/lib/inline-links"
 import { TECH_BRAND_PATHS } from "@/lib/tech-brand-icons"
 import {
@@ -89,10 +91,21 @@ describe("case study content", () => {
       expect(study.status.id).toBe("status")
       expect(study.status.heading.trim().length).toBeGreaterThan(0)
       expect(study.contributions.heading.trim().length).toBeGreaterThan(0)
-      expect(study.contributions.groups.length).toBeGreaterThan(0)
-      for (const group of study.contributions.groups) {
+      const hasContributionRows = Boolean(study.contributions.groups?.length)
+      const hasContributionVisuals = Boolean(study.contributions.visuals)
+      expect(hasContributionRows || hasContributionVisuals).toBe(true)
+      for (const group of study.contributions.groups ?? []) {
         expect(group.label.trim().length).toBeGreaterThan(0)
         expect(group.items.length).toBeGreaterThan(0)
+      }
+      if (study.contributions.visuals) {
+        const visuals = study.contributions.visuals
+        expect(visuals.stats.length).toBeGreaterThan(0)
+        expect(visuals.stages.items.length).toBeGreaterThan(0)
+        expect(visuals.cards.items.length).toBeGreaterThan(0)
+        for (const card of visuals.cards.items) {
+          expect(CONTRIBUTION_ICONS).toContain(card.icon)
+        }
       }
       expect(study.sections.length).toBeGreaterThan(0)
     }
@@ -175,23 +188,24 @@ describe("case study content", () => {
     const missValentina = getCaseStudy("miss-valentina")
     if (!missValentina) throw new Error("Expected Miss Valentina case study")
     const { contributions } = missValentina
+    const groups = contributions.groups ?? []
 
     expect(contributions.heading).toBe("Contributions")
     expect(contributions.intro).toBe(
       "I worked on Miss Valentina as a freelance developer from February 2024 to March 2026."
     )
-    expect(contributions.groups.map((group) => group.label)).toEqual([
+    expect(groups.map((group) => group.label)).toEqual([
       "Hands-on development",
       "Project context",
     ])
-    expect(contributions.groups[0].items).toEqual([
+    expect(groups[0].items).toEqual([
       "I rebuilt the bot from Python to Node.js and expanded it to 120+ commands.",
       "I added Gemini AI personas with group chat and uploaded prompt files.",
       "I built consent-based Lovense API slash commands.",
       "I built Vibepool for cross-server synchronization across Discord servers.",
       "I helped the bot grow from 1,012 to 2,887+ servers.",
     ])
-    expect(contributions.groups[1].items).toEqual([
+    expect(groups[1].items).toEqual([
       "The client owned the bot and its source code.",
       "The bot grew through partnerships and community work.",
     ])
@@ -210,7 +224,7 @@ describe("case study content", () => {
       "The AI and hardware features rely on Google Gemini and Lovense."
     )
     expect(contributionsCopy).not.toMatch(/\u2014|\u2013/)
-    for (const item of contributions.groups.flatMap((group) => group.items)) {
+    for (const item of groups.flatMap((group) => group.items)) {
       expect(item.length).toBeLessThanOrEqual(90)
     }
 
@@ -261,16 +275,31 @@ describe("case study content", () => {
     expect(serialized).not.toMatch(/\bERP\b(?!\s+(?:system|Web App))/i)
   })
 
-  it("keeps SuDu.AI copy direct with milestone timeline and contribution blocks", () => {
+  it("frames SuDu.AI as a company project with team voice and Edwin's contributions", () => {
     const sudu = getCaseStudy("sudu-ai")
     if (!sudu) throw new Error("Expected SuDu.AI case study")
     const suduCopy = JSON.stringify(sudu)
 
-    expect(sudu.title).toBe("SuDu.AI case study: full-stack ERP system work")
+    expect(sudu.category).toBe("Company project")
+    expect(sudu.title).toBe("SuDu.AI case study: company ERP system work")
+    expect(sudu.role).toBe("Full Stack Developer on the SuDu.AI team")
+    expect(sudu.summary).toContain(
+      "built by the team at SuDu AI (formerly A Serious Company)"
+    )
+    expect(sudu.summary).toContain("April 2024 to February 2025")
+    expect(sudu.overview.paragraphs?.[0]).toMatch(
+      /^SuDu\.AI is an ERP system built by the team at SuDu AI/
+    )
+    expect(sudu.overview.paragraphs?.[1]).toContain(
+      "I joined the team as a Full Stack Developer"
+    )
+    expect(sudu.techNote).toBe("Tools the project used.")
     expect(suduCopy).not.toMatch(/\u2014|\u2013/)
     expect(suduCopy).not.toMatch(/\bthe ERP\b(?!\s+(?:system|Web App))/i)
     expect(suduCopy).not.toMatch(/\bERP\b(?!\s+(?:system|Web App))/i)
-    expect(suduCopy).not.toMatch(/Verified from|repository history|history confirms/i)
+    expect(suduCopy).not.toMatch(
+      /Verified from|repository history|history confirms/i
+    )
     expect(suduCopy).not.toMatch(
       /my resume reports|as reported on my resume|listed on my resume|from my resume|resume reports|as listed on/i
     )
@@ -281,22 +310,222 @@ describe("case study content", () => {
       "Reviewed and merged 98 pull requests from teammates between July 2024 and January 2025"
     )
 
-    expect(sudu.timeline?.intro).toBeUndefined()
+    expect(sudu.timeline?.intro).toBe(
+      "Three stages with the SuDu.AI team from April 2024 to February 2025."
+    )
     expect(sudu.timeline?.entries.map((entry) => entry.role)).toEqual([
-      "Learning the product",
-      "Moving into backend work",
-      "Leading work and supporting the team",
+      "Joining the team",
+      "Shipping v1 with the team",
+      "Leading one of three teams on v2",
     ])
     for (const entry of sudu.timeline?.entries ?? []) {
       expect(entry.location).toBeUndefined()
     }
 
     expect(sudu.contributions.heading).toBe("Contributions")
-    expect(sudu.contributions.intro).toBeUndefined()
-    expect(sudu.contributions.groups.map((group) => group.label)).toEqual([
-      "Hands-on development",
-      "Leadership and team support",
+    expect(sudu.contributions.intro).toBe(
+      "SuDu.AI was a company project built by product, design, QA and engineering teams. I joined as a Full Stack Developer from April 2024 to February 2025 and worked across the front end, backend and team leadership."
+    )
+    expect(sudu.contributions.groups).toBeUndefined()
+    expect(sudu.contributions.visuals).toBeDefined()
+  })
+
+  it("keeps SuDu.AI backend and infrastructure scope with the team and project", () => {
+    const sudu = getCaseStudy("sudu-ai")
+    if (!sudu) throw new Error("Expected SuDu.AI case study")
+    const suduCopy = JSON.stringify(sudu)
+    const architecture = sudu.sections.find(
+      (section) => section.id === "architecture"
+    )
+    if (!architecture) throw new Error("Expected architecture section")
+
+    const overclaimPatterns = [
+      /I built backend services/i,
+      /I built two core ERP system modules/i,
+      /Built the front end in Vue\.js with Bootstrap early on and backend services/i,
+      /Core modules of the ERP system I delivered/i,
+      /I built the Vue\.js front end/i,
+      /I built the (?:core )?ERP system(?! modules)/i,
+      /I used Prisma ORM/i,
+      /Tools I used/i,
+      /\bI used\b/i,
+    ]
+    for (const pattern of overclaimPatterns) {
+      expect(suduCopy).not.toMatch(pattern)
+    }
+    expect(suduCopy).toContain(
+      "The team built backend services with Node.js and Express.js."
+    )
+    expect(suduCopy).toContain(
+      "The project used Prisma ORM, PostgreSQL, Redis, Docker, AWS Lightsail, AWS S3 and Git."
+    )
+    expect(suduCopy).toContain(
+      "I worked on two core ERP system modules."
+    )
+
+    const flow = architecture.architectureFlow
+    expect(flow?.summary).toContain("The SuDu.AI architecture the team built")
+    const appNode = flow?.layers
+      .find((layer) => layer.label === "Application")
+      ?.nodes.find((node) => node.title === "Node.js and Express.js API")
+    expect(appNode?.description).toBe(
+      "The team built backend services with Node.js and Express.js. I moved 20 backend modules (175 files) from JavaScript to TypeScript using MVC."
+    )
+    const infraNode = flow?.layers
+      .find((layer) => layer.label === "Infrastructure")
+      ?.nodes.find((node) => node.title === "Docker on AWS Lightsail")
+    expect(infraNode?.description).toBe(
+      "The project deployed with Docker on AWS Lightsail, stored files in AWS S3 and used Git for version control."
+    )
+
+    const item = (title: string) =>
+      architecture.items?.find((entry) => entry.title === title)
+    expect(item("Express.js API and TypeScript MVC")?.body).toContain(
+      "The team built the backend services with Node.js and Express.js and the core ERP system modules."
+    )
+    expect(item("Express.js API and TypeScript MVC")?.body).toContain(
+      "My backend contribution was moving 20 backend modules (175 files)"
+    )
+    expect(item("Data and infrastructure")?.body).toBe(
+      "The project used Prisma ORM, PostgreSQL, Redis, Docker, AWS Lightsail, AWS S3 and Git."
+    )
+  })
+
+  it("renders SuDu.AI contributions as compact visual stats, stages and icon cards", () => {
+    const sudu = getCaseStudy("sudu-ai")
+    if (!sudu) throw new Error("Expected SuDu.AI case study")
+    const visuals = sudu.contributions.visuals
+    if (!visuals) throw new Error("Expected SuDu.AI contribution visuals")
+
+    expect(
+      visuals.stats.map((stat) => [stat.value, stat.label, stat.detail])
+    ).toEqual([
+      [
+        "202",
+        "reported issues fixed with the team",
+        "With developers and QA before v1",
+      ],
+      [
+        "98",
+        "teammate pull requests reviewed and merged",
+        "July 2024 to January 2025",
+      ],
+      ["20", "backend modules moved to TypeScript", "175 files using MVC"],
+      ["90%", "less page load time", "Caching and API work"],
     ])
+    expect(visuals.stages.heading).toBe("Three stages with the team")
+    expect(visuals.stages.items.map((stage) => stage.title)).toEqual([
+      "Front end and form layout",
+      "v1 fixes and API speed",
+      "v2 team lead and TypeScript",
+    ])
+    expect(visuals.cards.heading).toBe("Where I contributed")
+    expect(visuals.cards.items.map((card) => card.title)).toEqual([
+      "Reusable form layout",
+      "Shared request helper",
+      "Admin portal screens",
+      "Business screens",
+      "Sidebar, layout and PWA",
+      "Error monitoring",
+      "TypeScript MVC and API speed",
+    ])
+    expect(visuals.cards.items[0].link).toEqual({
+      label: "See the form demos",
+      href: "#form-layout-demo",
+    })
+    for (const card of visuals.cards.items) {
+      expect(CONTRIBUTION_ICONS).toContain(card.icon)
+      expect(card.title.length).toBeLessThanOrEqual(40)
+      expect(card.body.length).toBeLessThanOrEqual(190)
+      expect(card.body).not.toMatch(/\u2014|\u2013/)
+      expect(card.body).toMatch(/^I (?:built|moved|added)/)
+    }
+    for (const stage of visuals.stages.items) {
+      expect(stage.description.length).toBeLessThanOrEqual(140)
+      expect(stage.description).toMatch(/^I /)
+    }
+
+    const contributionCopy = JSON.stringify(sudu.contributions)
+    expect(contributionCopy).not.toMatch(/\bthe ERP\b(?!\s+(?:system|Web App))/i)
+    expect(contributionCopy).not.toMatch(/\bERP\b(?!\s+(?:system|Web App))/i)
+    expect(contributionCopy).toMatch(/company project/i)
+    expect(contributionCopy).toMatch(/the team/i)
+  })
+
+  it("surfaces SuDu.AI form-page demos inline with the reusable form layout", () => {
+    const sudu = getCaseStudy("sudu-ai")
+    if (!sudu) throw new Error("Expected SuDu.AI case study")
+    const architecture = sudu.sections.find(
+      (section) => section.id === "architecture"
+    )
+    if (!architecture) throw new Error("Expected architecture section")
+    const layoutItem = architecture.items?.find(
+      (item) => item.title === "Reusable Vue form layout"
+    )
+    if (!layoutItem?.demo) throw new Error("Expected form layout demo")
+    const { demo } = layoutItem
+
+    expect(demo.id).toBe("form-layout-demo")
+    expect(demo.eyebrow).toBe("Form pages")
+    expect(demo.heading).toBe("Two forms built with the reusable layout")
+    expect(demo.summary).toBe(
+      "Local demo captures from December 2024, showing the same header, fields, tabs and actions in use."
+    )
+    expect(demo.galleryLink).toEqual({
+      label: "Screenshots and prototype",
+      href: "#gallery",
+    })
+    expect(demo.assets).toEqual([
+      { asset: "gallery-form-page.webp", label: "New Job Order form" },
+      {
+        asset: "gallery-form-layout-create.webp",
+        label: "Add User create form",
+      },
+    ])
+
+    const media = getProjectMedia("sudu-ai")
+    const galleryAssets = [media.cover, ...(media.gallery ?? [])]
+    for (const entry of demo.assets) {
+      const asset = galleryAssets.find((candidate) =>
+        candidate.src.endsWith(`/${entry.asset}`)
+      )
+      expect(asset).toBeDefined()
+      if (!asset) continue
+      expect(asset.src).toBe(`/images/projects/sudu-ai/${entry.asset}`)
+      expect(
+        existsSync(
+          path.join(process.cwd(), "public", asset.src.replace(/^\//, ""))
+        )
+      ).toBe(true)
+      expect(asset.width / asset.height).toBeCloseTo(16 / 10, 2)
+      expect(asset.alt.trim().length).toBeGreaterThan(20)
+      expect(asset.caption).toMatch(/sanitized local demo capture/i)
+      expect(asset.caption).toMatch(/December 2024/i)
+    }
+    expect(JSON.stringify(demo)).not.toMatch(/\u2014|\u2013/)
+    expect(JSON.stringify(demo)).not.toMatch(/John Doe|src\\|\/src\//i)
+  })
+
+  it("keeps SuDu.AI public-safe without private names, paths, identifiers or internal links", () => {
+    const sudu = getCaseStudy("sudu-ai")
+    if (!sudu) throw new Error("Expected SuDu.AI case study")
+    const suduCopy = JSON.stringify(sudu)
+    const privatePatterns = [
+      /John Doe/i,
+      /@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/,
+      /\b(?:src|app|components|server|client|prisma|migrations|api)[\\/][\w.-]+/i,
+      /\/(?:src|app|components|server|client|prisma|migrations|api)\//i,
+      /\.(?:vue|tsx|ts|jsx|prisma|sql)\b/i,
+      /\b(?:PR|MR|issue|ticket)\s*#?\d+/i,
+      /\b[A-Z]{2,}-\d+\b/,
+      /\b[0-9a-f]{40}\b/,
+      /\b(?:localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+)\b/i,
+      /https?:\/\/(?!www\.sudu\.ai)/i,
+      /[A-Za-z]:\\/,
+    ]
+    for (const pattern of privatePatterns) {
+      expect(suduCopy).not.toMatch(pattern)
+    }
   })
 
   it("keeps ZenFinance copy concise with linkable status URLs and clean tech names", () => {
@@ -335,15 +564,14 @@ describe("case study content", () => {
     expect(zen.contributions.intro).toBe(
       "I designed and built ZenFinance as a solo project, and I still maintain it."
     )
-    expect(zen.contributions.groups.map((group) => group.label)).toEqual([
+    const zenGroups = zen.contributions.groups ?? []
+    expect(zenGroups.map((group) => group.label)).toEqual([
       "What I built",
       "Services it uses",
     ])
-    expect(zen.contributions.groups[0].items).toHaveLength(6)
-    expect(zen.contributions.groups[1].items).toHaveLength(2)
-    for (const item of zen.contributions.groups.flatMap(
-      (group) => group.items
-    )) {
+    expect(zenGroups[0].items).toHaveLength(6)
+    expect(zenGroups[1].items).toHaveLength(2)
+    for (const item of zenGroups.flatMap((group) => group.items)) {
       expect(item.length).toBeLessThanOrEqual(120)
       expect(item).not.toMatch(/[\u2014\u2013]/)
     }
@@ -380,23 +608,26 @@ describe("case study content", () => {
     const statusParagraphs = (sudu.status.paragraphs ?? []).join(" ")
 
     expect(statusParagraphs).toContain(
-      "This case study is based on my previous work at SuDu AI (formerly A Serious Company) from April 2024 to February 2025."
+      "I worked at SuDu AI (formerly A Serious Company) in Kuala Lumpur from April 2024 to February 2025."
     )
     expect(statusParagraphs).toMatch(/product has changed since then/i)
-    expect(statusParagraphs).toMatch(/some details may no longer match its current state/i)
+    expect(statusParagraphs).toMatch(
+      /some details may differ from what the team built at the time/i
+    )
+    expect(statusParagraphs).not.toContain("This case study is based on")
     expect(sudu.statusDetail).toBe(
       "SuDu.AI is still running and available at [www.sudu.ai](https://www.sudu.ai)."
     )
     expect(sudu.sourceDetail).toBe(
-      "Work completed while I was at SuDu AI. The source code is private."
+      "A company project at SuDu AI. The source code is private."
     )
     expect(sudu.sources).toContain(
-      "My previous work at SuDu AI (formerly A Serious Company) from April 2024 to February 2025"
+      "My work at SuDu AI (formerly A Serious Company) from April 2024 to February 2025"
     )
     expect(sudu.sources).toContain(
       "Official SuDu.AI product site: [www.sudu.ai](https://www.sudu.ai)"
     )
-    expect(sudu.disclosure).toMatch(/previous work at SuDu AI/i)
+    expect(sudu.disclosure).toMatch(/my work at SuDu AI/i)
     expect(sudu.disclosure).toMatch(/product has changed since my time there/i)
 
     expect(suduCopy).not.toContain("SuDu.AI is professional work I did for")
@@ -406,14 +637,16 @@ describe("case study content", () => {
 
   it("uses tailored contribution groups and keeps every group populated", () => {
     for (const study of caseStudies) {
-      const labels = study.contributions.groups.map((group) => group.label)
+      const labels = (study.contributions.groups ?? []).map(
+        (group) => group.label
+      )
       expect(new Set(labels).size).toBe(labels.length)
     }
 
     const aimis = getCaseStudy("aimis")
     if (!aimis) throw new Error("Expected AIMIS case study")
     expect(aimis.contributions.intro).toBeUndefined()
-    expect(aimis.contributions.groups.map((group) => group.label)).toEqual([
+    expect((aimis.contributions.groups ?? []).map((group) => group.label)).toEqual([
       "Product and experience",
       "Interview and AI",
       "Security and privacy",
@@ -647,13 +880,13 @@ describe("case study content", () => {
       "Public GitHub repository: [notedwin-dev/ApSpace-Discord-Bot](https://github.com/notedwin-dev/ApSpace-Discord-Bot)"
     )
 
-    expect(apspace.contributions.groups.map((group) => group.label)).toEqual([
+    expect((apspace.contributions.groups ?? []).map((group) => group.label)).toEqual([
       "Bot and features",
       "What the project relies on",
     ])
     expect(apspace.contributions).not.toHaveProperty("individual")
     expect(apspace.contributions).not.toHaveProperty("team")
-    for (const item of apspace.contributions.groups.flatMap(
+    for (const item of (apspace.contributions.groups ?? []).flatMap(
       (group) => group.items
     )) {
       expect(item.length).toBeLessThanOrEqual(140)
