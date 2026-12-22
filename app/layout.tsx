@@ -1,6 +1,6 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Inter } from "next/font/google"
+import { Schibsted_Grotesk } from "next/font/google"
 import "./globals.css"
 import {
   PERSON_ID,
@@ -11,7 +11,12 @@ import {
   SITE_URL,
 } from "@/lib/site"
 
-const inter = Inter({ subsets: ["latin"] })
+const schibstedGrotesk = Schibsted_Grotesk({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  display: "swap",
+  variable: "--font-schibsted",
+})
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -74,7 +79,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0a",
+  themeColor: "#F5F5F1",
 }
 
 const personJsonLd = JSON.stringify(PERSON_JSON_LD).replace(/</g, "\\u003c")
@@ -97,8 +102,8 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className="scroll-smooth">
-      <body className={inter.className}>
+    <html lang="en" className={`${schibstedGrotesk.variable} scroll-smooth`}>
+      <body className="bg-canvas font-sans text-ink antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: personJsonLd }}

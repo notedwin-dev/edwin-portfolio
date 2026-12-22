@@ -1,130 +1,119 @@
-import Image from "next/image";
-import Link from "next/link";
-import { Github, Linkedin, Mail } from "lucide-react";
-import { getProfile } from "@/lib/site";
+import Link from "next/link"
+import { getProfile } from "@/lib/site"
 
-const CONTACT_EMAIL = "hi@notedwin.dev";
+const RESUME_HREF = "/Edwin-Ng-Resume.pdf"
 
-const socialLinkClass =
-  "inline-flex h-11 w-11 items-center justify-center rounded-lg bg-gray-800 text-white transition-colors hover:bg-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950";
+const FOOTER_NAV = [
+  { label: "Home", href: "/" },
+  { label: "Work", href: "/projects" },
+  { label: "Experience", href: "/#experience" },
+  { label: "About", href: "/#about" },
+  { label: "Contact", href: "/#contact" },
+] as const
+
+// Only confirmed, visible profiles. Hidden X and Reddit entries stay in
+// structured data and are never rendered here.
+const EXTERNAL_PROFILES = [
+  getProfile("github"),
+  getProfile("linkedin"),
+  getProfile("fiverr"),
+  getProfile("youtube-official"),
+  getProfile("youtube-dev"),
+  getProfile("youtube-creatives"),
+  getProfile("instagram"),
+]
 
 const footerLinkClass =
-  "-mx-2 inline-flex min-h-11 items-center rounded-md px-2 text-sm text-gray-300 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950";
+  "inline-flex min-h-11 items-center rounded-lg text-[15px] text-muted underline-offset-4 transition-colors hover:text-accent hover:underline"
 
 export function SiteFooter() {
-  const currentYear = new Date().getFullYear();
-  const github = getProfile("github");
-  const linkedin = getProfile("linkedin");
+  const currentYear = new Date().getFullYear()
 
   return (
-    <footer className="border-t border-gray-800 bg-gray-950">
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between md:gap-12">
-          <div className="max-w-sm space-y-3">
+    <footer data-site-footer className="border-t border-line bg-canvas">
+      <div className="site-container py-12 sm:py-14">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-8 lg:grid-cols-12">
+          <div className="min-w-0 md:col-span-2 lg:col-span-4">
             <Link
               href="/"
               aria-label="Edwin Ng — home"
-              className="inline-flex min-h-11 items-center gap-2.5 rounded-md text-xl font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950"
+              className="-ml-2 inline-flex min-h-11 items-center rounded-lg px-2 text-[17px] font-semibold tracking-tight text-ink transition-colors hover:text-accent"
             >
-              <Image
-                src="/images/logo.png"
-                alt=""
-                width={32}
-                height={32}
-                className="h-8 w-8 rounded-full"
-              />
-              <span className="bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
-                Edwin Ng
-              </span>
+              Edwin Ng
             </Link>
-            <p className="text-sm leading-relaxed text-gray-400">
-              Full-stack developer based in Kuala Lumpur, building scalable web
-              applications and sharing selected case studies.
+            <p className="mt-2 max-w-[34ch] text-[15px] leading-relaxed text-muted">
+              Full-stack developer · Kuala Lumpur, Malaysia
             </p>
-            <div className="flex items-center gap-2 pt-1">
-              <a
-                href={github.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Edwin Ng on GitHub (opens in new tab)"
-                className={socialLinkClass}
-              >
-                <Github className="h-5 w-5" aria-hidden="true" />
-              </a>
-              <a
-                href={linkedin.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Edwin Ng on LinkedIn (opens in new tab)"
-                className={socialLinkClass}
-              >
-                <Linkedin className="h-5 w-5" aria-hidden="true" />
-              </a>
-              <a
-                href={`mailto:${CONTACT_EMAIL}`}
-                aria-label={`Email Edwin Ng at ${CONTACT_EMAIL}`}
-                className={socialLinkClass}
-              >
-                <Mail className="h-5 w-5" aria-hidden="true" />
-              </a>
-            </div>
           </div>
 
-          <nav aria-label="Footer" className="min-w-0">
-            <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-400">
+          <nav
+            aria-labelledby="footer-explore-heading"
+            className="min-w-0 lg:col-span-3"
+          >
+            <h2
+              id="footer-explore-heading"
+              className="text-[13px] font-medium leading-relaxed text-muted"
+            >
               Explore
-            </p>
-            <ul className="grid grid-cols-1 gap-x-8 xs:grid-cols-2">
-              <li>
-                <Link href="/" className={footerLinkClass}>
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link href="/projects" className={footerLinkClass}>
-                  Projects
-                </Link>
-              </li>
-              <li>
-                <Link href="/#experience" className={footerLinkClass}>
-                  Experience
-                </Link>
-              </li>
-              <li>
-                <Link href="/#contact" className={footerLinkClass}>
-                  Contact
-                </Link>
-              </li>
+            </h2>
+            <ul className="mt-1 grid grid-cols-2 gap-x-4 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+              {FOOTER_NAV.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className={footerLinkClass}>
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
               <li>
                 <a
-                  href="/Edwin-Ng-Resume.pdf"
+                  href={RESUME_HREF}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={footerLinkClass}
                 >
-                  View resume (PDF)
-                  <span className="sr-only"> (opens in new tab)</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href={github.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={footerLinkClass}
-                >
-                  GitHub profile
-                  <span className="sr-only"> (opens in new tab)</span>
+                  Résumé
+                  <span className="sr-only"> (PDF, opens in new tab)</span>
                 </a>
               </li>
             </ul>
           </nav>
+
+          <nav
+            aria-labelledby="footer-elsewhere-heading"
+            className="min-w-0 lg:col-span-5"
+          >
+            <h2
+              id="footer-elsewhere-heading"
+              className="text-[13px] font-medium leading-relaxed text-muted"
+            >
+              Elsewhere
+            </h2>
+            <ul className="mt-1 grid grid-cols-2 gap-x-4 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-2">
+              {EXTERNAL_PROFILES.map((profile) => (
+                <li key={profile.id} className="min-w-0">
+                  <a
+                    href={profile.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`${footerLinkClass} break-words`}
+                  >
+                    {profile.label}
+                    <span className="sr-only">
+                      {profile.group === "youtube" ? " YouTube channel" : ""}{" "}
+                      (opens in new tab)
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
 
-        <div className="mt-8 border-t border-gray-800 pt-6 text-sm text-gray-400">
-          © {currentYear} Edwin Ng. Built with Next.js and TailwindCSS.
+        <div className="mt-10 flex flex-col gap-2 border-t border-line pt-6 text-[13px] text-muted sm:flex-row sm:items-center sm:justify-between">
+          <p>© {currentYear} Edwin Ng.</p>
+          <p>Built with Next.js and Tailwind CSS.</p>
         </div>
       </div>
     </footer>
-  );
+  )
 }

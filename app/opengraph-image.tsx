@@ -18,10 +18,9 @@ export default function OpengraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: "72px 80px",
-          background:
-            "linear-gradient(135deg, #050505 0%, #0a0a0a 55%, #171717 100%)",
-          color: "#fafafa",
+          padding: "64px 72px",
+          background: "#F5F5F1",
+          color: "#131512",
         }}
       >
         <div
@@ -35,26 +34,19 @@ export default function OpengraphImage() {
           <div
             style={{
               display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: 92,
-              height: 92,
-              borderRadius: 22,
-              border: "2px solid rgba(255,255,255,0.18)",
-              background: "rgba(255,255,255,0.06)",
-              fontSize: 40,
-              fontWeight: 700,
-              letterSpacing: -1,
+              fontSize: 26,
+              fontWeight: 600,
+              letterSpacing: -0.3,
             }}
           >
-            EN
+            Edwin Ng
           </div>
           <div
             style={{
               display: "flex",
-              fontSize: 26,
-              color: "rgba(255,255,255,0.55)",
-              letterSpacing: 1,
+              fontSize: 24,
+              fontWeight: 500,
+              color: "#2C4BDB",
             }}
           >
             notedwin.dev
@@ -71,10 +63,10 @@ export default function OpengraphImage() {
           <div
             style={{
               display: "flex",
-              fontSize: 78,
-              fontWeight: 700,
-              letterSpacing: -2,
-              lineHeight: 1.05,
+              fontSize: 86,
+              fontWeight: 800,
+              letterSpacing: -3,
+              lineHeight: 1.02,
             }}
           >
             Edwin Ng
@@ -84,8 +76,9 @@ export default function OpengraphImage() {
               display: "flex",
               marginTop: 18,
               fontSize: 38,
-              color: "rgba(255,255,255,0.82)",
-              letterSpacing: -0.5,
+              fontWeight: 500,
+              color: "#5E6560",
+              letterSpacing: -0.8,
             }}
           >
             Full-Stack Web Developer
@@ -95,8 +88,8 @@ export default function OpengraphImage() {
               display: "flex",
               marginTop: 22,
               fontSize: 25,
-              color: "rgba(255,255,255,0.55)",
-              lineHeight: 1.4,
+              color: "#5E6560",
+              lineHeight: 1.45,
               maxWidth: 960,
             }}
           >
@@ -110,10 +103,10 @@ export default function OpengraphImage() {
             alignItems: "center",
             justifyContent: "space-between",
             width: "100%",
-            paddingTop: 26,
-            borderTop: "1px solid rgba(255,255,255,0.12)",
-            fontSize: 24,
-            color: "rgba(255,255,255,0.55)",
+            paddingTop: 24,
+            borderTop: "1px solid #E2E4DF",
+            fontSize: 23,
+            color: "#5E6560",
           }}
         >
           <div style={{ display: "flex" }}>

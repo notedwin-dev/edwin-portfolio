@@ -21,10 +21,9 @@ export default function OpengraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: "72px 80px",
-          background:
-            "linear-gradient(135deg, #050505 0%, #0a0a0a 55%, #171717 100%)",
-          color: "#fafafa",
+          padding: "64px 72px",
+          background: "#F5F5F1",
+          color: "#131512",
         }}
       >
         <div
@@ -38,47 +37,18 @@ export default function OpengraphImage() {
           <div
             style={{
               display: "flex",
-              alignItems: "center",
-              gap: 20,
+              fontSize: 24,
+              fontWeight: 600,
+              letterSpacing: -0.3,
             }}
           >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: 76,
-                height: 76,
-                borderRadius: 18,
-                border: "2px solid rgba(255,255,255,0.18)",
-                background: "rgba(255,255,255,0.06)",
-                fontSize: 32,
-                fontWeight: 700,
-                letterSpacing: -1,
-              }}
-            >
-              EN
-            </div>
-            <div
-              style={{
-                display: "flex",
-                fontSize: 26,
-                color: "rgba(255,255,255,0.7)",
-                letterSpacing: 0.5,
-              }}
-            >
-              Edwin Ng · Projects &amp; Case Studies
-            </div>
+            Edwin Ng · Projects &amp; Case Studies
           </div>
           <div
             style={{
               display: "flex",
-              padding: "10px 22px",
-              borderRadius: 999,
-              border: "1px solid rgba(255,255,255,0.2)",
-              background: "rgba(255,255,255,0.06)",
-              fontSize: 22,
-              color: "rgba(255,255,255,0.78)",
+              fontSize: 24,
+              color: "#5E6560",
             }}
           >
             {caseStudies.length} case studies
@@ -95,10 +65,10 @@ export default function OpengraphImage() {
           <div
             style={{
               display: "flex",
-              fontSize: 72,
-              fontWeight: 700,
-              letterSpacing: -2,
-              lineHeight: 1.08,
+              fontSize: 74,
+              fontWeight: 800,
+              letterSpacing: -2.8,
+              lineHeight: 1.06,
             }}
           >
             Projects &amp; Case Studies
@@ -106,10 +76,10 @@ export default function OpengraphImage() {
           <div
             style={{
               display: "flex",
-              marginTop: 22,
+              marginTop: 24,
               fontSize: 28,
-              color: "rgba(255,255,255,0.68)",
-              lineHeight: 1.4,
+              color: "#5E6560",
+              lineHeight: 1.45,
               maxWidth: 1000,
             }}
           >
@@ -123,13 +93,15 @@ export default function OpengraphImage() {
             alignItems: "center",
             justifyContent: "space-between",
             width: "100%",
-            paddingTop: 26,
-            borderTop: "1px solid rgba(255,255,255,0.12)",
-            fontSize: 24,
-            color: "rgba(255,255,255,0.55)",
+            paddingTop: 24,
+            borderTop: "1px solid #E2E4DF",
+            fontSize: 23,
+            color: "#5E6560",
           }}
         >
-          <div style={{ display: "flex" }}>notedwin.dev/projects</div>
+          <div style={{ display: "flex", color: "#2C4BDB" }}>
+            notedwin.dev/projects
+          </div>
           <div style={{ display: "flex" }}>Portfolio &amp; Case Studies</div>
         </div>
       </div>
