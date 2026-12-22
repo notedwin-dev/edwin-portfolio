@@ -127,7 +127,7 @@ If a script is unavailable in your checkout, run the underlying tool directly (f
 
 `next.config.mjs` does not ignore ESLint or TypeScript errors: both are enforced during `next build`. `pnpm lint` uses `eslint . --max-warnings=0`, so warnings fail the check. Run `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `pnpm build` before pushing; the quality gate must pass with zero lint warnings before merge. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full validation workflow and CI requirements.
 
-`pnpm test` runs the Vitest suite in `tests/unit/` configured by `vitest.config.mts`. Current tests cover case study content/link/grouped-contribution/visual-flow contracts, SEO/sitemap/robots contracts, contact actions/screening, email verification, the GitHub repositories route, project media manifest contracts (including the SuDu.AI sidebar WebM/poster assets, ZenFinance solid-black redaction copy and ApSpace room-schedule gallery asset), tech-icon resolver mappings for every listed technology, work-cards ledger data contracts, and production smoke script behavior (9 files / 134 tests). `node scripts/smoke-prod.mjs` performs read-only checks against production; `.github/workflows/prod-smoke.yml` runs it weekly and on manual dispatch and is not part of the PR gate. CI (`.github/workflows/ci.yml`) runs `pnpm test`, `pnpm typecheck`, `pnpm lint`, and `pnpm build` on Node 22.
+`pnpm test` runs the Vitest suite in `tests/unit/` configured by `vitest.config.mts`. Current tests cover case study content/link/grouped-contribution/visual-flow contracts, SEO/sitemap/robots contracts, contact actions/screening, email verification, the GitHub repositories route, project media manifest contracts (including the SuDu.AI sidebar WebM/poster assets, ZenFinance solid-black redaction copy and ApSpace room-schedule gallery asset), tech-icon resolver mappings for every listed technology, work-cards ledger data contracts, recommendation entries and avatar contracts, and production smoke script behavior (10 files / 139 tests). `node scripts/smoke-prod.mjs` performs read-only checks against production; `.github/workflows/prod-smoke.yml` runs it weekly and on manual dispatch and is not part of the PR gate. CI (`.github/workflows/ci.yml`) runs `pnpm test`, `pnpm typecheck`, `pnpm lint`, and `pnpm build` on Node 22.
 
 Production includes `/projects/aimis` (introduced in v0.3.0), and the strict smoke run passes against production. The optional `--allow-missing=/projects/aimis` flag remains available only for pre-release checks when a route is not yet live; it skips the missing route in both the HTML and sitemap checks while still requiring every other canonical page and rejecting unknown sitemap URLs.
 
@@ -200,7 +200,7 @@ edwin-portfolio/
 |   |   |-- icon.ico                  # Legacy local icon asset
 |   |   |-- logo.png                  # Legacy local logo asset
 |   |   |-- profile.jpg               # Refreshed 800x800 LinkedIn portrait JPEG (hero + default social image)
-|   |   |-- recommendations/          # Recommendation photos (alex-lolando.jpg, mohamed-ashraf.jpg)
+|   |   |-- recommendations/          # Recommendation photos (alex-lolando.jpg, harmony-nizam.jpg, mohamed-ashraf.jpg)
 |   |   `-- projects/                 # Project media assets by manifest key
 |   |       |-- aimis/                # cover.webp, gallery-feedback.webp, gallery-configuration.webp, gallery-profile.webp
 |   |       |-- apspace/              # cover.webp, gallery-room-schedule.webp
