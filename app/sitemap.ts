@@ -11,6 +11,7 @@ const CASE_STUDY_UPDATED: Record<string, string> = {
   aimis: "2026-12-22",
   "sudu-ai": "2026-12-22",
   "miss-valentina": "2026-12-22",
+  apspace: "2026-12-22",
 }
 const DEFAULT_CASE_STUDY_UPDATED = "2026-12-22"
 

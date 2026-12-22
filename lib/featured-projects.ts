@@ -147,29 +147,7 @@ export const featuredProjects: PortfolioProject[] = [
 ]
 
 /**
- * Community and open-source work. Public source, self-hosted, no hosted demo.
+ * Community and open-source work without a dedicated case study. ApSpace now
+ * lives in the case studies collection in lib/case-studies.ts.
  */
-export const communityProjects: PortfolioProject[] = [
-  {
-    id: "apspace",
-    title: "ApSpace Discord Bot",
-    category: "community",
-    status: { label: "Public repository · Self-hosted (no hosted demo)", kind: "repo" },
-    purpose:
-      "A Discord bot that brings APU auto-scheduled timetables into Discord servers, with daily and weekly notifications, timetable queries and an empty-room finder.",
-    role: "Independent community project. I built the bot, database model and notification scheduling for APU students.",
-    technicalChoices: [
-      "Node.js and Discord.js slash commands with Prisma ORM on PostgreSQL for per-user timetable preferences.",
-      "Scheduled weekday and weekly notifications with rate-limited, buffered message delivery.",
-      "Axios-based timetable fetching with caching, plus room-schedule and empty-room lookups.",
-    ],
-    stack: ["Node.js", "Discord.js", "Prisma", "PostgreSQL", "Axios"],
-    links: [
-      {
-        label: "Source code",
-        href: "https://github.com/notedwin-dev/ApSpace-Discord-Bot",
-        kind: "repo",
-      },
-    ],
-  },
-]
+export const communityProjects: PortfolioProject[] = []

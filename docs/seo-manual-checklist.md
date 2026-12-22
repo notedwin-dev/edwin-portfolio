@@ -12,6 +12,8 @@ This document separates the code work delivered in this repository from manual a
 > **Owner-access and external actions still pending:** Sections §2-§5 (Google Search Console/Bing verification and sitemap submission, external profile cross-linking, legacy listing/domain review, Cloudflare crawler policy, and external schema/contact-form validation) are **still outstanding** and have **not** been performed. Nothing in those sections should be treated as done.
 >
 > **Historical context:** [`docs/seo-audit.md`](seo-audit.md) is the historical pre-change baseline audit and no longer describes the current site.
+>
+> **Pending on `feature/apspace-case-study` (not released or production-verified):** Adds `/projects/apspace` as a fifth case study with a public README `/timetable room` gallery asset (`public/images/projects/apspace/gallery-room-schedule.webp`, 1600x1000), moves ApSpace from the open-source ledger card into the `Case studies` group, and updates sitemap, smoke expectations and docs (7 canonical URLs / 5 case-study routes once released). Production remains `v0.5.0` with 6 routes / 4 case studies; dated v0.4.0/v0.5.0 verification records below are unchanged and this branch is not claimed live.
 
 > **Authorization rule:** Nothing in the "External / access-dependent actions" sections may be executed without explicit owner authorization. Do not edit external profiles, submit sitemaps, change DNS/registrar settings, change CDN/WAF rules, request indexing, or modify third-party accounts as part of a code change. No secrets, passwords, recovery codes, or verification tokens should be committed to this repository.
 

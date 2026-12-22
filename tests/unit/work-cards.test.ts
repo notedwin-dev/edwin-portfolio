@@ -75,9 +75,17 @@ describe("work-cards ledger contract", () => {
       const study = getCaseStudy(card.id)
 
       if (study) {
+        const productLink = study.links.find(
+          (link) =>
+            link.kind === "external" &&
+            !/github\.com/i.test(link.href) &&
+            !/resume/i.test(link.href),
+        )
         const expectedKind =
           study.statusTone === "public"
-            ? "live"
+            ? productLink
+              ? "live"
+              : "repo"
             : study.statusTone === "archived"
               ? "archived"
               : "private"
@@ -95,6 +103,8 @@ describe("work-cards ledger contract", () => {
           expect(card.status.label).toMatch(/^Archived, offline/)
         } else if (expectedKind === "live") {
           expect(card.status.label).toMatch(/^Live (app|demo)/)
+        } else if (expectedKind === "repo") {
+          expect(card.status.label).toMatch(/^Self-hosted/)
         } else {
           expect(card.status.label).toMatch(/^(Company work|Private work)/)
         }
@@ -216,6 +226,42 @@ describe("work-cards ledger contract", () => {
       .join("\n")
 
     expect(copy).not.toMatch(/[\u2013\u2014]/)
+  })
+
+  it("lists ApSpace once as the final case-study card without a hosted demo action", () => {
+    const apspaceCards = workCards.filter((card) => card.id === "apspace")
+    expect(apspaceCards).toHaveLength(1)
+
+    const card = getWorkCard("apspace" as WorkCardId)
+    expect(card).toMatchObject({
+      id: "apspace",
+      title: "ApSpace",
+      group: "case-study",
+      category: "Community project",
+      index: "05",
+      status: { kind: "repo", label: "Self-hosted · Code is public" },
+      actions: [
+        { label: "Read case study", href: "/projects/apspace", external: false },
+      ],
+      meta: {
+        role: "Solo developer. I built the bot, timetable cache and command set.",
+        stack: "Node.js · Discord.js · Prisma ORM · PostgreSQL",
+      },
+    })
+    expect(card.deck).toMatch(/Discord bot I built for APU students/i)
+    expect(workCards.map((entry) => entry.id)).toEqual([
+      "zenfinance",
+      "aimis",
+      "sudu-ai",
+      "miss-valentina",
+      "apspace",
+      "devoverflow",
+    ])
+    expect(
+      workCards
+        .filter((entry) => entry.group === "open-source")
+        .map((entry) => entry.id)
+    ).toEqual(["devoverflow"])
   })
 
   it("looks up cards by literal id and rejects unknown ids", () => {

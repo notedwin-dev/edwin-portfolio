@@ -14,7 +14,13 @@ import {
   featuredProjects,
 } from "@/lib/featured-projects"
 
-const EXPECTED_SLUGS = ["zenfinance", "aimis", "sudu-ai", "miss-valentina"]
+const EXPECTED_SLUGS = [
+  "zenfinance",
+  "aimis",
+  "sudu-ai",
+  "miss-valentina",
+  "apspace",
+]
 const VALID_STATUS_TONES = ["private", "archived", "public"]
 const VALID_LINK_KINDS = ["external", "internal", "download", "email"]
 const KNOWN_INTERNAL_ROUTES = new Set(["/", "/projects"])
@@ -29,7 +35,7 @@ function isKnownInternalHref(href: string): boolean {
 }
 
 describe("case study content", () => {
-  it("contains exactly the four published case studies", () => {
+  it("contains exactly the five published case studies", () => {
     expect(caseStudies.map((study) => study.slug)).toEqual(EXPECTED_SLUGS)
   })
 
@@ -242,6 +248,54 @@ describe("case study content", () => {
     expect(suduCopy).not.toContain("The source repository is private.")
   })
 
+  it("gives ApSpace its own public case study with verified facts and no personal timetable data", () => {
+    const apspace = getCaseStudy("apspace")
+    if (!apspace) throw new Error("Expected ApSpace case study")
+    const apspaceCopy = JSON.stringify(apspace)
+    const repoUrl = "https://github.com/notedwin-dev/ApSpace-Discord-Bot"
+
+    expect(apspace.name).toBe("ApSpace")
+    expect(apspace.statusTone).toBe("public")
+    expect(apspace.statusLabel).toBe("Public source · Self-hosted")
+    expect(apspace.dates).toBe("Jun 2025 to May 2026")
+    expect(apspace.statusDetail).toContain(repoUrl)
+    expect(apspace.sourceDetail).toContain(repoUrl)
+    expect(apspace.sourceDetail).toMatch(/MIT/)
+    expect(apspace.links).toHaveLength(1)
+    expect(apspace.links[0]).toMatchObject({
+      href: repoUrl,
+      kind: "external",
+    })
+    expect(apspace.technologies).toEqual([
+      "Node.js",
+      "Discord.js",
+      "JavaScript",
+      "Prisma ORM",
+      "PostgreSQL",
+      "Docker",
+    ])
+    expect(apspace.related).toEqual(["miss-valentina", "zenfinance", "aimis"])
+    expect(getCaseStudy("miss-valentina")?.related).toContain("apspace")
+    expect(getCaseStudy("zenfinance")?.related).toContain("apspace")
+    expect(getCaseStudy("aimis")?.related).toContain("apspace")
+
+    expect(apspaceCopy).not.toMatch(/\u2014|\u2013/)
+    expect(apspaceCopy).not.toMatch(
+      /APU2F2502SE|Group G1|notedwin\.music|@gmail\.com/i
+    )
+    expect(apspaceCopy).not.toMatch(/rate[- ]limit|buffered|server alerts/i)
+    expect(apspaceCopy).toMatch(/no automated test suite/i)
+    expect(apspaceCopy).not.toMatch(/\bJest\b|\bESLint\b/)
+    expect(apspaceCopy).toMatch(/server\.id/)
+    expect(apspaceCopy).toMatch(/server\.serverId/)
+    expect(apspaceCopy).toMatch(
+      /guild lookup skips those sends|exits before sending channel embeds or DMs/i
+    )
+    expect(communityProjects.map((project) => project.id)).not.toContain(
+      "apspace"
+    )
+  })
+
   it("resolves studies and canonical URLs via helpers", () => {
     for (const slug of EXPECTED_SLUGS) {
       const study = getCaseStudy(slug)
@@ -265,7 +319,7 @@ describe("featured and community project data", () => {
       "aimis",
       "devoverflow",
     ])
-    expect(communityProjects.map((project) => project.id)).toEqual(["apspace"])
+    expect(communityProjects.map((project) => project.id)).toEqual([])
   })
 
   it("links only current destinations without legacy docs or unverified demos", () => {
@@ -295,11 +349,6 @@ describe("featured and community project data", () => {
     expect(devoverflow?.status.kind).toBe("repo")
     expect(devoverflow?.status.label).toMatch(/live demo unavailable/i)
     expect(devoverflow?.links.map((link) => link.kind)).toEqual(["repo"])
-
-    const apspace = communityProjects.find((project) => project.id === "apspace")
-    expect(apspace?.status.kind).toBe("repo")
-    expect(apspace?.status.label).toMatch(/no hosted demo/i)
-    expect(apspace?.links.map((link) => link.kind)).toEqual(["repo"])
 
     const suduAi = getCaseStudy("sudu-ai")
     expect(
