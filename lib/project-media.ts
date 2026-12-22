@@ -255,6 +255,21 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
       fit: "cover",
       position: "top",
     },
+    gallery: [
+      {
+        src: "/images/projects/apspace/gallery-room-schedule.webp",
+        width: 1600,
+        height: 1000,
+        alt: "Discord message showing Edwin using the /timetable room command for Auditorium 2 and the ApSpace bot replying with 'Schedule for Room Auditorium 2 on Tue Jun 10 2025', listing four classes with module codes, names, times and dates, enlarged on a dark presentation card.",
+        caption:
+          "ApSpace Discord bot answering /timetable room for Auditorium 2 (public repository README screenshot; June 2025 timetable data, not live availability). The message is cropped and enlarged 2x on a dark background.",
+        credit:
+          "Screenshot from the public ApSpace-Discord-Bot repository by Edwin Ng (notedwin-dev).",
+        kind: "screenshot",
+        fit: "cover",
+        position: "center",
+      },
+    ],
   },
 }
 

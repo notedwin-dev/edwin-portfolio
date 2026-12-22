@@ -34,7 +34,9 @@ const CASE_STUDY_CARD_COUNT = workCards.filter(
 const OPEN_SOURCE_CARD_COUNT = workCards.filter(
   (card) => card.group === "open-source",
 ).length
-const PROJECTS_INTRO = `${CASE_STUDY_CARD_COUNT} case studies and ${OPEN_SOURCE_CARD_COUNT} open-source projects. Each story covers the problem, what I built and where to find the code.`
+const CASE_STUDY_COUNT_LABEL = `${CASE_STUDY_CARD_COUNT} case ${CASE_STUDY_CARD_COUNT === 1 ? "study" : "studies"}`
+const OPEN_SOURCE_COUNT_LABEL = `${OPEN_SOURCE_CARD_COUNT} open-source ${OPEN_SOURCE_CARD_COUNT === 1 ? "project" : "projects"}`
+const PROJECTS_INTRO = `${CASE_STUDY_COUNT_LABEL} and ${OPEN_SOURCE_COUNT_LABEL}. Each story covers the problem, what I built and where to find the code.`
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -212,7 +214,7 @@ export default function ProjectsPage() {
               {PROJECTS_INTRO}
             </p>
             <p className="mt-3 text-[13px] leading-relaxed text-muted">
-              {caseStudies.length} case studies
+              {CASE_STUDY_COUNT_LABEL}
               {statusSummary
                 .map((item) => ` · ${item.label}: ${item.count}`)
                 .join("")}

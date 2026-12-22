@@ -33,9 +33,10 @@ const CASE_STUDY_CARD_ORDER = [
   "aimis",
   "sudu-ai",
   "miss-valentina",
+  "apspace",
 ] as const
 
-const OPEN_SOURCE_CARD_ORDER = ["devoverflow", "apspace"] as const
+const OPEN_SOURCE_CARD_ORDER = ["devoverflow"] as const
 
 export const WORK_CARD_IDS = [
   ...CASE_STUDY_CARD_ORDER,
@@ -81,6 +82,13 @@ const CASE_STUDY_LAYOUTS: Record<
       stack: "Node.js · Discord.js · Gemini API",
     },
   },
+  apspace: {
+    deck: "A Discord bot I built for APU students. It turns the public timetable feed into slash-command schedules, room lookups and empty-room search, packaged to self-host with Docker.",
+    meta: {
+      role: "Solo developer. I built the bot, timetable cache and command set.",
+      stack: "Node.js · Discord.js · Prisma ORM · PostgreSQL",
+    },
+  },
 }
 
 const OPEN_SOURCE_LAYOUTS: Record<
@@ -92,13 +100,6 @@ const OPEN_SOURCE_LAYOUTS: Record<
     meta: {
       role: "Independent project. I built the app and database.",
       stack: "Next.js 13 · TypeScript · MongoDB · Clerk",
-    },
-  },
-  apspace: {
-    deck: "A Discord bot I made for APU students. It sends class timetables, answers timetable questions and helps find empty rooms.",
-    meta: {
-      role: "Community project. I built the bot and timetable features.",
-      stack: "Node.js · Discord.js · Prisma · PostgreSQL",
     },
   },
 }
@@ -150,7 +151,14 @@ function getCaseStudyStatus(study: CaseStudy): WorkCardStatus {
 
   if (study.statusTone === "public") {
     const productLink = getProductLink(study)
-    const isDemo = productLink ? /demo/i.test(productLink.label) : false
+    if (!productLink) {
+      const isSelfHosted = /self-hosted/i.test(study.statusLabel)
+      return {
+        kind: "repo",
+        label: `${isSelfHosted ? "Self-hosted" : "No live demo"} · ${code}`,
+      }
+    }
+    const isDemo = /demo/i.test(productLink.label)
     return {
       kind: "live",
       label: `${isDemo ? "Live demo" : "Live app"} · ${code}`,

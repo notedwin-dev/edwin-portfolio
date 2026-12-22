@@ -14,7 +14,13 @@ import {
 import robots from "@/app/robots"
 import sitemap from "@/app/sitemap"
 
-const CASE_STUDY_SLUGS = ["zenfinance", "aimis", "sudu-ai", "miss-valentina"]
+const CASE_STUDY_SLUGS = [
+  "zenfinance",
+  "aimis",
+  "sudu-ai",
+  "miss-valentina",
+  "apspace",
+]
 const ALL_GROUPS: ProfileGroupId[] = ["professional", "youtube", "social"]
 
 describe("site identity", () => {

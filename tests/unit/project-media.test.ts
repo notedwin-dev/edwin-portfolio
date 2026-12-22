@@ -109,7 +109,13 @@ const EXPECTED_GALLERIES: Record<
   ],
   "miss-valentina": [],
   devoverflow: [],
-  apspace: [],
+  apspace: [
+    {
+      src: "/images/projects/apspace/gallery-room-schedule.webp",
+      width: 1600,
+      height: 1000,
+    },
+  ],
 }
 
 const EXPECTED_VIDEOS: Record<
@@ -631,17 +637,46 @@ describe("project media manifest", () => {
     expect(devoverflow.caption).toMatch(/archived/i)
     expect(devoverflow.caption).toMatch(/placeholder/i)
 
-    const apspace = PROJECT_MEDIA.apspace.cover
-    expect(apspace.kind).toBe("screenshot")
-    expect(apspace.alt).toMatch(/\/timetable empty-rooms/)
-    expect(apspace.alt).toMatch(/Thu Jun 12 2025/)
-    expect(apspace.caption).toMatch(/public repository README screenshot/i)
-    expect(apspace.caption).toMatch(/June 2025 timetable data/i)
-    expect(apspace.caption).toMatch(/not live availability/i)
-    expect(apspace.caption).toMatch(/cropped after the Block E/i)
-    expect(apspace.caption).toMatch(/1\.9x/)
-    expect(apspace.credit).toMatch(/public ApSpace-Discord-Bot repository/i)
-    expect(apspace.credit).toMatch(/Edwin Ng/)
+    const apspaceCover = PROJECT_MEDIA.apspace.cover
+    expect(apspaceCover.kind).toBe("screenshot")
+    expect(apspaceCover.alt).toMatch(/\/timetable empty-rooms/)
+    expect(apspaceCover.alt).toMatch(/Thu Jun 12 2025/)
+    expect(apspaceCover.caption).toMatch(/public repository README screenshot/i)
+    expect(apspaceCover.caption).toMatch(/June 2025 timetable data/i)
+    expect(apspaceCover.caption).toMatch(/not live availability/i)
+    expect(apspaceCover.caption).toMatch(/cropped after the Block E/i)
+    expect(apspaceCover.caption).toMatch(/1\.9x/)
+    expect(apspaceCover.credit).toMatch(/public ApSpace-Discord-Bot repository/i)
+    expect(apspaceCover.credit).toMatch(/Edwin Ng/)
+
+    const apspaceGallery = PROJECT_MEDIA.apspace.gallery ?? []
+    expect(apspaceGallery).toHaveLength(1)
+    const roomSchedule = apspaceGallery.find((asset) =>
+      asset.src.includes("gallery-room-schedule")
+    )
+    expect(roomSchedule).toBeDefined()
+    expect(roomSchedule?.kind).toBe("screenshot")
+    expect(roomSchedule?.alt).toMatch(/\/timetable room/)
+    expect(roomSchedule?.alt).toMatch(/Auditorium 2/)
+    expect(roomSchedule?.alt).toMatch(/Tue Jun 10 2025/)
+    expect(roomSchedule?.caption).toMatch(/public repository README screenshot/i)
+    expect(roomSchedule?.caption).toMatch(/June 2025 timetable data/i)
+    expect(roomSchedule?.caption).toMatch(/not live availability/i)
+    expect(roomSchedule?.caption).toMatch(/cropped and enlarged 2x/i)
+    expect(roomSchedule?.credit).toMatch(/public ApSpace-Discord-Bot repository/i)
+    expect(roomSchedule?.credit).toMatch(/Edwin Ng/)
+    expect(roomSchedule?.credit).not.toBeUndefined()
+
+    if (roomSchedule) {
+      const gallerySize = statSync(publicPath(roomSchedule.src)).size
+      expect(gallerySize).toBeGreaterThan(40_000)
+      expect(gallerySize).toBeLessThan(300 * 1024)
+      const copy =
+        `${roomSchedule.alt} ${roomSchedule.caption} ${roomSchedule.credit ?? ""}`
+      expect(copy).not.toMatch(
+        /APU2F2502SE|Group G1|notedwin\.music|@gmail\.com/i
+      )
+    }
   })
 })
 

@@ -557,7 +557,7 @@ export const caseStudies: CaseStudy[] = [
         "Data you create in the app stays in your browser and in your own Google Sheets and Drive.",
       ],
     },
-    related: ["sudu-ai", "miss-valentina", "aimis"],
+    related: ["sudu-ai", "miss-valentina", "aimis", "apspace"],
     sources: [
       "Public frontend repository: [notedwin-dev/finance-tracker-app](https://github.com/notedwin-dev/finance-tracker-app) (README, landing page, privacy policy, terms, changelog, source and tests)",
       "Public backend repository: [notedwin-dev/finance-tracker-app-backend](https://github.com/notedwin-dev/finance-tracker-app-backend) (README and Express OAuth source)",
@@ -1042,7 +1042,7 @@ export const caseStudies: CaseStudy[] = [
         "The repository is public with no license file.",
       ],
     },
-    related: ["zenfinance", "sudu-ai", "miss-valentina"],
+    related: ["zenfinance", "sudu-ai", "miss-valentina", "apspace"],
     sources: [
       "Public repository: [notedwin-dev/ai-mock-interview](https://github.com/notedwin-dev/ai-mock-interview) (README, schema and migrations, source, tests, deployment notes and commit history)",
       "Public commit history (first commit 12 Oct 2026; project setup and feature work 13 Nov to 16 Dec 2026)",
@@ -1408,7 +1408,7 @@ export const caseStudies: CaseStudy[] = [
         "The product has changed since then, so some details may no longer match its current state.",
       ],
     },
-    related: ["zenfinance", "miss-valentina", "aimis"],
+    related: ["zenfinance", "miss-valentina", "aimis", "apspace"],
     sources: [
       "My previous work at SuDu AI (formerly A Serious Company) from April 2024 to February 2025",
       "Official SuDu.AI product site: [www.sudu.ai](https://www.sudu.ai)",
@@ -1666,13 +1666,371 @@ export const caseStudies: CaseStudy[] = [
         "Miss Valentina is archived. The project is now offline and no longer maintained due to the passing of my client, Alex Lalonde, the owner of the bot and the individual client of this project.",
       ],
     },
-    related: ["zenfinance", "sudu-ai", "aimis"],
+    related: ["zenfinance", "sudu-ai", "aimis", "apspace"],
     sources: [
       "My work as the freelance developer for Miss Valentina from February 2024 to March 2026",
       "The projects section of this site",
     ],
     disclosure:
       "Based on my work as the freelance developer for Miss Valentina from February 2024 to March 2026.",
+  },
+  {
+    slug: "apspace",
+    name: "ApSpace",
+    category: "Community project",
+    title: "ApSpace case study: a Discord timetable bot for APU",
+    summary:
+      "A public, MIT-licensed Discord bot I built for APU students. It turns the university's public timetable feed into slash-command schedules, room lookups and empty-room search, packaged for self-hosting with Docker.",
+    metaTitle: "ApSpace Case Study | Edwin Ng (NotEdwin)",
+    metaDescription:
+      "How I built ApSpace, a Discord.js bot that turns APU's public timetable feed into slash-command schedules, room lookups and empty-room search, with a Docker-ready self-hosted setup.",
+    role: "Solo developer",
+    dates: "Jun 2025 to May 2026",
+    statusLabel: "Public source · Self-hosted",
+    statusDetail:
+      "Public on GitHub at [notedwin-dev/ApSpace-Discord-Bot](https://github.com/notedwin-dev/ApSpace-Discord-Bot) with no hosted instance. Server owners run their own copy with a Discord bot token and a PostgreSQL database.",
+    statusTone: "public",
+    sourceLabel: "Public",
+    sourceDetail:
+      "MIT-licensed source on GitHub: [notedwin-dev/ApSpace-Discord-Bot](https://github.com/notedwin-dev/ApSpace-Discord-Bot).",
+    technologies: [
+      "Node.js",
+      "Discord.js",
+      "JavaScript",
+      "Prisma ORM",
+      "PostgreSQL",
+      "Docker",
+    ],
+    techNote:
+      "The bot is a CommonJS Node.js app. It uses Discord.js for Discord, Prisma ORM with PostgreSQL for storage, Axios for the public timetable feed, node-cron for scheduled refresh and updates, date-fns for dates and dotenv for configuration.",
+    links: [
+      {
+        label: "Public source on GitHub",
+        href: "https://github.com/notedwin-dev/ApSpace-Discord-Bot",
+        kind: "external",
+        description:
+          "Source code, Prisma schema and migrations, Dockerfile, changelog and README self-hosting steps.",
+      },
+    ],
+    overview: {
+      id: "overview",
+      heading: "Overview",
+      paragraphs: [
+        "ApSpace is a Discord bot I built for APU students. It fetches the university's public weekly timetable feed into a PostgreSQL cache and answers slash commands for class schedules, room schedules and empty rooms. The repository also includes cron jobs and Prisma settings for scheduled channel posts and personal DMs.",
+        "I started the repository in June 2025 and kept shipping changes through May 2026: slash commands, an interactive weekly view, room name normalization, per-user module filters, a Docker image and a cache-clearing script. The source is public under the MIT license, and server owners run their own copy.",
+      ],
+      bullets: [
+        "The problem: sharing a weekly class timetable usually meant retyping it by hand, because screenshots were hard to read and keep current.",
+        "What it does: timetable views for today, a weekday, a specific date or a whole week; room and empty-room lookups; and per-user excluded modules.",
+        "How it runs: self-hosted with Node.js or the included Dockerfile, a Discord bot token and a PostgreSQL database.",
+      ],
+    },
+    timeline: {
+      heading: "Project timeline",
+      intro:
+        "ApSpace grew from a timetable cache and slash commands into a self-hosted bot with interactive views, room tools and per-user filters.",
+      entries: [
+        {
+          role: "Initial bot, timetable cache and commands",
+          dates: "Jun 2025",
+          points: [
+            "Started the repository with a Discord.js bot, a Prisma schema for users, servers and cached timetable entries, and an Axios client for the public weekly timetable feed.",
+            "Added node-cron jobs to refresh the cache and run daily and weekly update jobs.",
+            "Built slash commands for intake settings, timetable views, room lookups, server settings and help, with README screenshots.",
+          ],
+        },
+        {
+          role: "Interactive weekly view and cache checks",
+          dates: "Jul 2025",
+          points: [
+            "Made `/timetable weekly` interactive with select menus for the week, display format and 12-hour or 24-hour time, plus a code block toggle.",
+            "Added week autocomplete for the weekly view.",
+            "Checked cache expiry on startup and refreshed the timetable when the stored cache was expired or missing.",
+          ],
+        },
+        {
+          role: "Module filters, room names and Docker",
+          dates: "Aug 2025",
+          points: [
+            "Added per-user excluded modules and `/timetable manage-modules`, with a multi-select menu, confirm button and reset button.",
+            "Normalized room names for imports and queries, with clearer labels for Auditorium, Tech Lab, standard block and online entries.",
+            "Added a multi-stage Dockerfile on Node 20 Alpine that exposes port 30001.",
+          ],
+        },
+        {
+          role: "Timezone and cache script",
+          dates: "Oct 2025 to May 2026",
+          points: [
+            "Set date-based timetable replies to the `Asia/Kuala_Lumpur` timezone.",
+            "Added `npm run clear:cache` to clear cached timetables and optionally refetch them with `--refresh`.",
+          ],
+        },
+      ],
+    },
+    contributions: {
+      heading: "What I built",
+      intro:
+        "ApSpace is a solo project. I built the bot, the timetable cache and the command set, and it relies on Discord and APU's public timetable feed.",
+      groups: [
+        {
+          label: "Bot and features",
+          items: [
+            "Built the Discord.js client, slash-command deployment and interaction handlers.",
+            "Built the Axios timetable fetch, Prisma models and chunked PostgreSQL cache insert with a 24-hour validity window.",
+            "Implemented timetable views for today, a weekday, a date and an interactive weekly flow with display and time controls.",
+            "Built empty-room search, normalized room schedules and `/timetable manage-modules` for per-user excluded modules.",
+            "Added server channel settings, daily and weekly cron jobs, and Prisma fields for channel posts and personal DMs.",
+            "Added the multi-stage Dockerfile and the cache-clearing script.",
+          ],
+        },
+        {
+          label: "What the project relies on",
+          items: [
+            "This is my own project. The source is public under the MIT license.",
+            "Discord provides the bot gateway, slash commands and servers. Self-hosters supply their own bot token and client ID.",
+            "The timetable cache is built from APU's public weekly timetable JSON feed; the bot does not create or edit timetable data.",
+            "PostgreSQL stores cached classes, per-user settings and per-server channel settings through Prisma ORM.",
+          ],
+        },
+      ],
+    },
+    sections: [
+      {
+        id: "commands",
+        heading: "Commands and features",
+        paragraphs: [
+          "The commands cover timetables, rooms and settings. Timetable views use the intake code passed to the command or fall back to the user's saved intake code.",
+        ],
+        items: [
+          {
+            title: "Personal setup",
+            body: "`/setintake` saves a Discord user's intake code, tutorial group and DM preference. When DMs are enabled it sends a test direct message first and reports back if Discord blocks it.",
+          },
+          {
+            title: "Daily, date and weekday schedules",
+            body: "`/timetable today`, `/timetable date` and `/timetable daily` show classes for a day, filtered by tutorial group when one is given. The daily view pages through dates with previous and next buttons.",
+          },
+          {
+            title: "Interactive weekly schedule",
+            body: "`/timetable weekly` lets a user choose the week, display format and 12-hour or 24-hour time from Discord select menus, then toggle code block output.",
+          },
+          {
+            title: "Room schedules and empty rooms",
+            body: "`/timetable room` accepts room names such as `Audi 2`, `Auditorium 1 @ Level 6`, `Tech Lab 4-03` and `B-06-12`, normalizes them and groups the day's classes. `/timetable empty-rooms` lists physical rooms not in use during a time window, grouped by room area and paged across embeds.",
+          },
+          {
+            title: "Per-user module filters",
+            body: "`/timetable manage-modules` builds a multi-select list of modules for an intake. Saved choices live on the user record and are hidden from today, daily, weekly and date views, with confirm and reset buttons in the menu flow.",
+          },
+          {
+            title: "Server settings and updates",
+            body: "`/schedule channel`, `/schedule intake` and `/schedule disable` configure server-wide timetable embeds and require administrator or moderate members permissions. The cron module builds daily and weekly class embeds for the configured channel and personal DMs, though the current guild lookup skips those sends in the public source.",
+          },
+          {
+            title: "Help",
+            body: "`/help` lists commands by timetable, settings or server category.",
+          },
+        ],
+      },
+      {
+        id: "architecture",
+        heading: "How it works",
+        paragraphs: [
+          "ApSpace is one Node.js process. Discord.js connects it to Discord and dispatches slash commands, select menus and buttons. Prisma ORM connects it to PostgreSQL, where the bot stores the timetable cache alongside user and server settings.",
+          "Timetable reads go through a cache layer. Query helpers look for the newest valid timetable; when none exists, the bot fetches the public APU weekly timetable JSON with Axios, replaces expired rows in a transaction, inserts class rows in chunks of 500 and retries the query. Each cached timetable is valid for 24 hours.",
+        ],
+        steps: {
+          title: "Timetable request and cache flow",
+          summary:
+            "A slash command reads the PostgreSQL timetable cache, and the bot refreshes that cache from the public timetable feed only when it is missing or expired.",
+          steps: [
+            {
+              icon: "message",
+              title: "A student runs a slash command",
+              description:
+                "Discord.js receives the timetable, room or empty-room command and passes it to the interaction handler.",
+            },
+            {
+              icon: "list",
+              title: "Resolve the timetable options",
+              description:
+                "The handler reads the intake code, tutorial group and view options from the command or the user's saved settings.",
+            },
+            {
+              icon: "database",
+              title: "Check the PostgreSQL cache",
+              description:
+                "Query helpers look for the newest valid timetable and exclude expired entries. Each cached timetable is valid for 24 hours.",
+            },
+            {
+              icon: "download",
+              title: "Refresh the cache when expired",
+              description:
+                "When the cache is missing or expired, the bot fetches APU's public weekly timetable JSON with Axios, replaces expired rows in a transaction and inserts class rows in chunks of 500.",
+            },
+            {
+              icon: "send",
+              title: "Reply in Discord",
+              description:
+                "The bot retries the query and sends the class, room or empty-room schedule back as a Discord embed reply.",
+            },
+          ],
+        },
+        architectureFlow: {
+          summary:
+            "A single Node.js and Discord.js bot sits between Discord and a PostgreSQL cache. Timetable queries read the cache, Axios refreshes it from APU's public weekly timetable JSON when needed, and node-cron schedules refresh and notification jobs.",
+          layers: [
+            {
+              label: "Discord",
+              nodes: [
+                {
+                  title: "Servers, channels and DMs",
+                  description:
+                    "Students run slash commands and use menus, toggles and page buttons. Admins configure a channel and default intake, and users can opt into DMs.",
+                },
+                {
+                  title: "Command surfaces",
+                  description:
+                    "Timetables, room searches, module filters, personal settings, server updates and help.",
+                  items: ["/timetable", "/setintake", "/schedule", "/help"],
+                },
+              ],
+            },
+            {
+              label: "Node.js bot",
+              nodes: [
+                {
+                  title: "Discord.js client and event handlers",
+                  description:
+                    "Logs in with the bot token, registers application commands on startup, handles interactions and autocomplete, and formats replies as embeds.",
+                },
+                {
+                  title: "node-cron schedules",
+                  description:
+                    "Refresh the timetable cache and send daily and weekly channel and DM updates.",
+                  items: [
+                    "Weekday daily updates",
+                    "Friday to Sunday cache refresh",
+                    "Sunday weekly refresh and updates",
+                  ],
+                },
+              ],
+            },
+            {
+              label: "Cache and storage",
+              nodes: [
+                {
+                  title: "Prisma ORM and PostgreSQL",
+                  description:
+                    "Stores cached timetables and class rows, per-user intake, group, excluded modules and DM preference, and per-server channel and intake settings.",
+                },
+                {
+                  title: "Timetable cache helpers",
+                  description:
+                    "Read the newest unexpired cache for intake, room and empty-room queries. Fetch and replace the cache when it is missing or expired.",
+                },
+              ],
+            },
+            {
+              label: "Timetable source",
+              nodes: [
+                {
+                  title: "APU public weekly timetable JSON",
+                  description:
+                    "Fetched over HTTPS with Axios. Each entry maps intake, module code and name, room, group and ISO times into a class schedule row.",
+                  items: ["24-hour cache validity", "Batch inserts of 500 rows"],
+                },
+              ],
+            },
+          ],
+          notes: [
+            "Cron expressions in the source: `0 0 * * 1-5` for daily weekday updates, `0 0 * * 5-7` for Friday to Sunday cache refreshes and `0 20 * * 0` for the Sunday weekly refresh and updates.",
+            "Room lookups normalize both stored room names and search input. Empty-room results exclude online entries marked `ONLMCO3`.",
+            "Server channel posts and personal DMs are skipped in the current source: the update loop looks up each Discord guild with `server.id` (the Prisma record id) instead of the stored Discord `serverId`, so it continues before sending. The daily DM loop also omits the `dmNotifications` check that the weekly loop uses.",
+            "The timetable source is the public S3 JSON feed at `https://s3-ap-southeast-1.amazonaws.com/open-ws/weektimetable`.",
+          ],
+        },
+        items: [
+          {
+            title: "PostgreSQL as a timetable cache",
+            body: "The bot replaces expired timetables, creates a new timetable valid for 24 hours and inserts class schedule rows in chunks of 500 inside a transaction. Startup checks whether the cache is expired and fetches a fresh one if needed.",
+          },
+          {
+            title: "Room name normalization",
+            body: "A helper maps formats like `Audi 2` to `Auditorium 2`, strips level suffixes, upper-cases standard block codes and provides readable labels. Online entries stay separate from physical rooms.",
+          },
+          {
+            title: "Container packaging",
+            body: "The Dockerfile builds in stages on Node 20 Alpine, generates the Prisma client, exposes port 30001 and runs the bot with `npm run start`.",
+          },
+        ],
+      },
+      {
+        id: "decisions",
+        heading: "Design choices and tradeoffs",
+        items: [
+          {
+            title: "Cache the timetable in PostgreSQL",
+            body: "Reading schedules from Discord commands should not depend on a fresh network request every time. ApSpace loads the public weekly feed into a Prisma cache, marks entries valid for 24 hours, refreshes on a schedule and repairs a missing cache when a query needs it.",
+          },
+          {
+            title: "Normalize rooms on import and query",
+            body: "Timetable data uses inconsistent room names, so the bot standardizes names when it imports entries and when students search. That lets `Audi 2`, `Auditorium 2` and block room codes share one lookup path and keeps online entries out of empty-room results.",
+          },
+          {
+            title: "Keep per-user and per-server settings in the database",
+            body: "Each user's intake, tutorial group, excluded modules and DM flag are stored with Prisma, and each server stores its announcement channel and default intake. That lets several students and servers share one bot process while keeping their views separate.",
+          },
+          {
+            title: "Prepare the bot for self-hosting",
+            body: "ApSpace needs a Discord bot token, a client ID and a PostgreSQL database, so the repository includes `.env.example`, Prisma migrations, a Dockerfile and README setup steps. Server owners control their own configuration, data and uptime.",
+          },
+        ],
+      },
+      {
+        id: "verification",
+        heading: "What is public to check",
+        paragraphs: [
+          "The repository contains the Discord.js client, slash-command modules, cron jobs, Prisma schema and migrations, Dockerfile, `.env.example` and README self-hosting steps.",
+          "Reading the cron module also shows that the daily and weekly update loop looks up each Discord guild with the Prisma server record id rather than the stored Discord server id. In the current public source that lookup returns nothing, so the channel posts and personal DMs are skipped; the cache refresh jobs are separate and still run.",
+          "There is no automated test suite, lint configuration or hosted instance in the project; the `test` script is the default npm placeholder.",
+        ],
+        bullets: [
+          "Public GitHub repository `notedwin-dev/ApSpace-Discord-Bot`, with commits from June 2025 through May 2026.",
+          "Prisma schema with six migrations covering users, servers, cached timetables and per-user excluded modules.",
+          "MIT license in the LICENSE file and README, copyright 2025 Edwin Ng. The `license` field in package.json still lists ISC.",
+          "Cron behavior in the source: cache refreshes fetch and store the timetable, while the daily and weekly update sender exits before sending channel embeds or DMs because the guild lookup uses `server.id` instead of `server.serverId`.",
+          "The cache-clearing script is the most recent source change, dated May 2026.",
+        ],
+      },
+      {
+        id: "lessons",
+        heading: "What I learned",
+        bullets: [
+          "Caching the upstream timetable in PostgreSQL made command replies depend on the database instead of a live fetch, which meant expiry, refresh and replacement paths all needed to work together.",
+          "Real timetable room names vary, so normalization belongs on both the import path and the search path.",
+          "Discord interactions carry state across select menus, pagination buttons and confirm steps. Timeouts and per-user checks keep one person's flow from colliding with another's.",
+          "Shipping a Dockerfile, `.env.example` and README setup steps lowers the effort for someone else to self-host the bot.",
+          "The update job exposed a bug I would fix next: it looks up guilds with the Prisma record id instead of the Discord server id, so scheduled sends never reach the channel or DMs.",
+        ],
+      },
+    ],
+    status: {
+      id: "status",
+      heading: "Current status",
+      paragraphs: [
+        "ApSpace is a public, MIT-licensed repository on GitHub. There is no hosted ApSpace instance; server owners run their own copy with a Discord bot token, a client ID and a PostgreSQL database.",
+        "The most recent source change added the cache-clearing script in May 2026. The repository includes the bot, Dockerfile and setup documentation for self-hosting.",
+      ],
+    },
+    related: ["miss-valentina", "zenfinance", "aimis"],
+    sources: [
+      "Public GitHub repository: [notedwin-dev/ApSpace-Discord-Bot](https://github.com/notedwin-dev/ApSpace-Discord-Bot)",
+      "README, CHANGELOG, LICENSE, package.json, Prisma schema and source files in the public repository",
+      "Repository commit dates from June 2025 to May 2026, reviewed December 2026",
+    ],
+    disclosure:
+      "Based on the public notedwin-dev/ApSpace-Discord-Bot repository as reviewed in December 2026. The source is MIT-licensed and self-hosted.",
   },
 ];
 
