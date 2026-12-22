@@ -1,22 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  Archive,
-  BookOpen,
-  Calendar,
-  FileText,
-  Github,
-  Globe,
-  Lock,
-  Mail,
-  User,
-} from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { Github } from "lucide-react";
 import { GitHubRepoBrowser } from "@/components/github-repo-browser";
-import { InnerSiteHeader } from "@/components/inner-site-header";
+import { ProjectMedia } from "@/components/project-media";
 import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import { cn } from "@/lib/utils";
 import {
   caseStudies,
@@ -24,11 +12,19 @@ import {
   GITHUB_PROFILE_URL,
   type CaseStudy,
 } from "@/lib/case-studies";
+import {
+  getProjectMedia,
+  isProjectMediaKey,
+  type ProjectMediaSet,
+} from "@/lib/project-media";
+import {
+  communityProjects,
+  featuredProjects,
+  type PortfolioProject,
+} from "@/lib/featured-projects";
 import { PERSON_ID, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const CONTACT_EMAIL = "hi@notedwin.dev";
-const APSPACE_REPO_URL =
-  "https://github.com/notedwin-dev/ApSpace-Discord-Bot";
 
 const PROJECTS_URL = `${SITE_URL}/projects`;
 const PROJECTS_TITLE = "Projects & Case Studies | Edwin Ng (NotEdwin)";
@@ -62,24 +58,24 @@ export const metadata: Metadata = {
   },
 };
 
-const statusToneClasses: Record<CaseStudy["statusTone"], string> = {
-  private: "border-sky-500/40 bg-sky-500/10 text-sky-200",
-  archived: "border-amber-500/40 bg-amber-500/10 text-amber-200",
-  public: "border-emerald-500/40 bg-emerald-500/10 text-emerald-200",
-};
-
 const statusSummary = (
   [
     { tone: "public", label: "Live / public source" },
     { tone: "private", label: "Private source" },
     { tone: "archived", label: "Archived" },
   ] as const
-).map((item) => ({
-  ...item,
-  count: caseStudies.filter((study) => study.statusTone === item.tone).length,
-}));
+)
+  .map((item) => ({
+    ...item,
+    count: caseStudies.filter((study) => study.statusTone === item.tone).length,
+  }))
+  .filter((item) => item.count > 0);
 
-const activeStatusSummary = statusSummary.filter((item) => item.count > 0);
+const SIZES = {
+  six: "(min-width: 1320px) 590px, (min-width: 768px) calc((100vw - 112px) * 0.5), calc(100vw - 40px)",
+  seven:
+    "(min-width: 1320px) 700px, (min-width: 768px) calc((100vw - 112px) * 0.58), calc(100vw - 40px)",
+};
 
 function serializeJsonLd(data: Record<string, unknown>) {
   return JSON.stringify(data).replace(/</g, "\\u003c");
@@ -158,229 +154,121 @@ const projectsBreadcrumbJsonLd = {
   ],
 };
 
-function StudyBadges({ study }: { study: CaseStudy }) {
-  const StatusIcon =
-    study.statusTone === "archived"
-      ? Archive
-      : study.statusTone === "public"
-        ? Globe
-        : Lock;
-  const statusMentionsSource = study.statusLabel
-    .toLowerCase()
-    .includes(study.sourceLabel.toLowerCase());
+function StatusLine({
+  label,
+  live = false,
+}: {
+  label: string;
+  live?: boolean;
+}) {
+  return (
+    <p className="flex items-start gap-2 text-[13px] leading-relaxed text-muted">
+      <span
+        className={cn(
+          "mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full",
+          live ? "bg-live" : "bg-muted/50",
+        )}
+        aria-hidden="true"
+      />
+      <span>{label}</span>
+    </p>
+  );
+}
+
+function StudyLinks({ study }: { study: CaseStudy }) {
+  const externalLinks = study.links.filter((link) => link.kind === "external");
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Badge
-        variant="outline"
-        className={cn(
-          "max-w-full whitespace-normal text-left font-semibold leading-snug",
-          statusToneClasses[study.statusTone]
-        )}
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+      <Link
+        href={`/projects/${study.slug}`}
+        className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-accent underline decoration-accent/70 decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
       >
-        <StatusIcon
-          className="mr-1.5 h-3.5 w-3.5 shrink-0"
-          aria-hidden="true"
-        />
-        <span>{study.statusLabel}</span>
-      </Badge>
-      {!statusMentionsSource && (
-        <Badge
-          variant="outline"
-          className="border-gray-700 bg-gray-950/60 text-gray-300"
+        Read the {study.name} case study
+      </Link>
+      {externalLinks.map((link) => (
+        <a
+          key={link.href}
+          href={link.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-ink underline decoration-ink/50 decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
         >
-          Source: {study.sourceLabel}
-        </Badge>
-      )}
+          {link.label}
+          <span className="sr-only">
+            {" "}
+            for {study.name} (opens in new tab)
+          </span>
+        </a>
+      ))}
     </div>
   );
 }
 
-function StudyTechList({ study }: { study: CaseStudy }) {
+function StudyBody({ study }: { study: CaseStudy }) {
   return (
-    <ul
-      className="flex flex-wrap gap-2"
-      aria-label={`Technologies used in ${study.name}`}
-    >
-      {study.technologies.slice(0, 7).map((technology) => (
-        <li key={technology}>
-          <Badge
-            variant="secondary"
-            className="bg-gray-800 text-xs text-gray-200"
-          >
-            {technology}
-          </Badge>
-        </li>
-      ))}
-      {study.technologies.length > 7 && (
-        <li>
-          <Badge
-            variant="secondary"
-            className="bg-gray-800 text-xs text-gray-400"
-          >
-            +{study.technologies.length - 7} more
-          </Badge>
-        </li>
-      )}
-    </ul>
+    <div className="min-w-0">
+      <StatusLine
+        live={study.statusTone === "public"}
+        label={study.statusLabel}
+      />
+      <h3 className="mt-2 text-2xl font-semibold leading-tight tracking-tight text-ink">
+        {study.name}
+      </h3>
+      <p className="mt-2 text-[15px] leading-relaxed text-muted">
+        {study.summary}
+      </p>
+      <div className="mt-2">
+        <StudyLinks study={study} />
+      </div>
+    </div>
   );
 }
 
-function StudyActions({ study }: { study: CaseStudy }) {
-  const externalLinks = study.links.filter((link) => link.kind === "external");
-
+function OpenSourceBody({ project }: { project: PortfolioProject }) {
   return (
-    <div className="flex flex-col gap-3">
-      <Link
-        href={`/projects/${study.slug}`}
-        className={cn(
-          buttonVariants({ size: "sm" }),
-          "h-auto min-h-11 w-full justify-center whitespace-normal bg-white px-4 py-2.5 text-center leading-snug text-black hover:bg-gray-200 focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:justify-start sm:text-left"
-        )}
-      >
-        <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
-        Read the {study.name} case study
-      </Link>
-      {externalLinks.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {externalLinks.map((link) => (
+    <div className="min-w-0">
+      <StatusLine label={project.status.label} />
+      <h3 className="mt-2 text-xl font-semibold leading-tight tracking-tight text-ink">
+        {project.title}
+      </h3>
+      <p className="mt-2 text-[15px] leading-relaxed text-muted">
+        {project.purpose}
+      </p>
+      <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1">
+        {project.links
+          .filter((link) => link.kind === "repo")
+          .map((link) => (
             <a
               key={link.href}
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
-              className={cn(
-                buttonVariants({ variant: "outline", size: "sm" }),
-                "h-auto min-h-11 max-w-full whitespace-normal border-gray-600 bg-transparent px-3 py-2 text-left leading-snug text-white hover:bg-white hover:text-black focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-              )}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg text-[15px] font-medium text-ink underline decoration-ink/50 decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
             >
-              <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <Github className="h-4 w-4 shrink-0" aria-hidden="true" />
               {link.label}
-              <span className="sr-only"> (opens in new tab)</span>
+              <span className="sr-only">
+                {" "}
+                for {project.title} on GitHub (opens in new tab)
+              </span>
             </a>
           ))}
-        </div>
-      )}
+      </div>
     </div>
   );
 }
 
-function FeaturedCaseStudyCard({ study }: { study: CaseStudy }) {
-  return (
-    <article className="mb-6 overflow-hidden rounded-2xl border border-gray-800 bg-gradient-to-br from-gray-900/70 via-gray-900/50 to-gray-950/60 transition-colors hover:border-gray-700 sm:mb-8">
-      <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-10">
-        <div className="min-w-0">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-400">
-            Featured case study
-          </p>
-          <div className="mb-4">
-            <StudyBadges study={study} />
-          </div>
-          <h3 className="mb-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-            <Link
-              href={`/projects/${study.slug}`}
-              className="inline-flex min-h-11 items-center rounded-sm underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400"
-            >
-              {study.name}
-            </Link>
-          </h3>
-          <p className="mb-5 max-w-2xl text-base leading-relaxed text-gray-300 sm:text-lg">
-            {study.summary}
-          </p>
-          <StudyTechList study={study} />
-        </div>
-
-        <div className="flex min-w-0 flex-col gap-5 lg:border-l lg:border-gray-800 lg:pl-10">
-          <dl className="grid grid-cols-1 gap-3 text-sm xs:grid-cols-2">
-            <div>
-              <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400">
-                <User className="h-3.5 w-3.5" aria-hidden="true" />
-                Role
-              </dt>
-              <dd className="mt-1 leading-relaxed text-gray-300">
-                {study.role}
-              </dd>
-            </div>
-            <div>
-              <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400">
-                <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                Dates
-              </dt>
-              <dd className="mt-1 leading-relaxed text-gray-300">
-                {study.dates}
-              </dd>
-            </div>
-          </dl>
-
-          <p className="text-sm leading-relaxed text-gray-400">
-            {study.statusDetail}
-          </p>
-
-          <div className="mt-auto border-t border-gray-800 pt-5">
-            <StudyActions study={study} />
-          </div>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function CaseStudyCard({ study }: { study: CaseStudy }) {
-  return (
-    <article className="flex h-full flex-col rounded-2xl border border-gray-800 bg-gray-900/50 p-6 transition-colors hover:border-gray-700 hover:bg-gray-900/70 sm:p-7">
-      <div className="mb-4">
-        <StudyBadges study={study} />
-      </div>
-
-      <h3 className="mb-2 text-2xl font-bold tracking-tight text-white">
-        <Link
-          href={`/projects/${study.slug}`}
-          className="inline-flex min-h-11 items-center rounded-sm underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400"
-        >
-          {study.name}
-        </Link>
-      </h3>
-
-      <p className="mb-5 text-base leading-relaxed text-gray-300">
-        {study.summary}
-      </p>
-
-      <dl className="mb-5 grid grid-cols-1 gap-3 text-sm xs:grid-cols-2">
-        <div>
-          <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400">
-            <User className="h-3.5 w-3.5" aria-hidden="true" />
-            Role
-          </dt>
-          <dd className="mt-1 leading-relaxed text-gray-300">{study.role}</dd>
-        </div>
-        <div>
-          <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400">
-            <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-            Dates
-          </dt>
-          <dd className="mt-1 leading-relaxed text-gray-300">
-            {study.dates}
-          </dd>
-        </div>
-      </dl>
-
-      <div className="mb-5">
-        <StudyTechList study={study} />
-      </div>
-
-      <p className="mb-6 text-sm leading-relaxed text-gray-400">
-        {study.statusDetail}
-      </p>
-
-      <div className="mt-auto border-t border-gray-800 pt-5">
-        <StudyActions study={study} />
-      </div>
-    </article>
-  );
+function getStudyMedia(slug: string): ProjectMediaSet | null {
+  return isProjectMediaKey(slug) ? getProjectMedia(slug) : null;
 }
 
 export default function ProjectsPage() {
   const [featuredStudy, ...otherStudies] = caseStudies;
+  const openSourceProjects = [
+    ...featuredProjects.filter((project) => project.id === "devoverflow"),
+    ...communityProjects.filter((project) => project.id === "apspace"),
+  ];
 
   return (
     <>
@@ -396,277 +284,254 @@ export default function ProjectsPage() {
           __html: serializeJsonLd(projectsBreadcrumbJsonLd),
         }}
       />
-      <div className="min-h-screen bg-black text-white">
+
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-black"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-lg focus:border focus:border-line focus:bg-surface focus:px-4 focus:text-sm focus:font-medium focus:text-ink"
       >
-        Skip to content
+        Skip to main content
       </a>
 
-      <InnerSiteHeader active="projects" />
+      <SiteHeader />
 
       <main
         id="main-content"
-        className="mx-auto max-w-6xl px-4 pb-12 pt-6 sm:px-6 sm:pb-16 sm:pt-8 lg:px-8"
+        tabIndex={-1}
+        className="focus:outline-none"
       >
-        <nav aria-label="Breadcrumb" className="mb-4 sm:mb-6">
-          <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-400">
-            <li>
-              <Link
-                href="/"
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+        <div className="site-container py-10 sm:py-14">
+          <nav aria-label="Breadcrumb" className="mb-5">
+            <ol className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted">
+              <li>
+                <Link
+                  href="/"
+                  className="inline-flex min-h-11 items-center rounded-lg px-1 transition-colors hover:text-ink"
+                >
+                  Home
+                </Link>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li
+                aria-current="page"
+                className="inline-flex min-h-11 items-center px-1 text-ink"
               >
-                Home
-              </Link>
-            </li>
-            <li aria-hidden="true">/</li>
-            <li
-              aria-current="page"
-              className="inline-flex min-h-11 items-center text-gray-200"
-            >
-              Projects &amp; Case Studies
-            </li>
-          </ol>
-        </nav>
+                Projects &amp; case studies
+              </li>
+            </ol>
+          </nav>
 
-        <header className="mb-10 max-w-3xl sm:mb-12">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-400">
-            Edwin Ng — selected work
-          </p>
-          <h1 className="mb-4 text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
-            Projects &amp; Case Studies
-          </h1>
-          <p className="text-base leading-relaxed text-gray-300 sm:text-lg">
-            A closer look at the {caseStudies.length} projects in my selected
-            work: {STUDY_NAME_LIST}. Each write-up covers the problem, what I
-            built, the architecture, and where the source code stands today.
-          </p>
-          <div className="mt-5 flex flex-wrap gap-2 text-xs text-gray-300">
-            <span className="rounded-full border border-gray-800 bg-gray-900/60 px-3 py-1">
-              Case studies: {caseStudies.length}
-            </span>
-            {activeStatusSummary.map((item) => (
-              <span
-                key={item.tone}
-                className={cn(
-                  "rounded-full border px-3 py-1 font-medium",
-                  statusToneClasses[item.tone]
-                )}
-              >
-                {item.label}: {item.count}
-              </span>
-            ))}
-          </div>
-        </header>
-
-        <section
-          id="case-studies"
-          aria-labelledby="case-studies-heading"
-          className="scroll-mt-24"
-        >
-          <div className="mb-6 flex flex-col gap-2">
-            <h2
-              id="case-studies-heading"
-              className="text-2xl font-bold text-white sm:text-3xl"
-            >
-              Case Studies
-            </h2>
-            <p className="max-w-3xl text-base leading-relaxed text-gray-300">
-              Each case study walks through the product context, what I worked
-              on, the architecture, and the outcome — clearly marking where the
-              source code is public, private, or archived.
+          <header className="border-b border-line pb-8 sm:pb-10">
+            <p className="text-sm font-medium text-muted">
+              Edwin Ng — selected work
             </p>
-          </div>
-
-          {featuredStudy ? (
-            <>
-              <FeaturedCaseStudyCard study={featuredStudy} />
-              {otherStudies.length > 0 && (
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                  {otherStudies.map((study) => (
-                    <CaseStudyCard key={study.slug} study={study} />
-                  ))}
-                </div>
-              )}
-            </>
-          ) : (
-            <p className="text-base text-gray-400">
-              Case studies are on the way.
+            <h1 className="mt-3 max-w-3xl text-balance text-4xl font-semibold leading-[1.08] tracking-tight text-ink sm:text-5xl">
+              Projects &amp; case studies
+            </h1>
+            <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-muted">
+              A closer look at the {caseStudies.length} projects in my selected
+              work: {STUDY_NAME_LIST}. Each write-up covers the problem, what I
+              built, the architecture, and where the source code stands today.
             </p>
-          )}
-        </section>
-
-        <section
-          id="public-work"
-          aria-labelledby="public-work-heading"
-          className="mt-16 scroll-mt-24"
-        >
-          <div className="mb-6 flex flex-col gap-2">
-            <h2
-              id="public-work-heading"
-              className="text-2xl font-bold text-white sm:text-3xl"
-            >
-              Community &amp; Open Source
-            </h2>
-            <p className="max-w-3xl text-base leading-relaxed text-gray-300">
-              A side project shared openly with the community, separate from
-              the case studies above.
+            <p className="mt-4 text-sm leading-relaxed text-muted">
+              {caseStudies.length} case studies
+              {statusSummary
+                .map((item) => ` · ${item.label}: ${item.count}`)
+                .join("")}
             </p>
-          </div>
+          </header>
 
-          <article className="rounded-2xl border border-gray-800 bg-gray-900/50 p-6 sm:p-7">
-            <div className="mb-4 flex flex-wrap items-center gap-2">
-              <Badge
-                variant="outline"
-                className="border-emerald-500/40 bg-emerald-500/10 text-emerald-200"
-              >
-                Public repository
-              </Badge>
-              <Badge
-                variant="outline"
-                className="border-gray-700 bg-gray-950/60 text-gray-300"
-              >
-                Community project
-              </Badge>
-            </div>
-            <h3 className="mb-3 text-2xl font-bold text-white">
-              ApSpace Discord Bot
-            </h3>
-            <p className="mb-4 max-w-3xl text-base leading-relaxed text-gray-300">
-              A Discord bot that brings APU students&apos; auto-scheduled
-              timetables into their Discord servers. The source code is public
-              and free to explore on GitHub.
-            </p>
-            <ul
-              className="mb-6 flex flex-wrap gap-2"
-              aria-label="Technologies used in ApSpace Discord Bot"
-            >
-              {[
-                "Node.js",
-                "Discord.js",
-                "API Integration",
-                "Scheduling",
-              ].map((technology) => (
-                <li key={technology}>
-                  <Badge
-                    variant="secondary"
-                    className="bg-gray-800 text-xs text-gray-200"
-                  >
-                    {technology}
-                  </Badge>
-                </li>
-              ))}
-            </ul>
-            <a
-              href={APSPACE_REPO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={cn(
-                buttonVariants({ variant: "outline", size: "sm" }),
-                "h-auto min-h-11 w-full max-w-full justify-start whitespace-normal border-gray-600 bg-transparent px-3 py-2 text-left leading-snug text-white hover:bg-white hover:text-black focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:w-auto"
-              )}
-            >
-              <Github className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>
-                View ApSpace Discord Bot on GitHub
-                <span className="sr-only"> (opens in new tab)</span>
-              </span>
-            </a>
-          </article>
-        </section>
-
-        <section
-          id="github-repositories"
-          aria-labelledby="github-repositories-heading"
-          className="mt-16 scroll-mt-24"
-        >
-          <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="flex flex-col gap-2">
+          <section
+            id="case-studies"
+            aria-labelledby="case-studies-heading"
+            className="mt-10 scroll-mt-24 sm:mt-14"
+          >
+            <div className="mb-8 flex flex-col gap-2 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
               <h2
-                id="github-repositories-heading"
-                className="text-2xl font-bold text-white sm:text-3xl"
+                id="case-studies-heading"
+                className="shrink-0 text-2xl font-semibold tracking-tight text-ink sm:text-3xl"
               >
-                Public Repositories on GitHub
+                Case studies
               </h2>
-              <p className="max-w-3xl text-base leading-relaxed text-gray-300">
-                A live snapshot of my public repositories on GitHub — open any
-                project to explore the code, or visit my profile for the full
-                list.
+              <p className="max-w-xl text-[15px] leading-relaxed text-muted">
+                Each case study walks through the product context, what I
+                worked on, the architecture, and the outcome — clearly marking
+                where the source code is public, private, or archived.
               </p>
             </div>
-            <a
-              href={`${GITHUB_PROFILE_URL}?tab=repositories`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={cn(
-                buttonVariants({ variant: "outline", size: "sm" }),
-                "h-auto min-h-11 w-full shrink-0 justify-center whitespace-normal border-gray-600 bg-transparent px-3 py-2 text-white hover:bg-white hover:text-black focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:w-auto"
-              )}
-            >
-              <Github className="h-4 w-4 shrink-0" aria-hidden="true" />
-              Full GitHub profile
-              <span className="sr-only"> (opens in new tab)</span>
-            </a>
-          </div>
 
-          <GitHubRepoBrowser />
-        </section>
+            {featuredStudy ? (
+              <>
+                <article className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-start lg:gap-8">
+                  <div className="min-w-0 md:col-span-7">
+                    <ProjectMedia
+                      asset={getStudyMedia(featuredStudy.slug)?.cover}
+                      sizes={SIZES.seven}
+                      priority
+                    />
+                  </div>
+                  <div className="min-w-0 md:col-span-5">
+                    <StudyBody study={featuredStudy} />
+                  </div>
+                </article>
 
-        <section
-          aria-labelledby="contact-cta-heading"
-          className="mt-16 rounded-2xl border border-gray-800 bg-gray-900/50 p-6 sm:p-8"
-        >
-          <h2
-            id="contact-cta-heading"
-            className="mb-2 text-2xl font-bold text-white"
+                {otherStudies.length > 0 && (
+                  <div className="mt-12 grid grid-cols-1 gap-x-6 gap-y-12 md:grid-cols-12 lg:mt-16 lg:gap-x-8">
+                    {otherStudies.slice(0, 2).map((study) => (
+                      <article
+                        key={study.slug}
+                        className="min-w-0 md:col-span-6"
+                      >
+                        <ProjectMedia
+                          asset={getStudyMedia(study.slug)?.cover}
+                          sizes={SIZES.six}
+                        />
+                        <div className="mt-5">
+                          <StudyBody study={study} />
+                        </div>
+                      </article>
+                    ))}
+
+                    {otherStudies.slice(2).map((study) => (
+                      <article
+                        key={study.slug}
+                        className="min-w-0 md:col-span-12"
+                      >
+                        <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-center lg:gap-8">
+                          <div className="min-w-0 md:col-span-5">
+                            <StudyBody study={study} />
+                          </div>
+                          <div className="min-w-0 md:col-span-7">
+                            <ProjectMedia
+                              asset={getStudyMedia(study.slug)?.cover}
+                              sizes={SIZES.seven}
+                            />
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </>
+            ) : (
+              <p className="text-base text-muted">
+                Case studies are on the way.
+              </p>
+            )}
+          </section>
+
+          <section
+            id="open-source"
+            aria-labelledby="open-source-heading"
+            className="mt-16 scroll-mt-24 border-t border-line pt-12 sm:mt-20 sm:pt-14"
           >
-            Have a role or project in mind?
-          </h2>
-          <p className="mb-5 max-w-2xl text-base leading-relaxed text-gray-300">
-            I&apos;m happy to talk about full-stack development work, the case
-            studies here, or anything in between.
-          </p>
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Link
-              href="/#contact"
-              className={cn(
-                buttonVariants({ size: "sm" }),
-                "h-auto min-h-11 w-full justify-center whitespace-normal bg-white px-4 py-2.5 text-black hover:bg-gray-200 focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:w-auto"
-              )}
-            >
-              <Mail className="h-4 w-4" aria-hidden="true" />
-              Contact form
-            </Link>
-            <a
-              href={`mailto:${CONTACT_EMAIL}`}
-              className={cn(
-                buttonVariants({ variant: "outline", size: "sm" }),
-                "h-auto min-h-11 w-full justify-center whitespace-normal border-gray-600 bg-transparent px-4 py-2.5 text-white hover:bg-white hover:text-black focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:w-auto"
-              )}
-            >
-              <Mail className="h-4 w-4" aria-hidden="true" />
-              Email {CONTACT_EMAIL}
-            </a>
-            <a
-              href="/Edwin-Ng-Resume.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={cn(
-                buttonVariants({ variant: "outline", size: "sm" }),
-                "h-auto min-h-11 w-full justify-center whitespace-normal border-gray-600 bg-transparent px-4 py-2.5 text-white hover:bg-white hover:text-black focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:w-auto"
-              )}
-            >
-              <FileText className="h-4 w-4" aria-hidden="true" />
-              View resume (PDF)
-              <span className="sr-only"> (opens in new tab)</span>
-            </a>
-          </div>
-        </section>
+            <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
+              <h2
+                id="open-source-heading"
+                className="shrink-0 text-2xl font-semibold tracking-tight text-ink sm:text-3xl"
+              >
+                Open source &amp; experiments
+              </h2>
+              <p className="max-w-xl text-[15px] leading-relaxed text-muted">
+                Smaller public builds and experiments, separate from the case
+                studies above. Source is public where linked; hosted demos are
+                only listed when they are live.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-x-6 gap-y-12 md:grid-cols-12 lg:gap-x-8">
+              {openSourceProjects.map((project) => (
+                <article key={project.id} className="min-w-0 md:col-span-6">
+                  <ProjectMedia
+                    asset={getStudyMedia(project.id)?.cover}
+                    sizes={SIZES.six}
+                  />
+                  <div className="mt-5">
+                    <OpenSourceBody project={project} />
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <section
+            id="github-repositories"
+            aria-labelledby="github-repositories-heading"
+            className="mt-16 scroll-mt-24 border-t border-line pt-12 sm:mt-20 sm:pt-14"
+          >
+            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
+              <div>
+                <h2
+                  id="github-repositories-heading"
+                  className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl"
+                >
+                  More from GitHub
+                </h2>
+                <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted">
+                  A live snapshot of my public repositories — open any project
+                  to read the code, or visit my profile for the full list.
+                </p>
+              </div>
+              <a
+                href={`${GITHUB_PROFILE_URL}?tab=repositories`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-lg text-[15px] font-medium text-ink underline decoration-ink/50 decoration-2 underline-offset-4 transition-colors hover:decoration-accent sm:self-auto"
+              >
+                <Github className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Full GitHub profile
+                <span className="sr-only"> (opens in new tab)</span>
+              </a>
+            </div>
+
+            <GitHubRepoBrowser />
+          </section>
+
+          <section
+            aria-labelledby="contact-cta-heading"
+            className="mt-16 rounded-xl border border-line bg-surface p-6 sm:mt-20 sm:p-8"
+          >
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end lg:gap-8">
+              <div className="lg:col-span-7">
+                <h2
+                  id="contact-cta-heading"
+                  className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl"
+                >
+                  Have a role or project in mind?
+                </h2>
+                <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted">
+                  I&apos;m happy to talk about full-stack development work, the
+                  case studies here, or anything in between.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 lg:col-span-5 lg:justify-end">
+                <Link
+                  href="/#contact"
+                  className="inline-flex min-h-11 items-center justify-center rounded-lg bg-ink px-5 text-[15px] font-medium text-white transition-colors hover:bg-accent"
+                >
+                  Contact form
+                </Link>
+                <a
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-ink underline decoration-ink/50 decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
+                >
+                  Email {CONTACT_EMAIL}
+                </a>
+                <a
+                  href="/Edwin-Ng-Resume.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-ink underline decoration-ink/50 decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
+                >
+                  View résumé (PDF)
+                  <span className="sr-only"> (opens in new tab)</span>
+                </a>
+              </div>
+            </div>
+          </section>
+        </div>
       </main>
 
-        <SiteFooter />
-      </div>
+      <SiteFooter />
     </>
   );
 }

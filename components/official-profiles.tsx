@@ -1,127 +1,83 @@
-import {
-  Briefcase,
-  ExternalLink,
-  Github,
-  Instagram,
-  Linkedin,
-  Youtube,
-  type LucideIcon,
-} from "lucide-react"
-import {
-  PROFILE_GROUPS,
-  getVisibleProfiles,
-  type ProfileGroupId,
-  type ProfileId,
-} from "@/lib/site"
-
-const GROUP_ICONS: Record<ProfileGroupId, LucideIcon> = {
-  professional: Briefcase,
-  youtube: Youtube,
-  social: Instagram,
-}
-
-const PROFILE_ICONS: Partial<Record<ProfileId, LucideIcon>> = {
-  github: Github,
-  linkedin: Linkedin,
-  "youtube-official": Youtube,
-  "youtube-dev": Youtube,
-  "youtube-creatives": Youtube,
-  instagram: Instagram,
-}
+import { ArrowUpRight } from "lucide-react"
+import { PROFILE_GROUPS, getVisibleProfiles } from "@/lib/site"
 
 export function OfficialProfiles() {
   return (
     <section
       id="profiles"
       aria-labelledby="profiles-heading"
-      className="py-20 px-4 sm:px-6 lg:px-8 bg-gray-950/50"
+      className="border-b border-line"
     >
-      <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-16">
-          <p className="text-sm font-medium uppercase tracking-wider text-gray-400 mb-3">
-            Official profiles
-          </p>
-          <h2
-            id="profiles-heading"
-            className="text-3xl sm:text-4xl font-bold mb-4 bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent"
-          >
-            Find Me Online
-          </h2>
-          <p className="text-gray-300 max-w-2xl mx-auto leading-relaxed">
-            Edwin Ng, known online as NotEdwin — connect or follow through these
-            official profiles.
-          </p>
-        </div>
+      <div className="site-container py-12 sm:py-16">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-3">
+            <h2
+              id="profiles-heading"
+              className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl"
+            >
+              Channels
+            </h2>
+            <p className="mt-2 max-w-xs text-[15px] leading-relaxed text-muted">
+              Official profiles for work, music, coding and creative projects.
+            </p>
+          </div>
 
-        <div className="space-y-12">
-          {PROFILE_GROUPS.map((group) => {
-            const profiles = getVisibleProfiles(group.id)
-            if (profiles.length === 0) return null
+          <div className="min-w-0 lg:col-span-9">
+            <div className="divide-y divide-line border-t border-line">
+              {PROFILE_GROUPS.map((group) => {
+                const profiles = getVisibleProfiles(group.id)
+                if (profiles.length === 0) return null
 
-            const GroupIcon = GROUP_ICONS[group.id]
+                return (
+                  <div
+                    key={group.id}
+                    className="grid grid-cols-1 gap-3 py-4 sm:grid-cols-12 sm:gap-6"
+                  >
+                    <div className="sm:col-span-3">
+                      <h3 className="text-[15px] font-semibold text-ink">
+                        {group.title}
+                      </h3>
+                      <p className="mt-0.5 text-[13px] leading-relaxed text-muted">
+                        {group.description}
+                      </p>
+                    </div>
 
-            return (
-              <div key={group.id}>
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="p-2 bg-gray-800 rounded-lg">
-                    <GroupIcon
-                      className="h-5 w-5 text-white"
-                      aria-hidden="true"
-                      focusable="false"
-                    />
-                  </div>
-                  <h3 className="text-xl sm:text-2xl font-semibold text-white">
-                    {group.title}
-                  </h3>
-                </div>
-                <p className="text-gray-400 mb-6">{group.description}</p>
-
-                <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {profiles.map((profile) => {
-                    const ProfileIcon = PROFILE_ICONS[profile.id] ?? ExternalLink
-                    const accessibleName = `${profile.label} — ${profile.handle}${profile.inactive ? " (inactive)" : ""} (opens in a new tab)`
-
-                    return (
-                      <li key={profile.id}>
-                        <a
-                          href={profile.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={accessibleName}
-                          className="group flex h-full items-start gap-4 rounded-xl border border-gray-800 bg-gray-900/50 p-5 transition-colors hover:border-gray-600 hover:bg-gray-900/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-                        >
-                          <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg bg-gray-800 group-hover:bg-gray-700 transition-colors">
-                            <ProfileIcon
-                              className="h-5 w-5 text-white"
+                    <ul className="grid min-w-0 grid-cols-1 gap-x-6 sm:col-span-9 sm:grid-cols-2">
+                      {profiles.map((profile) => (
+                        <li key={profile.id} className="min-w-0">
+                          <a
+                            href={profile.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group flex min-h-11 items-start justify-between gap-3 rounded-lg py-2.5 transition-colors"
+                          >
+                            <span className="min-w-0">
+                              <span className="flex flex-wrap items-baseline gap-x-2">
+                                <span className="text-[15px] font-medium text-ink transition-colors group-hover:text-accent">
+                                  {profile.label}
+                                </span>
+                                <span className="break-words text-[13px] text-muted">
+                                  {profile.handle}
+                                </span>
+                              </span>
+                              <span className="mt-0.5 block text-sm leading-relaxed text-muted">
+                                {profile.description}
+                              </span>
+                            </span>
+                            <ArrowUpRight
+                              className="mt-1 h-4 w-4 shrink-0 text-muted transition-colors group-hover:text-accent"
                               aria-hidden="true"
-                              focusable="false"
                             />
-                          </span>
-                          <span className="min-w-0">
-                            <span className="block font-semibold text-white break-words">
-                              {profile.label}
-                            </span>
-                            <span className="block text-sm text-gray-300 break-words">
-                              {profile.handle}
-                            </span>
-                            <span className="mt-2 block text-sm leading-relaxed text-gray-400 break-words">
-                              {profile.description}
-                              {profile.inactive ? " Inactive." : ""}
-                            </span>
-                          </span>
-                          <ExternalLink
-                            className="ml-auto h-4 w-4 flex-shrink-0 text-gray-500 group-hover:text-gray-300 transition-colors"
-                            aria-hidden="true"
-                            focusable="false"
-                          />
-                        </a>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </div>
-            )
-          })}
+                            <span className="sr-only"> (opens in new tab)</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
         </div>
       </div>
     </section>

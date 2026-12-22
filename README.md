@@ -4,35 +4,34 @@ A modern, responsive portfolio website built with Next.js 15, showcasing the wor
 
 Live site: [https://notedwin.dev](https://notedwin.dev)
 
-> **Release status:** Production (`main`, `https://notedwin.dev`) includes the Wave 2/3 feature set introduced in release `v0.3.0` (release merge `354ccc91830c90cc1bfaae6215c47f853598446a`, tag `v0.3.0`), synced back to `staging`. To determine the exact live version/tag, identify the active Vercel production deployment's commit SHA first, then read the version in `package.json` and the git tags at that commit; a later patch release may supersede `v0.3.0`. The Wave 2/3 features are live: the AIMIS case study, dynamic Open Graph cards for `/`, `/projects`, and every case study, `/projects` `CollectionPage`/`BreadcrumbList` structured data, PWA manifest/icons, `/api/` robots disallow, the server-rendered homepage, the canonical SuDu.AI link, Vitest/production smoke tooling, contact submission ordering/logging hardening, case study mobile UX/smoke check polish, and pnpm workspace dependency overrides for transitive security patches. Owner-access and external follow-ups (Search Console/Bing verification and submission, profile cross-links, Cloudflare crawler policy, legacy listing/domain review) remain pending. See [docs/seo-manual-checklist.md](docs/seo-manual-checklist.md).
+> **Release status:** Production (`main`, `https://notedwin.dev`) is currently release `v0.3.1` (tag `v0.3.1`). It includes the Wave 2/3 feature set introduced in release `v0.3.0` (release merge `354ccc91830c90cc1bfaae6215c47f853598446a`, tag `v0.3.0`) plus patch dependency/workflow and release-status documentation updates (patched `pnpm-workspace.yaml` overrides for transitive advisories, GitHub Actions version updates at v7, and Dependabot ignoring `lucide-react` major releases). `staging` now carries the prepared `v0.4.0` release (UI overhaul merged via PR #79) plus release documentation; the `package.json` version bump to `0.4.0` is pending on `feature/release-v0.4.0`, and the `staging` -> `main` release merge and production deployment have not happened yet. To determine the exact live version/tag, identify the active Vercel production deployment's commit SHA first, then read the version in `package.json` and the git tags at that commit; a later patch release may supersede `v0.3.1`.
+>
+> **v0.4.0 release (UI overhaul; staged on `staging`, not yet live in production):** The `v0.4.0` release replaces the legacy shell with a minimal light editorial design: Schibsted Grotesk typography, light tokens (canvas `#F5F5F1`, ink `#131512`), shared `SiteHeader`/`SiteFooter` chrome, a server-rendered homepage with `Contact` as the only section client island, a redesigned `/projects` index and case-study reading experience (desktop scrollspy, mobile contents sheet, back-to-top), real project media through the typed Quiet Frame manifest with truthful captions and provenance (covers and galleries including owner-authorized sanitized December 2024 SuDu.AI local demo/template captures, an archived DevOverflow Tags demo capture, the Miss Valentina legacy documentation card, and the refreshed 800x800 LinkedIn portrait), light restyled error/404 pages and Open Graph cards, and accessibility improvements (44px minimum targets, larger skip-link targets, focus trapping/inert backgrounds, reduced-motion support). The release adds project media and case-study contract tests (8 test files / 105 tests at release-stage validation). Feature branches do not bump `package.json`; release bumps use `feature/release-vX.Y.Z`. Post-deploy verification of `v0.4.0` (routes, metadata/JSON-LD, light OG cards, smoke checks) will be recorded after deployment.
+>
+> **Live Wave 2/3 batch (from v0.3.0, retained in v0.3.1 and carried into v0.4.0):** AIMIS case study, dynamic Open Graph cards for `/`, `/projects`, and every case study, `/projects` `CollectionPage`/`BreadcrumbList` structured data, PWA manifest/icons, `/api/` robots disallow, the server-rendered homepage, the canonical SuDu.AI link, Vitest/production smoke tooling, contact submission ordering/logging hardening, case study mobile UX/smoke check polish, and pnpm workspace dependency overrides for transitive security patches. Owner-access and external follow-ups (Search Console/Bing verification and submission, profile cross-links, Cloudflare crawler policy, legacy listing/domain review) remain pending. See [docs/seo-manual-checklist.md](docs/seo-manual-checklist.md).
 
 ## Features
 
-- **Modern Design**: Clean, professional aesthetic with dark theme and gradient accents
-- **Timeline Navigation**: Interactive sidebar with scroll-spy section highlighting and smooth scrolling (reduced-motion aware)
-- **Responsive Layout**: Adaptive margins for sidebar visibility on different screen sizes
-- **Server-Rendered Home Sections**: `app/page.tsx` is a Server Component with `components/home-shell.tsx` as the shell client island and `components/contact.tsx` as the form client island; all sections render in the initial HTML without scroll-reveal gating
-  - Hero with profile photo and gradient ring
-  - About with skills showcase
-  - Official profiles directory (professional, YouTube, and social links)
-  - Experience timeline
-  - Professional recommendations
-  - Education
-  - Featured projects
-  - Contact form with Cloudflare Turnstile protection (verified before DNS/MX, QuickEmailVerification, Gemini screening, and SMTP), zero-cost local validation and heuristic screening before external services, optional Gemini Decisions API spam screening (category probabilities plus heuristics, falling back to heuristics when unconfigured or unavailable), optional QuickEmailVerification deliverability validation (local syntax and MX checks still apply; the provider check fails open when unconfigured or unavailable), and email delivery
-- **Projects and Case Studies**: `/projects` lists GitHub repositories and curated case studies with `CollectionPage` and `BreadcrumbList` JSON-LD plus a dynamic Open Graph card; `/projects/[slug]` renders full case studies for ZenFinance, AIMIS, SuDu.AI, and Miss Valentina. External links use verified canonical destinations (for example SuDu.AI links to `https://www.sudu.ai`)
-- **SEO**: Per-route metadata, canonical URLs, Open Graph and Twitter cards, dynamic Open Graph images (homepage, `/projects`, and case studies), Person and WebSite JSON-LD, `CollectionPage`/`BreadcrumbList` JSON-LD on `/projects`, Article and BreadcrumbList JSON-LD on case studies, web app manifest and app icons, `robots.txt` (allows `/`, disallows `/api/`), and `sitemap.xml`
+- **Light Editorial Design System**: Warm canvas (`#F5F5F1`), surface (`#FFFFFF`), ink (`#131512`), muted (`#5E6560`), accent (`#2C4BDB`), live (`#167A55`), hairline (`#E2E4DF`), and danger (`#B42318`) tokens in `tailwind.config.ts` and `app/globals.css`; no dark theme or legacy HUD/gradient styling
+- **Typography**: Schibsted Grotesk loaded through `next/font/google` in `app/layout.tsx` (CSS variable `--font-schibsted`), mapped to Tailwind `font-sans`
+- **Shared Chrome**: Sticky `components/site-header.tsx` (client component with desktop navigation and an accessible mobile menu dialog using focus trapping, background inertness, scroll lock, Escape/backdrop dismissal, and route-change close) and server-rendered `components/site-footer.tsx`, used on the homepage, `/projects`, and all case-study routes
+- **Server-Rendered Homepage**: `app/page.tsx` is a Server Component rendering Hero, Selected Work (`Projects`), About, Skills, Experience, Education, Recommendations, Official Profiles, and Contact in the initial HTML; `components/contact.tsx` is the only section client island (form, Turnstile, and `useActionState` logic). The legacy shell and drawer navigation pattern is removed
+- **Quiet Project Media**: Typed `lib/project-media.ts` manifest and server-compatible `components/project-media.tsx` frame (hairline border, surface background, 12px radius, no shadow); every featured, community, and case-study project displays a cover image from the manifest (screenshot, legacy documentation card, or illustration, labeled truthfully by `kind` and caption), and gallery-enabled case studies show additional project imagery
+- **Curated Projects Index and Case Studies**: `/projects` is a server-rendered curated index with status summary, featured case-study cards, open-source/community cards, a restyled GitHub repository browser (`components/github-repo-browser.tsx`), `CollectionPage`/`BreadcrumbList` JSON-LD, and a dynamic Open Graph card; `/projects/[slug]` renders statically generated case studies with desktop scrollspy TOC, mobile sticky contents sheet, back-to-top control, architecture diagrams, product imagery gallery, and Article/BreadcrumbList JSON-LD
+- **Contact Form Security Pipeline**: Local configuration/honeypot/rate-limit checks, required-field validation, zero-cost heuristic screening, Cloudflare Turnstile verification, global verified-submission quota, MX lookup, optional QuickEmailVerification deliverability validation, optional Gemini Decisions API spam screening, SMTP delivery, and async confirmation email. See [Contact form data and security notes](#contact-form-data-and-security-notes)
+- **SEO**: Per-route metadata, canonical URLs, Open Graph and Twitter cards, light 1200x630 dynamic Open Graph images (homepage, `/projects`, and case studies; light restyle in the v0.4.0 release, production verification pending deployment), Person and WebSite JSON-LD, `CollectionPage`/`BreadcrumbList` JSON-LD on `/projects`, Article and BreadcrumbList JSON-LD on case studies, web app manifest and app icons, `robots.txt` (allows `/`, disallows `/api/`), and `sitemap.xml`
+- **Accessibility and Motion**: Skip links, semantic landmarks, visible `focus-visible` outlines, minimum 44px interactive targets, keyboard-operable dialogs/sheets, descriptive link and image text, and `prefers-reduced-motion` support for smooth scrolling and transitions
 - **Quality Gate**: TypeScript check, zero-warning ESLint, Vitest tests, and a production build enforced locally and in CI, plus a read-only production smoke script
-- **Motion**: Smooth scrolling, subtle hover effects, and reduced-motion support for navigation
 
 ## Tech Stack
 
 - **Framework**: Next.js 15 (App Router, pinned to `15.5.31`)
-- **Language**: TypeScript
-- **Runtime and Package Manager**: Node.js 22.12+ (supported ranges: Node 22.12+, Node 24, Node 26+; see `engines` in `package.json`; CI runs Node 22), pnpm
-- **Styling**: Tailwind CSS
-- **UI Components**: shadcn/ui
+- **Language**: TypeScript (strict)
+- **Runtime and Package Manager**: Node.js 22.12+ (supported ranges: Node 22.12+, Node 24, Node 26+; see `engines` in `package.json`; CI runs Node 22), pnpm (pinned via `packageManager`)
+- **Styling**: Tailwind CSS with light semantic design tokens and shadcn/ui CSS variables in `app/globals.css`
+- **UI Components**: shadcn/ui (`components/ui/`: badge, button, card, input, textarea)
 - **Icons**: Lucide React
+- **Font**: Schibsted Grotesk via `next/font/google`
 - **Email**: Nodemailer over SMTP
 - **Email Validation**: Syntax + MX checks with optional QuickEmailVerification API verification (free tier: 100 credits/day, resets daily, no card required)
 - **Spam Screening**: Heuristic checks with optional Google Gemini Decisions API screening
@@ -40,7 +39,6 @@ Live site: [https://notedwin.dev](https://notedwin.dev)
 - **Testing**: Vitest (`pnpm test`; tests in `tests/unit/`)
 - **Production Smoke Checks**: Read-only `scripts/smoke-prod.mjs` (weekly/manual workflow)
 - **Image Optimization**: Next.js Image component with WebP/AVIF support
-- **Font**: Inter (Google Fonts)
 
 ## Installation
 
@@ -123,9 +121,9 @@ node scripts/smoke-prod.mjs # Check production (strict; strict run passes)
 
 If a script is unavailable in your checkout, run the underlying tool directly (for example `pnpm exec tsc --noEmit`) and note it in the pull request.
 
-`next.config.mjs` no longer ignores ESLint or TypeScript errors: both are enforced during `next build`. `pnpm lint` uses `eslint . --max-warnings=0`, so warnings fail the check. Run `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `pnpm build` before pushing; the quality gate must pass with zero lint warnings before merge. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full validation workflow and CI requirements.
+`next.config.mjs` does not ignore ESLint or TypeScript errors: both are enforced during `next build`. `pnpm lint` uses `eslint . --max-warnings=0`, so warnings fail the check. Run `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `pnpm build` before pushing; the quality gate must pass with zero lint warnings before merge. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full validation workflow and CI requirements.
 
-`pnpm test` runs the Vitest suite in `tests/unit/` configured by `vitest.config.mts`. `node scripts/smoke-prod.mjs` performs read-only checks against production; `.github/workflows/prod-smoke.yml` runs it weekly and on manual dispatch and is not part of the PR gate. CI (`.github/workflows/ci.yml`) runs `pnpm test`, `pnpm typecheck`, `pnpm lint`, and `pnpm build` on Node 22.
+`pnpm test` runs the Vitest suite in `tests/unit/` configured by `vitest.config.mts`. Current tests cover case study contracts, SEO/sitemap/robots contracts, contact actions/screening, email verification, the GitHub repositories route, project media manifest contracts, and production smoke script behavior. `node scripts/smoke-prod.mjs` performs read-only checks against production; `.github/workflows/prod-smoke.yml` runs it weekly and on manual dispatch and is not part of the PR gate. CI (`.github/workflows/ci.yml`) runs `pnpm test`, `pnpm typecheck`, `pnpm lint`, and `pnpm build` on Node 22.
 
 Production includes `/projects/aimis` (introduced in v0.3.0), and the strict smoke run passes against production. The optional `--allow-missing=/projects/aimis` flag remains available only for pre-release checks when a route is not yet live; it skips the missing route in both the HTML and sitemap checks while still requiring every other canonical page and rejecting unknown sitemap URLs.
 
@@ -139,70 +137,81 @@ edwin-portfolio/
 |   |   `-- github/repos/route.ts     # GitHub repositories API
 |   |-- projects/
 |   |   |-- [slug]/
-|   |   |   |-- opengraph-image.tsx   # Dynamic case study Open Graph image
-|   |   |   `-- page.tsx              # Case study route (static params + JSON-LD)
-|   |   |-- opengraph-image.tsx       # Dynamic 1200x630 OG/Twitter card for /projects
-|   |   `-- page.tsx                  # Projects/case studies listing + CollectionPage/BreadcrumbList JSON-LD
+|   |   |   |-- opengraph-image.tsx   # Dynamic light case study Open Graph image (1200x630)
+|   |   |   `-- page.tsx              # Static case study route (generateStaticParams, Article/BreadcrumbList JSON-LD)
+|   |   |-- opengraph-image.tsx       # Dynamic light 1200x630 OG/Twitter card for /projects
+|   |   `-- page.tsx                  # Server-rendered curated projects/case studies index + GitHub repo browser + JSON-LD
 |   |-- apple-icon.tsx                # Apple touch icon
 |   |-- error.tsx                     # Route error boundary
 |   |-- global-error.tsx              # Global error boundary
-|   |-- globals.css                   # Global styles
+|   |-- globals.css                   # Light design tokens, base typography, focus, reduced-motion rules
 |   |-- icon.tsx                      # Generated favicon
-|   |-- layout.tsx                    # Root layout, metadata, Person/WebSite JSON-LD
-|   |-- manifest.ts                   # Web app manifest (/manifest.webmanifest, icons in /icons/)
-|   |-- not-found.tsx                 # Not found page
-|   |-- opengraph-image.tsx           # Dynamic homepage Open Graph image
-|   |-- page.tsx                      # Server Component homepage composition (HomeShell + Contact islands)
+|   |-- layout.tsx                    # Root layout, Schibsted Grotesk font, metadata, Person/WebSite JSON-LD
+|   |-- manifest.ts                   # Web app manifest (/manifest.webmanifest, light theme, icons in /icons/)
+|   |-- not-found.tsx                 # Not found page with shared header and footer
+|   |-- opengraph-image.tsx           # Dynamic light homepage Open Graph image (1200x630)
+|   |-- page.tsx                      # Server Component homepage: SiteHeader, sections, Contact island, SiteFooter
 |   |-- robots.ts                     # Generated robots.txt (allow /, disallow /api/, sitemap)
 |   `-- sitemap.ts                    # Generated sitemap.xml (home, /projects, four case studies)
 |-- components/                       # React components
 |   |-- ui/                           # shadcn/ui components (badge, button, card, input, textarea)
 |   |-- about.tsx                     # About section (server-rendered)
-|   |-- architecture-flow.tsx         # Shared architecture diagram used by all four case studies
-|   |-- case-study-back-to-top.tsx    # Case study back-to-top control
-|   |-- case-study-mobile-contents.tsx # Case study mobile contents menu
-|   |-- case-study-page.tsx           # Case study layout
-|   |-- contact.tsx                   # Contact form (client component: form, Turnstile, action state)
+|   |-- architecture-flow.tsx         # Shared architecture diagram used by case studies
+|   |-- case-study-back-to-top.tsx    # Desktop case study back-to-top client island
+|   |-- case-study-mobile-contents.tsx # Mobile sticky contents sheet client island (focus trap, inert, scroll lock)
+|   |-- case-study-page.tsx           # Server-rendered case study layout, gallery, related links, ToC composition
+|   |-- case-study-toc.tsx            # Desktop sticky scrollspy table-of-contents client island
+|   |-- contact.tsx                   # Contact form section (client component: form, Turnstile, action state)
 |   |-- education.tsx                 # Education section (server-rendered)
 |   |-- experience.tsx                # Experience timeline (server-rendered)
-|   |-- footer.tsx                    # Home footer
-|   |-- github-repo-browser.tsx       # GitHub repository browser
-|   |-- hero.tsx                      # Hero section (server-rendered)
-|   |-- home-shell.tsx                # Only home shell client island (sidebar/drawer state)
-|   |-- inner-site-header.tsx         # Header for inner routes
-|   |-- navigation.tsx                # Top navigation
+|   |-- github-repo-browser.tsx       # Restyled GitHub repository browser (client island, paginated)
+|   |-- hero.tsx                      # Hero section (server-rendered, refreshed LinkedIn portrait)
 |   |-- official-profiles.tsx         # Official profiles directory (server-rendered)
-|   |-- projects.tsx                  # Featured projects section (server-rendered)
+|   |-- project-media.tsx             # Quiet Frame project media figure (server-compatible)
+|   |-- projects.tsx                  # Selected work section with project covers (server-rendered)
 |   |-- recommendations.tsx           # Professional recommendations (server-rendered)
-|   |-- sidebar.tsx                   # Timeline sidebar (scroll-spy)
-|   |-- site-footer.tsx               # Shared site footer
+|   |-- site-footer.tsx               # Shared site footer (server-rendered, visible confirmed profiles)
+|   |-- site-header.tsx               # Shared sticky header (client mobile menu disclosure)
 |   `-- skills.tsx                    # Skills section (server-rendered)
 |-- lib/
-|   |-- case-studies.ts               # Case study content, types, and case-study URLs
+|   |-- case-studies.ts               # Case study content, types, status, related studies, and case-study URLs
 |   |-- contact-screening.ts          # Heuristic + optional Gemini contact screening
 |   |-- email-verification.ts         # Optional QuickEmailVerification deliverability check
-|   |-- featured-projects.ts          # Featured project data and verified links
-|   |-- site.ts                       # Site constants, profiles, Person JSON-LD
+|   |-- featured-projects.ts          # Verified featured and community project data/links
+|   |-- project-media.ts              # Typed project media manifest (covers/galleries, dimensions, alt, captions)
+|   |-- site.ts                       # Site constants, profiles (visible/sameAs), Person JSON-LD, default OG image
 |   `-- utils.ts                      # Utility functions
 |-- public/
 |   |-- favicon.ico                   # Static /favicon.ico fallback
 |   |-- icons/                        # icon-192.png, icon-512.png, icon-maskable-192.png, icon-maskable-512.png
-|   |-- images/                       # Profile, logo, icon, and recommendation images
+|   |-- images/
+|   |   |-- icon.ico                  # Legacy local icon asset
+|   |   |-- logo.png                  # Legacy local logo asset
+|   |   |-- profile.jpg               # Refreshed 800x800 LinkedIn portrait JPEG (hero + default social image)
+|   |   |-- recommendations/          # Recommendation photos (alex-lolando.jpg, mohamed-ashraf.jpg)
+|   |   `-- projects/                 # Project media assets by manifest key
+|   |       |-- aimis/                # cover.webp, gallery-illustration.webp
+|   |       |-- apspace/              # cover.webp
+|   |       |-- devoverflow/          # cover.webp
+|   |       |-- miss-valentina/       # cover.webp
+|   |       |-- sudu-ai/              # cover.webp, gallery-form-page.webp, gallery-form-layout-create.webp
+|   |       `-- zenfinance/           # cover.webp, gallery-landing.webp
 |   `-- Edwin-Ng-Resume.pdf           # Downloadable resume
 |-- scripts/
 |   `-- smoke-prod.mjs                # Read-only production smoke checks (strict by default)
 |-- tests/
 |   `-- unit/
-|       |-- case-studies.test.ts      # Case study content and link contracts
-|       |-- contact-actions.test.ts   # Contact action ordering, limits, and logging
+|       |-- case-studies.test.ts      # Case study content, status, and link contracts
+|       |-- contact-actions.test.ts   # Contact action ordering, limits, and safe logging
 |       |-- contact-screening.test.ts # Heuristic and Gemini screening logic
 |       |-- email-verification.test.ts # QuickEmailVerification response handling
 |       |-- github-repos-route.test.ts # GitHub API route behavior
+|       |-- project-media.test.ts     # Project media manifest assets, dimensions, and copy contracts
 |       |-- seo.test.ts               # Metadata, JSON-LD, robots, and sitemap contracts
 |       `-- smoke-prod.test.ts        # Smoke script sitemap/allow-missing checks
 |-- docs/
-|   |-- seo-audit.md                  # Historical SEO baseline audit
-|   `-- seo-manual-checklist.md       # External SEO checklist and monitoring log
+|   |-- seo-audit.md                  # Historical pre-change SEO baseline audit
+|   `-- seo-manual-checklist.md       # External SEO checklist, owner actions, and dated verification log
 |-- .env.example                      # Required and optional environment variables
 |-- .gitignore                        # Ignored local/build files
 |-- .github/
@@ -217,21 +226,31 @@ edwin-portfolio/
 |-- SECURITY.md                       # Private vulnerability reporting
 |-- components.json                   # shadcn/ui configuration
 |-- eslint.config.mjs                 # ESLint flat config (zero-warning rule)
-|-- next.config.mjs                   # Next.js config (type/lint errors fail builds)
+|-- next.config.mjs                   # Next.js config (type/lint errors fail builds, image/header settings)
 |-- package.json                      # Scripts, dependencies, and Node engines
 |-- pnpm-lock.yaml                    # Locked dependency graph
 |-- pnpm-workspace.yaml               # pnpm 12 dependency overrides for transitive security patches
 |-- postcss.config.mjs                # PostCSS/Tailwind pipeline
-|-- tailwind.config.ts                # Tailwind theme and content paths
+|-- tailwind.config.ts                # Tailwind light design tokens, Schibsted font mapping, content paths
 |-- tsconfig.json                     # TypeScript configuration
 `-- vitest.config.mts                 # Vitest Node config with @/ alias
 ```
+
+## Design System and Contributor Conventions
+
+- **Use semantic tokens and shared primitives**: `bg-canvas`, `bg-surface`, `text-ink`, `text-muted`, `border-line`, `text-accent`, `bg-live`, `text-danger`, `.site-container`, `.hairline`, `.text-balance`, and the shadcn/ui token mappings. Do not hard-code legacy dark colors, gradients, pill clusters, glow/HUD motifs, or generic AI-default styling.
+- **Typography**: Use the Schibsted Grotesk type scale and tight heading tracking established in existing sections; keep body copy at the global 1.0625rem/1.65 baseline unless a section has a documented reason.
+- **Project media**: Use `ProjectMedia` with assets from `lib/project-media.ts`; use the Quiet Frame (hairline border, surface background, rounded-xl, no shadow) rather than ad-hoc image wrappers. When adding or changing projects, update the typed manifest (key, src, width, height, alt, caption, kind, fit, optional position/credit), add assets under `public/images/projects/<key>/`, and keep captions/alt truthful. Every project/case study card should show media, and gallery-enabled case studies should include the "Product imagery" section and ToC entry.
+- **Media provenance and safety**: Never fabricate screenshots or UI states, and do not publish NSFW content, PII, credentials, confidential client information, private company source paths, or private repository details. SuDu.AI product screenshots are owner-authorized sanitized demo/template UI captures; do not publish company source paths or private code. DevOverflow's cover is an archived hosted Tags page using placeholder seeded demo data and does not imply a live demo. Miss Valentina's cover is a legacy GitBook documentation card for an archived/offline bot; its legacy docs are historical, not a live app claim. Keep all captions, credits, and status labels accurate.
+- **Accessibility and motion**: Preserve skip links, heading hierarchy, landmarks, `aria-current`, descriptive link/button names, visible `focus-visible` outlines, minimum 44px targets (`min-h-11`), keyboard-accessible dialogs/sheets with focus trapping and inert backgrounds, and `prefers-reduced-motion` behavior.
+- **App Router boundaries**: Keep content and metadata server-rendered. Only interactive chrome/controls should be `"use client"` (`SiteHeader`, `GitHubRepoBrowser`, `Contact`, case-study ToC/mobile contents/back-to-top, and similar leaves). Do not add scroll-reveal opacity gating that hides content without JavaScript.
+- **Content and SEO**: Keep content factual and driven by `lib/site.ts`, `lib/case-studies.ts`, `lib/featured-projects.ts`, and `lib/project-media.ts`; do not hard-code profile URLs or unsupported claims. Keep `docs/seo-manual-checklist.md` accurate about what is released versus unreleased, and do not perform owner/external actions without authorization.
 
 ## Deployment
 
 This site is deployed with Next.js on Vercel behind Cloudflare. Repository branch and release rules are documented in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Production (`main`) includes the Wave 2/3 feature set introduced in release `v0.3.0`, synced back to `staging`; to determine the exact live version/tag, identify the active Vercel production deployment's commit SHA first, then read the version in `package.json` and the git tags at that commit (a later patch release may supersede `v0.3.0`). Dated v0.3.0 post-release technical checks passed on production (strict smoke and supplemental live checks); owner-access and external follow-ups listed in [docs/seo-manual-checklist.md](docs/seo-manual-checklist.md) are still pending.
+Production (`main`) is currently release `v0.3.1` (tag `v0.3.1`), which includes the Wave 2/3 feature set introduced in release `v0.3.0` plus patch dependency/workflow updates (patched `pnpm-workspace.yaml` overrides for transitive advisories, GitHub Actions version updates at v7, and Dependabot ignoring `lucide-react` major releases). `staging` carries the prepared `v0.4.0` release (minimal light UI overhaul merged via PR #79, documentation status update, and pending `package.json` bump on `feature/release-v0.4.0`). To determine the exact live version/tag, identify the active Vercel production deployment's commit SHA first, then read the version in `package.json` and the git tags at that commit (a later patch release may supersede `v0.3.1`). Dated v0.3.0 post-release technical checks passed on production (strict smoke and supplemental live checks); owner-access and external follow-ups listed in [docs/seo-manual-checklist.md](docs/seo-manual-checklist.md) are still pending. The `v0.4.0` UI overhaul is not yet live in production; after the release merge and deployment, verify the restyled light Open Graph cards, metadata, JSON-LD, project media assets, and public routes against production, and record the dated results in the checklist.
 
 ### Vercel
 
@@ -247,6 +266,7 @@ To enable the contact form:
 1. **Cloudflare Turnstile**
    - Create a Turnstile widget in the Cloudflare dashboard.
    - Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in `.env.local` (and in production).
+   - The widget uses the light theme to match the site.
 
 2. **Optional spam screening (Gemini Decisions API)**
    - Set `GEMINI_API_KEY` to enable AI spam screening (free-tier-friendly). Only the message subject and body are sent; name, email, and IP address are not sent to Gemini. The daily budget is consumed only after Turnstile verification and local screening pass.
@@ -272,7 +292,7 @@ To enable the contact form:
 
 - Submission order: SMTP/Turnstile configuration check; honeypot; best-effort in-memory rate-limit check; missing Turnstile token check; required field, length, control-character, and email-syntax validation; zero-cost local heuristic spam screening; per-IP attempt recording; Turnstile verification; global verified-submission quota check; DNS MX lookup; optional QuickEmailVerification check; optional Gemini Decisions API screening; SMTP owner notification; asynchronous confirmation email via `after()` (with a fire-and-forget fallback if `after()` is unavailable). Invalid local checks and obvious heuristic spam exit before Turnstile; missing or bogus tokens exit before MX, QuickEmailVerification, Gemini, and SMTP.
 - Rate limiting is best-effort and in-memory per serverless instance only (not shared across instances or regions and reset on cold start or redeploy). The per-IP bucket allows 5 attempts per 10 minutes and counts missing tokens plus requests reaching Turnstile (including bogus tokens); the global bucket allows 60 verified submissions per 10 minutes and is checked and incremented only after Turnstile succeeds, so unverified traffic cannot exhaust it. Local field-validation failures and heuristic rejections are not counted. Turnstile remains the primary bot gate.
-- Client IP resolution checks validated headers in order: the first value of `x-vercel-forwarded-for`, `cf-connecting-ip`, `x-real-ip`, then the rightmost hop of `x-forwarded-for`; invalid values are skipped and an unresolved IP falls back to an `unknown` bucket. Headers other than `x-vercel-forwarded-for` are only as trustworthy as the immediate proxy, so the in-memory limiter is defense-in-depth rather than a guaranteed global limit.
+- Client IP resolution checks validated headers in order: the first valid IP from `x-vercel-forwarded-for`, `cf-connecting-ip`, `x-real-ip`, then the rightmost hop of `x-forwarded-for`; invalid values are skipped and an unresolved IP falls back to an `unknown` bucket. Headers other than `x-vercel-forwarded-for` are only as trustworthy as the immediate proxy, so the in-memory limiter is defense-in-depth rather than a guaranteed global limit.
 - Logging is metadata-only: errors are recorded with a sanitized error name and an optional numeric SMTP response code (100-599), or with HTTP status codes, generic error names, or Cloudflare Turnstile error codes. Raw error messages/stacks, provider response bodies, email addresses, message content, and API keys are never logged.
 - When enabled, the contact message subject and body are sent to the Google Gemini Decisions API for spam screening. Name, email, and IP address are not included. Free-tier Gemini data may be used to improve Google products.
 - When `EMAIL_VALIDATION_API_KEY` is configured, the sender's email address is sent to QuickEmailVerification to check deliverability. The form's privacy note tells visitors that their email address may be checked by a third-party email verification provider.
@@ -282,7 +302,7 @@ To enable the contact form:
 
 ## Contributing
 
-Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. It covers the branching model, commit conventions, release flow, and validation commands. See [AGENTS.md](AGENTS.md) for concise architecture and content guidelines.
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. It covers the branching model, commit conventions, release flow, and validation commands. See [AGENTS.md](AGENTS.md) for concise architecture, design, media, SEO, and content guidelines.
 
 For security issues, do not open a public issue. Follow [SECURITY.md](SECURITY.md).
 
@@ -296,6 +316,7 @@ This project is open source and available under the [MIT License](LICENSE). Copy
 - [Tailwind CSS](https://tailwindcss.com/) - Utility-first CSS framework
 - [shadcn/ui](https://ui.shadcn.com/) - Component collection
 - [Lucide](https://lucide.dev/) - Icons
+- [Schibsted Grotesk](https://fonts.google.com/specimen/Schibsted+Grotesk) - Typeface via Google Fonts
 - [Vercel](https://vercel.com/) - Deployment platform
 
 ---

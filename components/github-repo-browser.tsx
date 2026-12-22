@@ -10,8 +10,6 @@ import {
   Github,
   Star,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
 import { GITHUB_PROFILE_URL } from "@/lib/case-studies";
 import { cn } from "@/lib/utils";
 
@@ -53,31 +51,17 @@ const UNEXPECTED_RESPONSE_MESSAGE =
   "GitHub returned an unexpected response. Please try again.";
 
 const actionButtonClasses =
-  "min-h-11 border-gray-600 bg-transparent text-white hover:bg-white hover:text-black focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black";
+  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-4 text-sm font-medium text-ink transition-colors hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-surface";
 
 const profileLinkClasses =
-  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md px-2 text-sm font-medium text-gray-200 underline decoration-gray-600 underline-offset-4 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black";
+  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-medium text-ink underline decoration-ink/50 decoration-2 underline-offset-4 transition-colors hover:decoration-accent";
 
 const cardLinkClasses =
-  "inline-flex min-h-11 items-center gap-1.5 rounded-sm text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900";
+  "inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-medium underline decoration-ink/50 decoration-2 underline-offset-4 transition-colors hover:decoration-accent";
 
-const languageColors: Record<string, string> = {
-  JavaScript: "bg-yellow-500",
-  TypeScript: "bg-blue-500",
-  Python: "bg-green-500",
-  Java: "bg-orange-500",
-  "C++": "bg-blue-600",
-  "C#": "bg-purple-500",
-  Go: "bg-cyan-500",
-  Rust: "bg-orange-600",
-  PHP: "bg-indigo-500",
-  Ruby: "bg-red-500",
-  Vue: "bg-green-400",
-  React: "bg-blue-400",
-  HTML: "bg-orange-400",
-  CSS: "bg-blue-300",
-  Shell: "bg-gray-500",
-};
+function formatCountLabel(count: number, singular: string) {
+  return `${count} ${count === 1 ? singular : `${singular}s`}`;
+}
 
 function formatDate(dateString: string) {
   const date = new Date(dateString);
@@ -278,10 +262,10 @@ export function GitHubRepoBrowser() {
       <div
         role="status"
         aria-live="polite"
-        className="rounded-xl border border-gray-800 bg-gray-900/50 p-8 text-center text-gray-400"
+        className="flex items-center gap-3 rounded-xl border border-line bg-surface p-6 text-sm text-muted"
       >
-        <div
-          className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-2 border-gray-700 border-b-white"
+        <span
+          className="h-4 w-4 animate-spin rounded-full border-2 border-line border-b-accent"
           aria-hidden="true"
         />
         Loading public repositories from GitHub…
@@ -293,34 +277,29 @@ export function GitHubRepoBrowser() {
     return (
       <div
         role="alert"
-        className="rounded-xl border border-red-900/60 bg-red-950/30 p-6 text-center"
+        className="rounded-xl border border-danger/30 bg-surface p-6"
       >
-        <p className="font-medium text-red-100">
+        <p className="text-sm font-medium text-danger">
           {error.rateLimited
             ? "GitHub's rate limit was reached."
             : "Could not load repositories from GitHub right now."}
         </p>
-        <p className="mx-auto mt-1 max-w-xl text-sm text-red-200/80">
+        <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted">
           {error.message}
         </p>
-        <div className="mt-4 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Button
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <button
             type="button"
-            variant="outline"
-            size="sm"
             onClick={() => fetchRepos(requestedPage)}
             className={actionButtonClasses}
           >
             Try again
-          </Button>
+          </button>
           <a
             href={`${GITHUB_PROFILE_URL}?tab=repositories`}
             target="_blank"
             rel="noopener noreferrer"
-            className={cn(
-              buttonVariants({ variant: "outline", size: "sm" }),
-              actionButtonClasses
-            )}
+            className={profileLinkClasses}
           >
             <Github className="h-4 w-4 shrink-0" aria-hidden="true" />
             Browse repositories on GitHub
@@ -336,43 +315,41 @@ export function GitHubRepoBrowser() {
       {error && (
         <div
           role="alert"
-          className="mb-5 flex flex-col gap-3 rounded-xl border border-red-900/60 bg-red-950/30 p-4 sm:flex-row sm:items-center sm:justify-between"
+          className="mb-5 flex flex-col gap-3 rounded-xl border border-danger/30 bg-surface p-4 sm:flex-row sm:items-center sm:justify-between"
         >
           <div className="min-w-0">
-            <p className="text-sm font-medium text-red-100">
+            <p className="text-sm font-medium text-danger">
               {error.rateLimited
                 ? "GitHub's rate limit was reached."
                 : `Could not load page ${requestedPage} of repositories.`}
             </p>
-            <p className="mt-0.5 text-sm text-red-200/80">{error.message}</p>
+            <p className="mt-0.5 text-sm leading-relaxed text-muted">
+              {error.message}
+            </p>
           </div>
-          <Button
+          <button
             type="button"
-            variant="outline"
-            size="sm"
             onClick={() => fetchRepos(requestedPage)}
             className={cn(actionButtonClasses, "shrink-0 self-start sm:self-auto")}
           >
             Try again
-          </Button>
+          </button>
         </div>
       )}
 
       {repos.length === 0 ? (
-        <div className="rounded-xl border border-gray-800 bg-gray-900/50 p-6 text-center">
-          <p className="text-sm text-gray-300">
+        <div className="rounded-xl border border-line bg-surface p-6">
+          <p className="text-sm text-muted">
             No public repositories to show here right now.
           </p>
-          <div className="mt-4 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Button
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <button
               type="button"
-              variant="outline"
-              size="sm"
               onClick={() => fetchRepos(1)}
               className={actionButtonClasses}
             >
               Refresh repositories
-            </Button>
+            </button>
             <a
               href={`${GITHUB_PROFILE_URL}?tab=repositories`}
               target="_blank"
@@ -388,91 +365,67 @@ export function GitHubRepoBrowser() {
       ) : (
         <ul
           id="github-repo-list"
-          className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"
+          className="divide-y divide-line border-y border-line"
           aria-busy={pageLoading}
         >
           {repos.map((repo) => {
             const topics = Array.isArray(repo.topics) ? repo.topics : [];
             const homepageLink = getHomepageLink(repo.homepage);
             return (
-              <li key={repo.id} className="h-full">
-                <article className="flex h-full flex-col rounded-xl border border-gray-800 bg-gray-900/50 p-5 transition-colors hover:bg-gray-900/70">
-                  <div className="mb-3 flex items-start justify-between gap-3">
-                    <h3 className="min-w-0 break-words text-base font-semibold text-white">
-                      {repo.name}
-                    </h3>
-                    <Github
-                      className="h-4 w-4 shrink-0 text-gray-500"
-                      aria-hidden="true"
-                    />
-                  </div>
-
-                  <p className="mb-4 flex-1 text-sm leading-relaxed text-gray-300">
-                    {repo.description || "No description provided."}
-                  </p>
-
-                  <div className="mb-3 flex flex-wrap gap-2">
-                    {repo.archived && (
-                      <Badge
-                        variant="outline"
-                        className="border-amber-500/40 bg-amber-500/10 text-xs text-amber-200"
-                      >
-                        Archived
-                      </Badge>
-                    )}
-                    {repo.language && (
-                      <Badge
-                        variant="secondary"
-                        className="bg-gray-800 text-xs text-gray-200"
-                      >
-                        <span
-                          className={`mr-1.5 h-2 w-2 rounded-full ${
-                            languageColors[repo.language] ?? "bg-gray-400"
-                          }`}
-                          aria-hidden="true"
-                        />
-                        {repo.language}
-                      </Badge>
-                    )}
-                    {topics.slice(0, 2).map((topic) => (
-                      <Badge
-                        key={topic}
-                        variant="secondary"
-                        className="bg-gray-800 text-xs text-gray-300"
-                      >
-                        {topic}
-                      </Badge>
-                    ))}
-                  </div>
-
-                  <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-400">
-                    <span className="inline-flex items-center gap-1">
-                      <Calendar className="h-3 w-3" aria-hidden="true" />
-                      Updated {formatDate(repo.updated_at)}
-                    </span>
-                    {repo.stargazers_count > 0 && (
+              <li key={repo.id}>
+                <article className="grid grid-cols-1 gap-x-8 gap-y-2 py-5 md:grid-cols-12 md:items-start">
+                  <div className="min-w-0 md:col-span-8">
+                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <h3 className="min-w-0 break-words text-base font-semibold text-ink">
+                        {repo.name}
+                      </h3>
+                      {repo.archived && (
+                        <span className="text-xs font-medium text-muted">
+                          Archived
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
+                      {repo.description || "No description provided."}
+                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
+                      {repo.language && (
+                        <span className="inline-flex items-center gap-1.5">
+                          <span
+                            className="h-1.5 w-1.5 rounded-full bg-muted/60"
+                            aria-hidden="true"
+                          />
+                          {repo.language}
+                        </span>
+                      )}
                       <span className="inline-flex items-center gap-1">
-                        <Star className="h-3 w-3" aria-hidden="true" />
-                        {repo.stargazers_count} stars
+                        <Calendar className="h-3 w-3" aria-hidden="true" />
+                        Updated {formatDate(repo.updated_at)}
                       </span>
-                    )}
-                    {repo.forks_count > 0 && (
-                      <span className="inline-flex items-center gap-1">
-                        <GitFork className="h-3 w-3" aria-hidden="true" />
-                        {repo.forks_count} forks
-                      </span>
-                    )}
+                      {repo.stargazers_count > 0 && (
+                        <span className="inline-flex items-center gap-1">
+                          <Star className="h-3 w-3" aria-hidden="true" />
+                          {formatCountLabel(repo.stargazers_count, "star")}
+                        </span>
+                      )}
+                      {repo.forks_count > 0 && (
+                        <span className="inline-flex items-center gap-1">
+                          <GitFork className="h-3 w-3" aria-hidden="true" />
+                          {formatCountLabel(repo.forks_count, "fork")}
+                        </span>
+                      )}
+                      {topics.slice(0, 2).map((topic) => (
+                        <span key={topic}>{topic}</span>
+                      ))}
+                    </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-gray-800 pt-3">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 md:col-span-4 md:justify-end">
                     <a
                       href={repo.html_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={cn(
-                        cardLinkClasses,
-                        "text-gray-200 underline decoration-gray-600 underline-offset-4 hover:text-white"
-                      )}
+                      className={cn(cardLinkClasses, "text-ink")}
                     >
                       <Github className="h-4 w-4 shrink-0" aria-hidden="true" />
                       View repository
@@ -488,7 +441,7 @@ export function GitHubRepoBrowser() {
                         rel="noopener noreferrer"
                         className={cn(
                           cardLinkClasses,
-                          "max-w-full min-w-0 text-gray-400 underline decoration-gray-700 underline-offset-4 hover:text-white"
+                          "max-w-full min-w-0 text-muted hover:text-ink"
                         )}
                       >
                         <ExternalLink
@@ -514,16 +467,14 @@ export function GitHubRepoBrowser() {
         <nav
           aria-label="Public repository pagination"
           aria-busy={pageLoading}
-          className="mt-8 flex flex-col items-center gap-3"
+          className="mt-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between"
         >
-          <p aria-live="polite" className="text-sm text-gray-400">
+          <p aria-live="polite" className="text-sm text-muted">
             Page {pagination.currentPage} of {pagination.totalPages}
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <Button
+          <div className="flex flex-wrap items-center gap-3">
+            <button
               type="button"
-              variant="outline"
-              size="sm"
               disabled={!pagination.hasPrevPage}
               aria-disabled={!pagination.hasPrevPage || pageLoading}
               onClick={() => {
@@ -531,18 +482,13 @@ export function GitHubRepoBrowser() {
                 fetchRepos(pagination.currentPage - 1);
               }}
               aria-controls="github-repo-list"
-              className={cn(
-                actionButtonClasses,
-                "disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent aria-disabled:hover:text-white"
-              )}
+              className={actionButtonClasses}
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               Previous page
-            </Button>
-            <Button
+            </button>
+            <button
               type="button"
-              variant="outline"
-              size="sm"
               disabled={!pagination.hasNextPage}
               aria-disabled={!pagination.hasNextPage || pageLoading}
               onClick={() => {
@@ -550,17 +496,14 @@ export function GitHubRepoBrowser() {
                 fetchRepos(pagination.currentPage + 1);
               }}
               aria-controls="github-repo-list"
-              className={cn(
-                actionButtonClasses,
-                "disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent aria-disabled:hover:text-white"
-              )}
+              className={actionButtonClasses}
             >
               Next page
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            </Button>
+            </button>
           </div>
           {pageLoading && (
-            <p role="status" aria-live="polite" className="text-sm text-gray-400">
+            <p role="status" aria-live="polite" className="text-sm text-muted">
               Loading page…
             </p>
           )}

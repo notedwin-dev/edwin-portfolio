@@ -4,15 +4,15 @@ import { SITE_URL } from "@/lib/site"
 
 // Stable content dates (YYYY-MM-DD). Update these when the corresponding
 // page content changes instead of emitting the request/build time.
-const SITE_UPDATED = "2026-12-17"
-const PROJECTS_UPDATED = "2026-12-17"
+const SITE_UPDATED = "2026-12-22"
+const PROJECTS_UPDATED = "2026-12-22"
 const CASE_STUDY_UPDATED: Record<string, string> = {
-  zenfinance: "2026-12-17",
-  aimis: "2026-12-17",
-  "sudu-ai": "2026-12-17",
-  "miss-valentina": "2026-12-17",
+  zenfinance: "2026-12-22",
+  aimis: "2026-12-22",
+  "sudu-ai": "2026-12-22",
+  "miss-valentina": "2026-12-22",
 }
-const DEFAULT_CASE_STUDY_UPDATED = "2026-12-17"
+const DEFAULT_CASE_STUDY_UPDATED = "2026-12-22"
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
