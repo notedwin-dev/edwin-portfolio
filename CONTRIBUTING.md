@@ -86,7 +86,7 @@ Commit message guidance:
 
 This project follows [Semantic Versioning](https://semver.org/): `v<major>.<minor>.<patch>`.
 
-Current production (`main`) is release `v0.3.1` (tag `v0.3.1`), including the Wave 2/3 feature set introduced in `v0.3.0` plus patch updates. To confirm the exact live version/tag, identify the active Vercel production deployment's commit SHA, then read `package.json` and git tags at that commit; a later patch may supersede `v0.3.1`. The minimalist UI overhaul is unreleased staging work pending release and must not be described as live until it is released and verified. Feature branches do not bump `package.json`; the bump happens only on `feature/release-vX.Y.Z`.
+Current production (`main`) is release `v0.3.1` (tag `v0.3.1`), including the Wave 2/3 feature set introduced in `v0.3.0` plus patch updates. `staging` carries the prepared `v0.4.0` release (minimal light UI overhaul merged via PR #79, documentation status update, and pending `package.json` bump on `feature/release-v0.4.0`), which is not yet live in production and must not be described as live until it is released, deployed, and verified. To confirm the exact live version/tag, identify the active Vercel production deployment's commit SHA, then read `package.json` and git tags at that commit; a later patch may supersede `v0.3.1`. The `v0.4.0` release includes Schibsted Grotesk typography and light tokens, shared `SiteHeader`/`SiteFooter` chrome, redesigned homepage, `/projects` index, and case studies, real project media with truthful captions and provenance (including owner-authorized sanitized December 2024 SuDu.AI local demo/template captures and the refreshed LinkedIn portrait), light error/404 pages and Open Graph cards, accessibility improvements (44px minimum targets, enlarged skip-link targets, focus-trapped/inert dialogs, reduced motion), and expanded project-media contract tests (8 files / 105 tests at release-stage validation). Post-deploy verification will be recorded after deployment. Feature branches do not bump `package.json`; the bump happens only on `feature/release-vX.Y.Z`.
 
 - **MAJOR** - breaking changes, a major redesign, or a major architectural change.
 - **MINOR** - a completed feature batch (normally when `staging` is merged into `main`).
@@ -222,7 +222,7 @@ pnpm test
 pnpm build
 ```
 
-Do not hard-code advisory counts in docs; describe the current override policy instead.
+Do not hard-code advisory counts in docs; describe the current override policy instead. GitHub Actions workflows use current pinned major versions (`actions/checkout@v7`, `actions/setup-node@v7`, `pnpm/action-setup@v6`), and Dependabot ignores `lucide-react` major releases (recent majors removed brand icon exports and need a manual icon migration).
 
 ## Code and content standards
 
