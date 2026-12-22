@@ -9,7 +9,6 @@ import {
 } from "@/lib/featured-projects"
 
 export type WorkCardTone = "ink" | "paper"
-export type WorkCardTier = "lead" | "feature" | "archive" | "compact"
 export type WorkCardGroup = "case-study" | "open-source"
 export type WorkCardStatusKind = "live" | "private" | "archived" | "repo"
 
@@ -46,7 +45,6 @@ export const WORK_CARD_IDS = [
 export type WorkCardId = (typeof WORK_CARD_IDS)[number]
 
 interface WorkCardLayout {
-  tier: WorkCardTier
   deck: string
   meta: WorkCardMeta
 }
@@ -56,7 +54,6 @@ const CASE_STUDY_LAYOUTS: Record<
   WorkCardLayout
 > = {
   zenfinance: {
-    tier: "lead",
     deck: "A personal finance tracker that keeps your data in your own Google Sheet, locked with a passkey. Gemini can help you understand your spending.",
     meta: {
       role: "Solo developer. I designed it and built the whole app.",
@@ -64,7 +61,6 @@ const CASE_STUDY_LAYOUTS: Record<
     },
   },
   aimis: {
-    tier: "feature",
     deck: "Practise job interviews by voice with an AI interviewer. You get a score for each answer and can choose if recruiters can see your profile.",
     meta: {
       role: "Solo developer. I built the app, database and voice interview setup.",
@@ -72,7 +68,6 @@ const CASE_STUDY_LAYOUTS: Record<
     },
   },
   "sudu-ai": {
-    tier: "feature",
     deck: "I worked on SuDu.AI, a business app that connects to SQL Accounting and uses AI. I led one of three teams building version 2.",
     meta: {
       role: "Full Stack Developer. I led one of three teams building version 2.",
@@ -80,7 +75,6 @@ const CASE_STUDY_LAYOUTS: Record<
     },
   },
   "miss-valentina": {
-    tier: "archive",
     deck: "A Discord bot for roleplay servers, rebuilt in Node.js with 120+ commands and AI characters people can chat with.",
     meta: {
       role: "Freelance developer. I built and maintained the bot.",
@@ -94,7 +88,6 @@ const OPEN_SOURCE_LAYOUTS: Record<
   WorkCardLayout
 > = {
   devoverflow: {
-    tier: "compact",
     deck: "A question and answer site for developers. People can ask for help, post answers, vote and save posts to read later.",
     meta: {
       role: "Independent project. I built the app and database.",
@@ -102,7 +95,6 @@ const OPEN_SOURCE_LAYOUTS: Record<
     },
   },
   apspace: {
-    tier: "compact",
     deck: "A Discord bot I made for APU students. It sends class timetables, answers timetable questions and helps find empty rooms.",
     meta: {
       role: "Community project. I built the bot and timetable features.",
@@ -114,9 +106,9 @@ const OPEN_SOURCE_LAYOUTS: Record<
 export interface WorkCard {
   id: WorkCardId
   title: string
-  tier: WorkCardTier
   group: WorkCardGroup
-  /** Display index for the gallery, rendered aria-hidden. */
+  category: string
+  /** Display index for the ledger, rendered aria-hidden. */
   index: string
   status: WorkCardStatus
   deck: string
@@ -210,8 +202,8 @@ function buildCaseStudyCard(
   return {
     id,
     title: study.name,
-    tier: layout.tier,
     group: "case-study",
+    category: study.category,
     index: formatIndex(position),
     status: getCaseStudyStatus(study),
     deck: layout.deck,
@@ -253,21 +245,24 @@ function buildOpenSourceCard(
   return {
     id,
     title: project.title,
-    tier: layout.tier,
     group: "open-source",
+    category:
+      project.category === "community"
+        ? "Community project"
+        : "Independent project",
     index: formatIndex(position),
     status,
     deck: layout.deck,
     meta: layout.meta,
     actions: [
-      { label: "Source on GitHub", href: repoLink.href, external: true },
+      { label: "View repository", href: repoLink.href, external: true },
     ],
   }
 }
 
 /**
- * Ordered gallery cards shared by the homepage Selected Work section and the
- * /projects index. Titles, statuses, actions and project membership derive
+ * Ordered index entries shared by the homepage Selected Work ledger and the
+ * /projects index. Titles, categories, statuses, actions and membership derive
  * from lib/case-studies.ts and lib/featured-projects.ts; captions and media
  * provenance come from lib/project-media.ts.
  */

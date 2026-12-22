@@ -142,19 +142,19 @@
     border-color: rgba(255, 255, 255, 0.14);
   }
 
-  /* Gallery plate image: restrained 1.02 scale on hover/focus only. */
-  .work-card-media {
+  /* Ledger plate image: restrained 1.02 scale on hover/focus only. */
+  .work-row-media {
     transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
   @media (prefers-reduced-motion: no-preference) {
     @media (hover: hover) {
-      .work-card:hover .work-card-media {
+      .work-row:hover .work-row-media {
         transform: scale(1.02);
       }
     }
 
-    .work-card:focus-within .work-card-media {
+    .work-row:focus-within .work-row-media {
       transform: scale(1.02);
     }
   }

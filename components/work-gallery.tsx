@@ -1,13 +1,13 @@
-import { WorkCard } from "@/components/work-card"
+import { WorkRow } from "@/components/work-row"
 import { cn } from "@/lib/utils"
 import { workCards, type WorkCard as WorkCardData, type WorkCardTone } from "@/lib/work-cards"
 
 const PLATE_SIZES =
-  "(min-width: 1320px) 568px, (min-width: 1024px) calc(50vw - 76px), (min-width: 768px) calc(50vw - 68px), calc(100vw - 60px)"
+  "(min-width: 1320px) 448px, (min-width: 1024px) calc((100vw - 144px) * 0.38), (min-width: 768px) calc((100vw - 96px) * 0.38), calc(100vw - 60px)"
 
 export interface WorkGalleryProps {
   tone?: WorkCardTone
-  /** Prioritise the first card image when it is above the fold. */
+  /** Prioritise the first row image when it is above the fold. */
   priorityLead?: boolean
 }
 
@@ -18,15 +18,7 @@ function formatIndexRange(cards: readonly WorkCardData[]) {
   return cards.length === 1 ? first : `${first} / ${last}`
 }
 
-function chunkIntoRows(cards: readonly WorkCardData[]) {
-  const rows: WorkCardData[][] = []
-  for (let index = 0; index < cards.length; index += 2) {
-    rows.push(cards.slice(index, index + 2))
-  }
-  return rows
-}
-
-function GalleryGrid({
+function GalleryList({
   cards,
   tone,
   priorityFirst = false,
@@ -36,32 +28,30 @@ function GalleryGrid({
   priorityFirst?: boolean
 }) {
   return (
-    <div className="mt-7 space-y-12 lg:mt-8 lg:space-y-16">
-      {chunkIntoRows(cards).map((row, rowIndex) => (
-        <div
-          key={row.map((card) => card.id).join("-")}
-          className="grid grid-cols-1 gap-y-12 md:grid-cols-2 md:grid-rows-[repeat(5,auto)] md:gap-x-8 md:gap-y-0 lg:gap-x-10"
-        >
-          {row.map((card, columnIndex) => (
-            <WorkCard
-              key={card.id}
-              card={card}
-              tone={tone}
-              sizes={PLATE_SIZES}
-              priority={priorityFirst && rowIndex === 0 && columnIndex === 0}
-            />
-          ))}
-        </div>
+    <div
+      className={cn(
+        "border-b",
+        tone === "ink" ? "border-line-ink" : "border-line",
+      )}
+    >
+      {cards.map((card, index) => (
+        <WorkRow
+          key={card.id}
+          card={card}
+          tone={tone}
+          sizes={PLATE_SIZES}
+          priority={priorityFirst && index === 0}
+        />
       ))}
     </div>
   )
 }
 
 /**
- * Balanced two-column gallery shared by the homepage Selected Work section
- * and the /projects index: case studies in a 2x2 grid followed by the
- * open-source pair in a matching row. Section headings stay in the DOM for
- * heading order and anchor links.
+ * Single-column editorial work ledger shared by the homepage Selected Work
+ * section and the /projects index: case studies in one ruled group followed by
+ * the open-source entries in a second group. Each page keeps its own tone.
+ * Section headings stay in the DOM for heading order and anchor links.
  */
 export function WorkGallery({
   tone = "ink",
@@ -84,12 +74,12 @@ export function WorkGallery({
     isInk ? "text-white/55" : "text-muted",
   )
   const dividerClass = cn(
-    "border-t pt-5",
+    "border-t pb-3 pt-5",
     isInk ? "border-line-ink" : "border-line",
   )
 
   return (
-    <div className="space-y-16 lg:space-y-20">
+    <div className="space-y-14 lg:space-y-16">
       <section
         id="case-studies"
         aria-labelledby="case-studies-heading"
@@ -108,7 +98,7 @@ export function WorkGallery({
             {formatIndexRange(caseStudyCards)}
           </p>
         </div>
-        <GalleryGrid
+        <GalleryList
           cards={caseStudyCards}
           tone={tone}
           priorityFirst={priorityLead}
@@ -133,7 +123,7 @@ export function WorkGallery({
             {formatIndexRange(openSourceCards)}
           </p>
         </div>
-        <GalleryGrid cards={openSourceCards} tone={tone} />
+        <GalleryList cards={openSourceCards} tone={tone} />
       </section>
     </div>
   )

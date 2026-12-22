@@ -18,8 +18,8 @@ const AUTHORITATIVE_ORDER = [
   ...OPEN_SOURCE_PROJECTS.map((project) => project.id),
 ]
 
-describe("work-cards gallery contract", () => {
-  it("follows authoritative order and derives indexes and tiers", () => {
+describe("work-cards ledger contract", () => {
+  it("follows authoritative order and derives indexes and groups", () => {
     expect(workCards.map((card) => card.id)).toEqual(AUTHORITATIVE_ORDER)
     expect(workCards.map((card) => card.index)).toEqual(
       workCards.map((_, index) => String(index + 1).padStart(2, "0")),
@@ -34,12 +34,28 @@ describe("work-cards gallery contract", () => {
 
     expect(caseStudyCards).toHaveLength(caseStudies.length)
     expect(openSourceCards).toHaveLength(OPEN_SOURCE_PROJECTS.length)
-    expect(caseStudyCards[0]?.tier).toBe("lead")
-    expect(caseStudyCards[caseStudyCards.length - 1]?.tier).toBe("archive")
-    expect(caseStudyCards.slice(1, -1).every((card) => card.tier === "feature")).toBe(
-      true,
-    )
-    expect(openSourceCards.every((card) => card.tier === "compact")).toBe(true)
+    expect(workCards.slice(0, caseStudyCards.length)).toEqual(caseStudyCards)
+    expect(workCards.slice(caseStudyCards.length)).toEqual(openSourceCards)
+    expect(workCards.every((card) => !("tier" in card))).toBe(true)
+  })
+
+  it("derives group categories from authoritative project data", () => {
+    for (const card of workCards) {
+      const study = getCaseStudy(card.id)
+
+      if (study) {
+        expect(card.category).toBe(study.category)
+      } else {
+        const project = OPEN_SOURCE_PROJECTS.find(
+          (entry) => entry.id === card.id,
+        )
+        expect(card.category).toBe(
+          project?.category === "community"
+            ? "Community project"
+            : "Independent project",
+        )
+      }
+    }
   })
 
   it("every card maps to an existing manifest cover", () => {
@@ -98,7 +114,7 @@ describe("work-cards gallery contract", () => {
     }
   })
 
-  it("gives every gallery card role and stack metadata", () => {
+  it("gives every ledger row role and stack metadata", () => {
     for (const card of workCards) {
       expect(card.meta.role.length).toBeGreaterThan(10)
       expect(card.meta.stack.length).toBeGreaterThan(10)
@@ -154,7 +170,7 @@ describe("work-cards gallery contract", () => {
       const repoLink = project?.links.find((link) => link.kind === "repo")
       expect(repoLink).toBeDefined()
       expect(card.actions[0]).toEqual({
-        label: "Source on GitHub",
+        label: "View repository",
         href: repoLink?.href,
         external: true,
       })
@@ -186,10 +202,11 @@ describe("work-cards gallery contract", () => {
     }
   })
 
-  it("keeps visible card copy free of en and em dashes", () => {
+  it("keeps visible ledger copy free of en and em dashes", () => {
     const copy = workCards
       .flatMap((card) => [
         card.title,
+        card.category,
         card.status.label,
         card.deck,
         card.meta.role,

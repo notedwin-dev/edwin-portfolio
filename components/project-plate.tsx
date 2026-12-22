@@ -14,8 +14,9 @@ export interface ProjectPlateProps {
 }
 
 /**
- * Gallery plate for work cards: a tonal matte around a 16:10 image with the
- * caption directly below. No shadows, no gradients; captions stay truthful.
+ * Ledger plate for work rows: a tonal matte around a 16:10 image with the
+ * full caption and credit directly below. No shadows, no gradients, no
+ * truncation.
  */
 export function ProjectPlate({
   asset,
@@ -45,7 +46,7 @@ export function ProjectPlate({
             fill
             sizes={sizes}
             priority={priority}
-            className="work-card-media h-full w-full object-cover"
+            className="work-row-media h-full w-full object-cover"
             style={
               asset.position ? { objectPosition: asset.position } : undefined
             }
@@ -55,8 +56,8 @@ export function ProjectPlate({
       {caption || credit ? (
         <figcaption
           className={cn(
-            "min-h-[2.25rem] break-words text-xs leading-[1.5] md:min-h-[7.875rem] lg:min-h-[5.625rem] min-[1230px]:min-h-[4.5rem]",
-            isInk ? "text-white/55" : "text-muted",
+            "break-words text-xs leading-[1.5]",
+            isInk ? "text-white/60" : "text-muted",
           )}
         >
           {caption}
