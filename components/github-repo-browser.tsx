@@ -51,13 +51,13 @@ const UNEXPECTED_RESPONSE_MESSAGE =
   "GitHub returned an unexpected response. Please try again.";
 
 const actionButtonClasses =
-  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-4 text-sm font-medium text-ink transition-colors hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-surface";
+  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-control border border-line bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-ink/25 hover:bg-stone/50 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:border-line aria-disabled:hover:bg-surface";
 
 const profileLinkClasses =
-  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-medium text-ink underline decoration-ink/50 decoration-2 underline-offset-4 transition-colors hover:decoration-accent";
+  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-control px-2 text-sm font-medium text-ink transition-colors hover:text-accent";
 
 const cardLinkClasses =
-  "inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-medium underline decoration-ink/50 decoration-2 underline-offset-4 transition-colors hover:decoration-accent";
+  "inline-flex min-h-11 items-center gap-1.5 rounded-control text-sm font-medium transition-colors hover:text-accent";
 
 function formatCountLabel(count: number, singular: string) {
   return `${count} ${count === 1 ? singular : `${singular}s`}`;
@@ -262,7 +262,7 @@ export function GitHubRepoBrowser() {
       <div
         role="status"
         aria-live="polite"
-        className="flex items-center gap-3 rounded-xl border border-line bg-surface p-6 text-sm text-muted"
+        className="flex items-center gap-3 rounded-plate border border-line bg-surface p-6 text-sm text-muted"
       >
         <span
           className="h-4 w-4 animate-spin rounded-full border-2 border-line border-b-accent"
@@ -277,7 +277,7 @@ export function GitHubRepoBrowser() {
     return (
       <div
         role="alert"
-        className="rounded-xl border border-danger/30 bg-surface p-6"
+        className="rounded-plate border border-danger/30 bg-surface p-6"
       >
         <p className="text-sm font-medium text-danger">
           {error.rateLimited
@@ -315,7 +315,7 @@ export function GitHubRepoBrowser() {
       {error && (
         <div
           role="alert"
-          className="mb-5 flex flex-col gap-3 rounded-xl border border-danger/30 bg-surface p-4 sm:flex-row sm:items-center sm:justify-between"
+          className="mb-5 flex flex-col gap-3 rounded-plate border border-danger/30 bg-surface p-4 sm:flex-row sm:items-center sm:justify-between"
         >
           <div className="min-w-0">
             <p className="text-sm font-medium text-danger">
@@ -338,7 +338,7 @@ export function GitHubRepoBrowser() {
       )}
 
       {repos.length === 0 ? (
-        <div className="rounded-xl border border-line bg-surface p-6">
+        <div className="rounded-plate border border-line bg-surface p-6">
           <p className="text-sm text-muted">
             No public repositories to show here right now.
           </p>

@@ -173,18 +173,15 @@ export function SiteHeader() {
   return (
     <>
       <header className="sticky top-0 z-50 border-b border-line bg-canvas">
-        <div className="site-container flex h-16 items-center justify-between gap-4">
+        <div className="site-container flex h-16 items-center justify-between gap-4 md:h-[72px]">
           <Link
             href="/"
-            aria-label="Edwin Ng — home"
-            className="-ml-2 inline-flex min-h-11 min-w-0 items-center gap-2 rounded-lg px-2 text-[17px] font-semibold tracking-tight text-ink transition-colors hover:text-accent"
+            aria-label="Edwin Ng, home"
+            className="-ml-2 inline-flex min-h-11 items-center rounded-control px-2 font-display text-[22px] font-normal leading-none tracking-[-0.02em] text-ink transition-colors hover:text-accent"
           >
-            <span className="whitespace-nowrap">Edwin Ng</span>
-            <span
-              className="hidden text-[13px] font-medium tracking-normal text-muted sm:inline"
-              aria-hidden="true"
-            >
-              NotEdwin
+            Edwin Ng
+            <span aria-hidden="true" className="text-accent">
+              .
             </span>
           </Link>
 
@@ -199,10 +196,10 @@ export function SiteHeader() {
                   href={link.href}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "inline-flex min-h-11 items-center rounded-lg px-3 text-[15px] font-medium transition-colors",
+                    "inline-flex min-h-11 items-center rounded-control px-3 text-[14px] font-medium transition-colors",
                     isActive
                       ? "text-ink underline decoration-accent decoration-2 underline-offset-[6px]"
-                      : "text-muted underline decoration-muted/80 decoration-2 underline-offset-[6px] hover:text-ink hover:decoration-ink/50",
+                      : "text-muted hover:text-ink",
                   )}
                 >
                   {link.label}
@@ -213,7 +210,7 @@ export function SiteHeader() {
               href={RESUME_HREF}
               target="_blank"
               rel="noopener noreferrer"
-              className="ml-2 inline-flex min-h-11 items-center rounded-lg border border-line bg-surface px-3.5 text-[15px] font-medium text-ink transition-colors hover:border-ink/25 hover:bg-line/40"
+              className="ml-2 inline-flex min-h-11 items-center rounded-control border border-ink/20 px-4 text-[14px] font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
             >
               Résumé
               <span className="sr-only"> (PDF, opens in new tab)</span>
@@ -234,7 +231,7 @@ export function SiteHeader() {
                 setOpen(true)
               }
             }}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink transition-colors hover:bg-line/60 md:hidden"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-ink transition-colors hover:bg-stone md:hidden"
           >
             {open ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -248,7 +245,7 @@ export function SiteHeader() {
       {open ? (
         <>
           <div
-            className="fixed inset-0 z-30 bg-ink/20 md:hidden"
+            className="fixed inset-0 z-30 bg-ink/30 md:hidden"
             aria-hidden="true"
             onClick={() => closeMenu()}
           />
@@ -259,45 +256,59 @@ export function SiteHeader() {
             aria-modal="true"
             aria-label="Site menu"
             tabIndex={-1}
-            className="fixed inset-x-0 top-16 z-40 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-line bg-canvas outline-none md:hidden"
+            data-ink-section
+            className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto bg-ink text-white outline-none md:hidden"
           >
-            <div className="site-container py-4">
+            <div className="site-container flex min-h-full flex-col py-8">
               <nav aria-label="Mobile primary">
                 <ul className="flex flex-col">
-                  {NAV_LINKS.map((link) => {
+                  {NAV_LINKS.map((link, index) => {
                     const isActive =
                       link.href === "/projects" ? workActive : false
 
                     return (
-                      <li key={link.href}>
+                      <li
+                        key={link.href}
+                        className="border-b border-line-ink"
+                      >
                         <Link
                           href={link.href}
                           aria-current={isActive ? "page" : undefined}
                           onClick={() => closeMenu(false)}
                           className={cn(
-                            "flex min-h-12 items-center rounded-lg px-2 text-[17px] font-medium transition-colors",
+                            "flex min-h-16 items-center justify-between gap-4 rounded-control py-3 font-display text-[32px] font-normal leading-none tracking-[-0.02em] transition-colors",
                             isActive
-                              ? "text-ink underline decoration-accent decoration-2 underline-offset-[6px]"
-                              : "text-muted underline decoration-muted/80 decoration-2 underline-offset-4 hover:text-ink hover:decoration-ink/50",
+                              ? "text-accent-ink"
+                              : "text-white hover:text-accent-ink",
                           )}
                         >
-                          {link.label}
+                          <span>{link.label}</span>
+                          <span
+                            aria-hidden="true"
+                            className={cn(
+                              "font-sans text-[11px] font-medium uppercase tracking-[0.14em]",
+                              isActive ? "text-accent-ink/80" : "text-white/40",
+                            )}
+                          >
+                            0{index + 1}
+                          </span>
                         </Link>
                       </li>
                     )
                   })}
                 </ul>
               </nav>
-              <div className="mt-3 border-t border-line pt-3">
+              <div className="mt-8">
                 <a
                   href={RESUME_HREF}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => closeMenu()}
-                  className="flex min-h-12 items-center rounded-lg px-2 text-[17px] font-medium text-ink transition-colors hover:bg-line/50"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-control border border-white/25 px-5 text-[14px] font-medium text-white transition-colors hover:border-white hover:bg-white hover:text-ink"
                 >
                   Résumé
-                  <span className="sr-only"> (PDF, opens in new tab)</span>
+                  <span className="text-white/50">PDF</span>
+                  <span className="sr-only"> (opens in new tab)</span>
                 </a>
               </div>
             </div>

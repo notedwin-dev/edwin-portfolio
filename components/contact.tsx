@@ -10,9 +10,9 @@ import { getProfile } from "@/lib/site"
 const FIELD_FOCUS_TOP_OFFSET = 96
 
 const FIELD_CLASS =
-  "min-h-11 w-full scroll-mt-28 rounded-lg border border-line bg-surface px-3 py-2 text-[15px] text-ink placeholder:text-muted transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+  "min-h-11 w-full scroll-mt-28 rounded-control border border-line bg-surface px-3 py-2 text-[15px] text-ink placeholder:text-muted/70 transition-colors focus:border-accent disabled:cursor-not-allowed disabled:opacity-60"
 
-const LABEL_CLASS = "mb-1.5 block text-sm font-medium text-ink"
+const LABEL_CLASS = "mb-1.5 block text-[13px] font-medium text-ink"
 
 function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -83,43 +83,52 @@ export function Contact() {
       aria-labelledby="contact-heading"
       className="scroll-mt-24 bg-ink text-white"
     >
-      <div className="site-container grid grid-cols-1 gap-8 py-12 sm:py-16 lg:grid-cols-12 lg:gap-8">
+      <div className="site-container grid grid-cols-1 gap-10 py-20 sm:py-24 lg:grid-cols-12 lg:gap-8 lg:py-28">
         <div className="min-w-0 lg:col-span-5">
+          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/45">
+            05 / Contact
+          </p>
           <h2
             id="contact-heading"
-            className="text-3xl font-semibold tracking-tight sm:text-4xl"
+            className="mt-4 font-display text-[clamp(3.25rem,6vw,5.25rem)] font-normal leading-[0.95] tracking-[-0.03em] text-white"
           >
-            Get in touch
+            Let&apos;s talk
+            <span aria-hidden="true" className="text-accent-ink">
+              .
+            </span>
           </h2>
-          <p className="mt-4 max-w-md text-[17px] leading-relaxed text-white/75">
-            I&apos;m always interested in new opportunities and thoughtful
-            projects. Whether you need a full-stack developer or want to talk
-            through an idea, send a note.
+          <p className="mt-6 max-w-[40ch] text-[17px] leading-relaxed text-white/70">
+            I&apos;m open to freelance work, full-time roles and interesting
+            projects. Send me a note.
           </p>
 
-          <div className="mt-6 space-y-3">
+          <div className="mt-8 space-y-4">
             <div>
-              <p className="text-[13px] font-medium text-white/60">Email</p>
+              <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/45">
+                Email
+              </p>
               <a
                 href="mailto:hi@notedwin.dev"
-                className="mt-0.5 inline-flex min-h-11 items-center rounded-lg text-lg font-medium text-white underline decoration-white/70 decoration-2 underline-offset-4 transition-colors hover:decoration-white"
+                className="mt-1 inline-flex min-h-11 items-center rounded-control text-[22px] font-medium leading-tight text-white underline decoration-white/30 decoration-1 underline-offset-[6px] transition-colors hover:decoration-white"
               >
                 hi@notedwin.dev
               </a>
             </div>
             <div>
-              <p className="text-[13px] font-medium text-white/60">Location</p>
-              <p className="flex min-h-11 items-center gap-2 text-[15px] text-white/85">
+              <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/45">
+                Location
+              </p>
+              <p className="mt-1 flex min-h-11 items-center gap-2 text-[15px] text-white/80">
                 <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
                 Kuala Lumpur, Malaysia
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 pt-1">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
               <a
                 href={github.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-white/85 underline decoration-white/70 decoration-2 underline-offset-4 transition-colors hover:text-white hover:decoration-white"
+                className="inline-flex min-h-11 items-center rounded-control text-[14px] font-medium text-white/70 underline decoration-white/25 underline-offset-4 transition-colors hover:text-white hover:decoration-white"
               >
                 GitHub
                 <span className="sr-only"> (opens in new tab)</span>
@@ -128,7 +137,7 @@ export function Contact() {
                 href={linkedin.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center rounded-lg text-[15px] font-medium text-white/85 underline decoration-white/70 decoration-2 underline-offset-4 transition-colors hover:text-white hover:decoration-white"
+                className="inline-flex min-h-11 items-center rounded-control text-[14px] font-medium text-white/70 underline decoration-white/25 underline-offset-4 transition-colors hover:text-white hover:decoration-white"
               >
                 LinkedIn
                 <span className="sr-only"> (opens in new tab)</span>
@@ -138,23 +147,21 @@ export function Contact() {
         </div>
 
         <div className="min-w-0 lg:col-span-7">
-          <div className="rounded-xl border border-white/10 bg-surface p-4 text-ink sm:p-7 lg:p-8">
+          <div className="rounded-plate bg-canvas p-5 text-ink sm:p-7 lg:p-8">
             {!turnstileSiteKey ? (
               <div className="space-y-4" role="status">
-                <h3 className="text-lg font-semibold text-ink">
-                  Contact form temporarily unavailable
+                <h3 className="text-[20px] font-medium tracking-tight text-ink">
+                  The contact form isn&apos;t available right now
                 </h3>
                 <p className="text-sm leading-relaxed text-muted">
-                  The spam-verification widget isn&apos;t configured right now,
-                  so the form can&apos;t be submitted. Please send your message
-                  directly by email instead.
+                  You can email me directly instead.
                 </p>
                 <a
                   href="mailto:hi@notedwin.dev"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-ink px-5 text-sm font-medium text-white transition-colors hover:bg-accent"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-ink px-5 text-[14px] font-medium text-white transition-colors hover:bg-accent"
                 >
                   <Mail className="h-4 w-4" aria-hidden="true" />
-                  Email hi@notedwin.dev
+                  Email me
                 </a>
               </div>
             ) : (
@@ -164,17 +171,16 @@ export function Contact() {
                 className="space-y-4"
                 aria-busy={isPending}
               >
-                <h3 className="text-lg font-semibold text-ink">
+                <h3 className="text-[20px] font-medium tracking-tight text-ink">
                   Send a message
                 </h3>
                 <p
                   id="contact-intent-note"
-                  className="rounded-lg border border-line bg-canvas px-3 py-2 text-xs leading-relaxed text-muted sm:text-sm"
+                  className="rounded-control border border-line bg-surface px-3.5 py-2.5 text-xs leading-relaxed text-muted sm:text-[13px]"
                 >
-                  Use this form for project enquiries, hiring, collaborations,
-                  or a personal reply I&apos;ve invited. Cold sales pitches,
-                  marketing offers, and unrelated personal requests won&apos;t
-                  be answered.
+                  Use this form for project work, hiring, or collaboration. I
+                  won&apos;t reply to sales pitches, marketing offers or
+                  unrelated requests.
                 </p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
                   <div>
@@ -254,7 +260,7 @@ export function Contact() {
                   </p>
                 </div>
 
-                <div className="flex flex-col items-center gap-2">
+                <div className="flex flex-col items-center">
                   <Turnstile
                     ref={turnstileRef}
                     siteKey={turnstileSiteKey}
@@ -294,7 +300,7 @@ export function Contact() {
                   <p
                     role="status"
                     aria-live="polite"
-                    className={`text-center text-xs ${
+                    className={`mt-1 text-center text-xs ${
                       captchaMessage ? "text-danger" : "text-muted"
                     }`}
                   >
@@ -302,14 +308,14 @@ export function Contact() {
                       ? captchaMessage
                       : token
                         ? "Verification complete."
-                        : "Complete the verification check to enable sending."}
+                        : "Complete the verification to send."}
                   </p>
                   {captchaMessage && (
                     <button
                       type="button"
                       onClick={resetCaptcha}
                       disabled={isPending}
-                      className="inline-flex min-h-11 items-center justify-center rounded-lg border border-line px-4 text-sm font-medium text-ink transition-colors hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-60"
+                      className="mt-2 inline-flex min-h-11 items-center justify-center rounded-control border border-line bg-surface px-4 text-[13px] font-medium text-ink transition-colors hover:bg-stone/60 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       Retry verification
                     </button>
@@ -330,7 +336,7 @@ export function Contact() {
                   type="submit"
                   disabled={isPending || !token}
                   aria-describedby="contact-privacy-note"
-                  className="inline-flex min-h-11 w-full scroll-mt-28 items-center justify-center rounded-lg bg-accent px-5 text-[15px] font-medium text-white transition-colors hover:bg-accent/90 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex min-h-12 w-full scroll-mt-28 items-center justify-center rounded-control bg-ink px-5 text-[15px] font-medium text-white transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isPending ? (
                     "Sending your message…"
@@ -350,7 +356,7 @@ export function Contact() {
                     aria-live="polite"
                     className="text-center text-sm text-muted"
                   >
-                    Submitting your message securely. Please wait…
+                    Sending your message. Please wait…
                   </p>
                 )}
 

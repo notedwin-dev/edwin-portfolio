@@ -1,53 +1,77 @@
 import Image from "next/image"
 import Link from "next/link"
+import { ArrowRight } from "lucide-react"
 import { DEFAULT_OG_IMAGE } from "@/lib/site"
 
 export function Hero() {
   return (
-    <section id="home" aria-labelledby="hero-heading" className="border-b border-line">
-      <div className="site-container grid grid-cols-1 items-center gap-10 py-12 sm:py-14 md:grid-cols-12 md:gap-8 lg:py-24">
-        <div className="min-w-0 md:col-span-7">
-          <p className="text-sm font-medium text-muted">
-            Full-stack developer · Kuala Lumpur, Malaysia
+    <section id="home" aria-labelledby="hero-heading" className="bg-canvas">
+      <div className="site-container flex flex-col md:min-h-[520px]">
+        <div className="flex items-center justify-between gap-6 border-b border-line py-4 md:py-5">
+          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted">
+            Full-stack developer
           </p>
-          <h1
-            id="hero-heading"
-            className="mt-4 max-w-[19ch] text-balance text-4xl font-semibold leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-[3.5rem]"
-          >
-            Edwin Ng, known online as NotEdwin, builds full-stack web applications.
-          </h1>
-          <p className="mt-5 max-w-measure text-[17px] leading-relaxed text-muted">
-            Self-taught developer working across TypeScript, Next.js, Node.js
-            and Vue.js — from privacy-first side projects to production ERP and
-            fintech tooling.
+          <p className="hidden text-[11px] font-medium uppercase tracking-[0.14em] text-muted md:block">
+            Kuala Lumpur, Malaysia
           </p>
-          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <Link
-              href="#projects"
-              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-ink px-5 text-[15px] font-medium text-white transition-colors hover:bg-accent"
-            >
-              See selected work
-            </Link>
-            <Link
-              href="#contact"
-              className="inline-flex min-h-11 items-center rounded-lg px-1 text-[15px] font-medium text-ink underline decoration-ink/50 decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
-            >
-              Get in touch
-            </Link>
+          <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-control bg-stone ring-1 ring-ink/10 md:hidden">
+            <Image
+              src="/images/profile.jpg"
+              alt={DEFAULT_OG_IMAGE.alt}
+              fill
+              priority
+              sizes="64px"
+              className="h-full w-full object-cover object-[50%_22%]"
+            />
           </div>
         </div>
 
-        <div className="min-w-0 md:col-span-5 md:justify-self-end">
-          <div className="mx-auto w-full max-w-[240px] sm:max-w-[320px] md:mx-0 md:max-w-[320px] lg:max-w-[400px]">
-            <div className="relative aspect-square overflow-hidden rounded-xl border border-line bg-surface">
+        <h1
+          id="hero-heading"
+          className="mt-5 whitespace-nowrap font-display text-[clamp(4rem,18.5vw,11rem)] font-normal leading-[0.84] tracking-[-0.045em] text-ink md:mt-8"
+        >
+          Edwin Ng
+          <span aria-hidden="true" className="text-accent">
+            .
+          </span>
+        </h1>
+
+        <div className="mt-6 grid grid-cols-1 items-end gap-8 pb-8 sm:pb-10 md:mt-auto md:grid-cols-12 md:gap-x-8 md:pb-8 md:pt-6">
+          <div className="min-w-0 md:col-span-7">
+            <p className="max-w-[44ch] text-[17px] leading-[1.5] text-muted md:text-[21px]">
+              I&apos;m Edwin Ng (NotEdwin). I build full-stack web apps.
+              I&apos;m a self-taught developer working with TypeScript, Next.js,
+              Node.js and Vue.js.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Link
+                href="#projects"
+                className="inline-flex min-h-12 items-center justify-center rounded-control bg-ink px-6 text-[15px] font-medium text-white transition-colors hover:bg-accent"
+              >
+                See selected work
+              </Link>
+              <Link
+                href="#contact"
+                className="group inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-[15px] font-medium text-ink transition-colors hover:text-accent"
+              >
+                Get in touch
+                <ArrowRight
+                  className="h-4 w-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-[3px]"
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>
+          </div>
+
+          <div className="hidden min-w-0 md:col-span-4 md:col-start-9 md:block md:justify-self-end">
+            <div className="relative h-60 w-48 overflow-hidden rounded-control bg-stone ring-1 ring-ink/10">
               <Image
                 src="/images/profile.jpg"
                 alt={DEFAULT_OG_IMAGE.alt}
-                width={800}
-                height={800}
+                fill
                 priority
-                sizes="(min-width: 1024px) 400px, (min-width: 768px) min(320px, calc((100vw - 96px) * 0.42)), (min-width: 640px) 320px, 240px"
-                className="h-full w-full object-cover"
+                sizes="192px"
+                className="h-full w-full object-cover object-[50%_22%]"
               />
             </div>
           </div>
