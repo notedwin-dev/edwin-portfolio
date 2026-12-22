@@ -293,7 +293,7 @@ export function SiteHeader() {
                   href={RESUME_HREF}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => closeMenu(false)}
+                  onClick={() => closeMenu()}
                   className="flex min-h-12 items-center rounded-lg px-2 text-[17px] font-medium text-ink transition-colors hover:bg-line/50"
                 >
                   Résumé

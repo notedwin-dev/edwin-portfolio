@@ -376,7 +376,7 @@ export function GitHubRepoBrowser() {
                 <article className="grid grid-cols-1 gap-x-8 gap-y-2 py-5 md:grid-cols-12 md:items-start">
                   <div className="min-w-0 md:col-span-8">
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <h3 className="break-words text-base font-semibold text-ink">
+                      <h3 className="min-w-0 break-words text-base font-semibold text-ink">
                         {repo.name}
                       </h3>
                       {repo.archived && (
