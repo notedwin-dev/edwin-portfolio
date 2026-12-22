@@ -514,6 +514,45 @@ describe("case study content", () => {
       kind: "fallback",
       id: "layers",
     })
+
+    const expectedTechIcons: Array<[string, ReturnType<typeof getTechIcon>]> = [
+      ["React", { kind: "brand", id: "react" }],
+      ["Vite", { kind: "brand", id: "vite" }],
+      ["TypeScript", { kind: "brand", id: "typescript" }],
+      ["Tailwind CSS", { kind: "brand", id: "tailwindcss" }],
+      ["Google Sheets API", { kind: "brand", id: "googlesheets" }],
+      ["Google Drive API", { kind: "brand", id: "googledrive" }],
+      ["Google OAuth", { kind: "brand", id: "google" }],
+      ["Express", { kind: "brand", id: "express" }],
+      ["Gemini", { kind: "brand", id: "googlegemini" }],
+      ["Chart.js", { kind: "brand", id: "chartdotjs" }],
+      ["React Router", { kind: "brand", id: "reactrouter" }],
+      ["Web Crypto", { kind: "fallback", id: "lock" }],
+      ["WebAuthn", { kind: "fallback", id: "key-round" }],
+      ["PWA", { kind: "fallback", id: "smartphone" }],
+      ["Vitest", { kind: "brand", id: "vitest" }],
+      ["Node.js", { kind: "brand", id: "nodedotjs" }],
+      ["Discord.js", { kind: "brand", id: "discorddotjs" }],
+      ["JavaScript", { kind: "brand", id: "javascript" }],
+      ["Gemini API", { kind: "brand", id: "googlegemini" }],
+      ["Lovense API", { kind: "fallback", id: "usb" }],
+      ["Vue.js", { kind: "brand", id: "vuedotjs" }],
+      ["Bootstrap", { kind: "brand", id: "bootstrap" }],
+      ["Prisma ORM", { kind: "brand", id: "prisma" }],
+      ["PostgreSQL", { kind: "brand", id: "postgresql" }],
+      ["Redis", { kind: "brand", id: "redis" }],
+      ["Docker", { kind: "brand", id: "docker" }],
+      ["AWS Lightsail", { kind: "brand", id: "amazonaws" }],
+      ["AWS S3", { kind: "brand", id: "amazons3" }],
+      ["Git", { kind: "brand", id: "git" }],
+      ["Auth.js v5", { kind: "fallback", id: "shield-check" }],
+      ["Argon2id", { kind: "fallback", id: "hash" }],
+      ["WebRTC", { kind: "fallback", id: "radio" }],
+      ["Vercel", { kind: "brand", id: "vercel" }],
+    ]
+    for (const [technology, expected] of expectedTechIcons) {
+      expect(getTechIcon(technology)).toEqual(expected)
+    }
   })
 
   it("resolves studies and canonical URLs via helpers", () => {
