@@ -10,6 +10,7 @@ import {
   Mail,
 } from "lucide-react";
 import { ArchitectureFlowDiagram } from "@/components/architecture-flow";
+import { ContentDemo } from "@/components/content-demo";
 import { InlineText } from "@/components/inline-text";
 import { CaseStudyBackToTop } from "@/components/case-study-back-to-top";
 import { CaseStudyMobileContents } from "@/components/case-study-mobile-contents";
@@ -21,6 +22,7 @@ import { ProjectMedia } from "@/components/project-media";
 import { ProjectVideo } from "@/components/project-video";
 import { TechStackList } from "@/components/tech-stack";
 import { VisualSteps } from "@/components/visual-steps";
+import { VisualContributions } from "@/components/visual-contributions";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { cn } from "@/lib/utils";
@@ -161,7 +163,13 @@ function BulletList({
   );
 }
 
-function SectionBody({ section }: { section: ContentSection }) {
+function SectionBody({
+  section,
+  studySlug,
+}: {
+  section: ContentSection;
+  studySlug: string;
+}) {
   return (
     <>
       {section.paragraphs && section.paragraphs.length > 0 && (
@@ -201,6 +209,9 @@ function SectionBody({ section }: { section: ContentSection }) {
                 {item.title}
               </h3>
               <p className={cn("mt-2", BODY_TEXT_CLASS)}>{item.body}</p>
+              {item.demo && (
+                <ContentDemo studySlug={studySlug} demo={item.demo} />
+              )}
             </div>
           ))}
         </div>
@@ -218,9 +229,11 @@ function SectionBody({ section }: { section: ContentSection }) {
 function ContentBlock({
   section,
   studyName,
+  studySlug,
 }: {
   section: ContentSection;
   studyName: string;
+  studySlug: string;
 }) {
   return (
     <section
@@ -238,7 +251,7 @@ function ContentBlock({
           studyName={studyName}
         />
       )}
-      <SectionBody section={section} />
+      <SectionBody section={section} studySlug={studySlug} />
     </section>
   );
 }
@@ -475,7 +488,10 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                     >
                       {study.overview.heading}
                     </h2>
-                    <SectionBody section={study.overview} />
+                    <SectionBody
+                      section={study.overview}
+                      studySlug={study.slug}
+                    />
                   </section>
 
                   {hasGalleryMedia && (
@@ -676,32 +692,38 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                         {study.contributions.intro}
                       </p>
                     )}
-                    <div className="border-y border-line">
-                      {study.contributions.groups.map((group, index) => (
-                        <div
-                          key={group.label}
-                          className="grid grid-cols-1 gap-4 border-b border-line py-7 last:border-b-0 sm:grid-cols-12 sm:gap-x-6 sm:py-8 lg:gap-x-8"
-                        >
-                          <div className="min-w-0 sm:col-span-4">
-                            <h3 className="flex items-baseline gap-2.5 text-[13px] font-semibold uppercase leading-snug tracking-[0.12em] text-muted sm:text-[14px]">
-                              <span
-                                className="shrink-0 tabular-nums text-accent"
-                                aria-hidden="true"
-                              >
-                                {String(index + 1).padStart(2, "0")}
-                              </span>
-                              <span>{group.label}</span>
-                            </h3>
-                          </div>
-                          <div className="min-w-0 sm:col-span-8">
-                            <BulletList
-                              items={group.items}
-                              textClassName="text-[16px] leading-[1.7] text-ink/80 sm:text-[17px]"
-                            />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+                    {study.contributions.visuals ? (
+                      <VisualContributions contributions={study.contributions} />
+                    ) : (
+                      <div className="border-y border-line">
+                        {(study.contributions.groups ?? []).map(
+                          (group, index) => (
+                            <div
+                              key={group.label}
+                              className="grid grid-cols-1 gap-4 border-b border-line py-7 last:border-b-0 sm:grid-cols-12 sm:gap-x-6 sm:py-8 lg:gap-x-8"
+                            >
+                              <div className="min-w-0 sm:col-span-4">
+                                <h3 className="flex items-baseline gap-2.5 text-[13px] font-semibold uppercase leading-snug tracking-[0.12em] text-muted sm:text-[14px]">
+                                  <span
+                                    className="shrink-0 tabular-nums text-accent"
+                                    aria-hidden="true"
+                                  >
+                                    {String(index + 1).padStart(2, "0")}
+                                  </span>
+                                  <span>{group.label}</span>
+                                </h3>
+                              </div>
+                              <div className="min-w-0 sm:col-span-8">
+                                <BulletList
+                                  items={group.items}
+                                  textClassName="text-[16px] leading-[1.7] text-ink/80 sm:text-[17px]"
+                                />
+                              </div>
+                            </div>
+                          ),
+                        )}
+                      </div>
+                    )}
                   </section>
 
                   <section
@@ -726,6 +748,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                       key={section.id}
                       section={section}
                       studyName={study.name}
+                      studySlug={study.slug}
                     />
                   ))}
 
