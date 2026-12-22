@@ -47,11 +47,11 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
   zenfinance: {
     cover: {
       src: "/images/projects/zenfinance/cover.webp",
-      width: 1600,
-      height: 1000,
-      alt: "ZenFinance personal finance dashboard showing its local offline empty state.",
+      width: 1440,
+      height: 900,
+      alt: "ZenFinance dashboard in local-only mode with a welcome header, a total balance of RM 0.00, an empty My Assets area, and Local Only Mode and Privacy Mode controls in the sidebar.",
       caption:
-        "ZenFinance — local-first dashboard in its initial offline state with no accounts connected.",
+        "ZenFinance dashboard in local-only mode with empty demo data (finance.notedwin.dev), December 2026.",
       kind: "screenshot",
       fit: "cover",
       position: "top",
@@ -59,10 +59,11 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
     gallery: [
       {
         src: "/images/projects/zenfinance/gallery-landing.webp",
-        width: 1600,
-        height: 1000,
-        alt: "ZenFinance public landing page introducing the privacy-first personal finance tracker.",
-        caption: "ZenFinance public landing page.",
+        width: 1440,
+        height: 900,
+        alt: "ZenFinance public landing hero with the headline 'Your Finance. Your Data. Your Sovereignty.', a Start Tracking Free button, and a purple geometric network illustration on a black background.",
+        caption:
+          "ZenFinance public landing page (finance.notedwin.dev), December 2026.",
         kind: "screenshot",
         fit: "cover",
         position: "top",
@@ -72,14 +73,26 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
   aimis: {
     cover: {
       src: "/images/projects/aimis/cover.webp",
-      width: 1600,
-      height: 1000,
-      alt: "AIMIS public landing page introducing the AI mock interview simulator.",
-      caption: "AIMIS public landing page.",
+      width: 1440,
+      height: 900,
+      alt: "AIMIS public landing page with a centered card reading 'The green room for your next interview.' beside an illustration of a robot at a laptop.",
+      caption: "AIMIS public landing page (aimis.notedwin.dev), December 2026.",
       kind: "screenshot",
       fit: "cover",
       position: "top",
     },
+    gallery: [
+      {
+        src: "/images/projects/aimis/gallery-illustration.webp",
+        width: 1600,
+        height: 1000,
+        alt: "Official AIMIS illustration of a white-and-orange robot behind a laptop, surrounded by floating CSS, PHP, HTML, and JS badges on an off-white background.",
+        caption: "Official AIMIS illustration from the public repository.",
+        kind: "illustration",
+        fit: "cover",
+        position: "center",
+      },
+    ],
   },
   "sudu-ai": {
     cover: {
@@ -121,22 +134,22 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
       src: "/images/projects/miss-valentina/cover.webp",
       width: 1600,
       height: 1000,
-      alt: "Legacy Miss Valentina project card for the retired Discord bot, marked archived and offline.",
+      alt: "Neutral dark navy GitBook documentation card with a grid background, the project name 'Miss Valentina', and the word 'Welcome'.",
       caption:
-        "Legacy Miss Valentina project card. The Discord bot is archived and offline, and its source is private.",
+        "Legacy Miss Valentina GitBook documentation card. Archived, offline project; not a live app screen.",
       kind: "legacy",
-      fit: "contain",
+      fit: "cover",
       position: "center",
     },
   },
   devoverflow: {
     cover: {
       src: "/images/projects/devoverflow/cover.webp",
-      width: 1600,
-      height: 1000,
-      alt: "DevOverflow question-and-answer interface from the archived project repository.",
+      width: 1440,
+      height: 900,
+      alt: "DevOverflow Tags page in light mode with a navigation sidebar, an All Tags heading above search and filter controls, and a right sidebar listing Top Questions and Popular Tags.",
       caption:
-        "DevOverflow interface from the archived public repository. The hosted demo is unavailable.",
+        "DevOverflow Tags page from the archived hosted demo, December 2026. Seeded demo data uses placeholder entries.",
       kind: "screenshot",
       fit: "cover",
       position: "top",
@@ -147,9 +160,9 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
       src: "/images/projects/apspace/cover.webp",
       width: 1600,
       height: 1000,
-      alt: "ApSpace Discord Bot project preview from the public repository README.",
+      alt: "Discord embed from the ApSpace bot replying to /timetable empty-rooms with an empty rooms list grouped by block and floor, centered on a dark background.",
       caption:
-        "ApSpace Discord Bot preview from the public repository README. There is no hosted demo.",
+        "ApSpace Discord bot answering /timetable empty-rooms (public README screenshot, June 2025 timetable data).",
       kind: "screenshot",
       fit: "cover",
       position: "top",

@@ -40,7 +40,9 @@ export function ProjectMedia({
   if (!asset) return null
 
   const isContain = asset.fit === "contain"
-  const hasCaption = showCaption && Boolean(asset.caption || asset.credit)
+  const caption = asset.caption.trim()
+  const credit = asset.credit?.trim()
+  const hasCaption = showCaption && Boolean(caption || credit)
 
   return (
     <figure className={cn("m-0 flex min-w-0 flex-col gap-3", className)}>
@@ -80,8 +82,13 @@ export function ProjectMedia({
             captionClassName,
           )}
         >
-          {asset.caption}
-          {asset.credit ? <span> · {asset.credit}</span> : null}
+          {caption}
+          {credit ? (
+            <span>
+              {caption ? " · " : null}
+              {credit}
+            </span>
+          ) : null}
         </figcaption>
       ) : null}
     </figure>
