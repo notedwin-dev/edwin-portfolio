@@ -35,11 +35,11 @@ const PRACTICES = [
 const STORY_MILESTONES = [
   {
     phase: "2021",
-    body: "My coding journey began in August 2021 when I discovered Discord bot development through Autocode.com. What started as curiosity about building Discord bots quickly evolved into a passion for full-stack development.",
+    body: "My coding journey began in August 2021 when I discovered Discord bot development through Autocode.com. Helping community members with their coding problems became a big part of learning JavaScript along the way, and that curiosity quickly grew into a passion for full-stack development.",
   },
   {
     phase: "Growth",
-    body: "Through self-learning and hands-on experience, I progressed from creating simple automation scripts to leading development teams and building complex ERP systems. My experience mentoring and supporting developers in the Autocode community taught me the importance of clean code, clear communication, and collaborative problem-solving.",
+    body: "Through self-learning and hands-on experience, I progressed from creating simple automation scripts to leading development teams and building complex ERP systems. Mentoring and supporting other developers taught me the importance of clean code, clear communication, and collaborative problem-solving.",
   },
   {
     phase: "Today",
