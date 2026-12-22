@@ -97,11 +97,10 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
   "sudu-ai": {
     cover: {
       src: "/images/projects/sudu-ai/cover.webp",
-      width: 1600,
-      height: 1000,
-      alt: "SuDu.AI dashboard interface from the web application.",
-      caption:
-        "SuDu.AI dashboard interface from professional product work. Source code is private.",
+      width: 1440,
+      height: 900,
+      alt: "SuDu.AI ERP dashboard showing a General Report overview, sidebar modules, and summary cards for products sold, products shipped, and orders processed.",
+      caption: "SuDu.AI ERP dashboard (General Report). Demo/template data.",
       kind: "screenshot",
       fit: "cover",
       position: "top",
@@ -109,20 +108,22 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
     gallery: [
       {
         src: "/images/projects/sudu-ai/gallery-form-page.webp",
-        width: 1600,
-        height: 1000,
-        alt: "SuDu.AI form page interface in the web application.",
-        caption: "SuDu.AI form page interface.",
+        width: 1440,
+        height: 900,
+        alt: "SuDu.AI New Job Order form with the standardized ERP layout, two-column fields, Production and Materials tabs, and Cancel and Save actions.",
+        caption:
+          "New Job Order form using the standardized ERP form layout.",
         kind: "screenshot",
         fit: "cover",
         position: "top",
       },
       {
         src: "/images/projects/sudu-ai/gallery-form-layout-create.webp",
-        width: 1600,
-        height: 1000,
-        alt: "SuDu.AI interface for creating a custom form layout.",
-        caption: "Creating a form layout in SuDu.AI.",
+        width: 1440,
+        height: 900,
+        alt: "SuDu.AI Add User create form with a title and status row, two-column fields, an empty User Roles table, and Cancel and Save actions.",
+        caption:
+          "Create form built with the reusable FormPageLayout component.",
         kind: "screenshot",
         fit: "cover",
         position: "top",
