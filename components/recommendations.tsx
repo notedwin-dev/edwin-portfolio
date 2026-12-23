@@ -1,7 +1,9 @@
-import Image from "next/image"
-import { ArrowUpRight } from "lucide-react"
+import {
+  RecommendationsCarousel,
+  type Recommendation,
+} from "@/components/recommendations-carousel"
 
-const RECOMMENDATIONS = [
+const RECOMMENDATIONS: Recommendation[] = [
   {
     name: "Mohamed Ashraf",
     title: "Technical Lead Manager",
@@ -59,62 +61,10 @@ export function Recommendations() {
           </h2>
         </div>
 
-        <div className="mt-8 grid min-w-0 grid-cols-1 gap-10 md:grid-cols-2 md:grid-rows-[auto_auto] md:gap-x-10 md:gap-y-0 lg:mt-10">
-          {RECOMMENDATIONS.map((recommendation) => (
-            <article
-              key={recommendation.name}
-              className="flex min-w-0 flex-col border-t border-ink/15 pt-6 md:row-span-2 md:grid md:grid-rows-subgrid"
-            >
-              <blockquote className="text-[18px] leading-[1.55] text-ink/90 lg:text-[19px]">
-                <p>&ldquo;{recommendation.content}&rdquo;</p>
-              </blockquote>
-
-              <div className="mt-6 flex items-start gap-3">
-                <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-control bg-surface ring-1 ring-ink/10">
-                  <Image
-                    src={recommendation.profileImage}
-                    alt=""
-                    width={44}
-                    height={44}
-                    sizes="44px"
-                    quality={85}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                <div className="min-w-0">
-                  <h3 className="text-[15px] font-medium leading-snug text-ink">
-                    {recommendation.name}
-                  </h3>
-                  <p className="text-[13px] leading-snug text-muted">
-                    {recommendation.title}
-                    {recommendation.company
-                      ? ` at ${recommendation.company}`
-                      : ""}
-                  </p>
-                  <p className="mt-1 text-[12px] leading-relaxed text-muted">
-                    {recommendation.relationship} · {recommendation.date}
-                  </p>
-                  <a
-                    href={recommendation.linkedinUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group mt-1 inline-flex min-h-11 items-center gap-1 rounded-control text-[13px] font-medium text-ink transition-colors hover:text-accent"
-                  >
-                    View LinkedIn profile
-                    <ArrowUpRight
-                      className="h-3.5 w-3.5 shrink-0 transition-transform motion-safe:group-hover:translate-x-[3px]"
-                      aria-hidden="true"
-                    />
-                    <span className="sr-only">
-                      {" "}
-                      for {recommendation.name} (opens in new tab)
-                    </span>
-                  </a>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
+        <RecommendationsCarousel
+          recommendations={RECOMMENDATIONS}
+          labelledBy="recommendations-heading"
+        />
       </div>
     </section>
   )
