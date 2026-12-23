@@ -29,7 +29,7 @@ export function isProjectMediaKey(value: string): value is ProjectMediaKey {
 export type ProjectMediaKind = "screenshot" | "legacy" | "illustration"
 
 export interface ProjectMediaAsset {
-  /** Root-relative public path, e.g. `/images/projects/aimis/cover.webp`. */
+  /** Root-relative public path, e.g. `/images/projects/aimis/cover-dashboard.webp`. */
   src: string
   width: number
   height: number
@@ -73,17 +73,39 @@ export interface ProjectMediaSet {
 export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
   zenfinance: {
     cover: {
-      src: "/images/projects/zenfinance/cover.webp",
+      src: "/images/projects/zenfinance/cover-live.webp",
       width: 1440,
       height: 900,
-      alt: "ZenFinance dashboard in local-only mode with a welcome header, a total balance of RM 0.00, an empty My Assets area, and Local Only Mode and Privacy Mode controls in the sidebar.",
+      alt: "ZenFinance dashboard in my live account showing account names, logos and type labels, with monetary numbers masked by solid black bars and the RM and MYR currency labels left visible. The sidebar shows Dashboard, Transactions, Goals & Pots, My Assets and Profile, with Privacy Mode off.",
       caption:
-        "ZenFinance dashboard in local-only mode with empty demo data (finance.notedwin.dev), December 2026.",
+        "ZenFinance dashboard in my live account with account names visible and monetary numbers masked with solid black bars (finance.notedwin.dev), December 2026.",
       kind: "screenshot",
       fit: "cover",
       position: "top",
     },
     gallery: [
+      {
+        src: "/images/projects/zenfinance/gallery-assets-live.webp",
+        width: 1440,
+        height: 900,
+        alt: "ZenFinance My Assets page with a grid of account cards showing logos, account names and type labels. Monetary numbers are masked with solid black bars while the RM currency labels, trend percentages, page heading and sidebar navigation remain visible.",
+        caption:
+          "ZenFinance My Assets page in my live account with account names visible and monetary numbers masked with solid black bars (finance.notedwin.dev), December 2026.",
+        kind: "screenshot",
+        fit: "cover",
+        position: "top",
+      },
+      {
+        src: "/images/projects/zenfinance/gallery-goals-live.webp",
+        width: 1440,
+        height: 900,
+        alt: "ZenFinance Limits and Goals page with the Financial Goals tab selected and two goal cards showing goal names, linked accounts and progress. Monetary numbers are masked with solid black bars while the MYR currency labels and progress percentages remain visible.",
+        caption:
+          "ZenFinance Financial Goals view in my live account with goal names visible and monetary numbers masked with solid black bars (finance.notedwin.dev), December 2026.",
+        kind: "screenshot",
+        fit: "cover",
+        position: "top",
+      },
       {
         src: "/images/projects/zenfinance/gallery-landing.webp",
         width: 1440,
@@ -99,62 +121,83 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
   },
   aimis: {
     cover: {
-      src: "/images/projects/aimis/cover.webp",
-      width: 1600,
-      height: 1000,
-      alt: "AIMIS public landing page on a dark green-tinted grid with the AIMIS mark above a large card reading 'The green room for your next interview.' with Sign in and Create account buttons, beside a robot-at-laptop illustration with CSS, PHP, HTML, and JS badges.",
-      caption:
-        "AIMIS public landing page (aimis.notedwin.dev), captured live December 2026 at a 1024x640 viewport. Pre-sign-in hero card with the site's robot illustration; the interview room requires an account.",
-      credit:
-        "Public landing page of Edwin Ng's AIMIS final-year project (aimis.notedwin.dev); AIMIS mark, copy, buttons, and robot illustration are the site's own assets.",
-      kind: "screenshot",
-      fit: "cover",
-      position: "top",
-    },
-    gallery: [
-      {
-        src: "/images/projects/aimis/gallery-illustration.webp",
-        width: 1600,
-        height: 1000,
-        alt: "Official AIMIS illustration of a white-and-orange robot behind a laptop, surrounded by floating CSS, PHP, HTML, and JS badges on an off-white background.",
-        caption: "Official AIMIS illustration from the public repository.",
-        kind: "illustration",
-        fit: "cover",
-        position: "center",
-      },
-    ],
-  },
-  "sudu-ai": {
-    cover: {
-      src: "/images/projects/sudu-ai/cover.webp",
+      src: "/images/projects/aimis/cover-dashboard.webp",
       width: 1440,
       height: 900,
-      alt: "SuDu.AI ERP dashboard in a local demo state showing the General Report overview, sidebar modules, a custom date range of 18 Dec 2024 to 18 Jan 2025, and summary cards for 41k products sold, 36k products shipped, and 3.7k orders processed.",
+      alt: "AIMIS app candidate dashboard in the Dev Candidate demo account showing completed and evaluated interview counts, an average score of 2.6 out of 5, recent scores and upcoming interviews.",
       caption:
-        "SuDu.AI ERP dashboard (General Report) from a sanitized local demo capture with December 2024 dates; demo/template data, not live customer data.",
+        "AIMIS app dashboard from the Dev Candidate demo account, captured in December 2026.",
       kind: "screenshot",
       fit: "cover",
       position: "top",
     },
     gallery: [
       {
-        src: "/images/projects/sudu-ai/gallery-form-page.webp",
+        src: "/images/projects/aimis/gallery-feedback.webp",
         width: 1440,
         height: 900,
-        alt: "SuDu.AI New Job Order form in a local demo state with the standardized ERP layout, Created Date and Start/End Date of 2024-12-18, two-column fields, Production and Materials tabs, and Cancel and Save actions.",
+        alt: "AIMIS app feedback report in the Dev Candidate demo account showing an overall score of 2.95 out of 5, strengths, areas to improve and feedback for each answer.",
         caption:
-          "New Job Order form using the standardized ERP form layout, from a sanitized local demo capture with December 2024 dates.",
+          "AIMIS app feedback report from the Dev Candidate demo account, captured in December 2026.",
         kind: "screenshot",
         fit: "cover",
         position: "top",
       },
       {
-        src: "/images/projects/sudu-ai/gallery-form-layout-create.webp",
+        src: "/images/projects/aimis/gallery-configuration.webp",
+        width: 1440,
+        height: 900,
+        alt: "AIMIS app AI provider configuration page in the Dev Candidate demo account showing the Google provider marked Validated, a saved model selection and a write-only key field.",
+        caption:
+          "AIMIS app provider configuration from the Dev Candidate demo account, captured in December 2026.",
+        kind: "screenshot",
+        fit: "cover",
+        position: "top",
+      },
+      {
+        src: "/images/projects/aimis/gallery-profile.webp",
+        width: 1440,
+        height: 900,
+        alt: "AIMIS app candidate profile page in the Dev Candidate demo account showing the profile visibility control, display name, headline and target role fields.",
+        caption:
+          "AIMIS app candidate profile from the Dev Candidate demo account, captured in December 2026.",
+        kind: "screenshot",
+        fit: "cover",
+        position: "top",
+      },
+    ],
+  },
+  "sudu-ai": {
+    cover: {
+      src: "/images/projects/sudu-ai/cover-general-report.webp",
+      width: 1440,
+      height: 900,
+      alt: "SuDu.AI ERP system dashboard in a local demo state showing the General Report overview, sidebar modules, a custom date range of 18 Dec 2024 to 18 Jan 2025, and summary cards for 41k products sold, 36k products shipped, and 3.7k orders processed.",
+      caption:
+        "SuDu.AI ERP system dashboard (General Report) from a sanitized local demo capture with December 2024 dates. This is demo/template data, not live customer data.",
+      kind: "screenshot",
+      fit: "cover",
+      position: "top",
+    },
+    gallery: [
+      {
+        src: "/images/projects/sudu-ai/gallery-form-page-2024.webp",
+        width: 1440,
+        height: 900,
+        alt: "SuDu.AI New Job Order form in a local demo state with the standardized ERP system layout, Created Date and Start/End Date of 2024-12-18, two-column fields, Production and Materials tabs, and Cancel and Save actions.",
+        caption:
+          "New Job Order form using the standardized ERP system form layout, from a sanitized local demo capture with December 2024 dates.",
+        kind: "screenshot",
+        fit: "cover",
+        position: "top",
+      },
+      {
+        src: "/images/projects/sudu-ai/gallery-form-layout-create-2024.webp",
         width: 1440,
         height: 900,
         alt: "SuDu.AI Add User create form in a local demo state with a title and status row, Created Date and Last Modified Date of 2024-12-18, two-column fields, an empty User Roles table, and Cancel and Save actions.",
         caption:
-          "Create form built with the reusable FormPageLayout component, from a sanitized local demo capture with December 2024 dates.",
+          "Create form using the reusable form layout, from a sanitized local demo capture with December 2024 dates.",
         kind: "screenshot",
         fit: "cover",
         position: "top",
@@ -168,7 +211,7 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
       height: 1168,
       durationSeconds: 4.633,
       type: "video/webm",
-      alt: "Early July 2024 SuDu.Ai sidebar prototype cycling expanded Procurement, Production, and Sales & Distribution sections, with the active header highlighted in teal.",
+      alt: "Early July 2024 SuDu.AI sidebar prototype showing expanded Procurement, Production, and Sales & Distribution sections in turn, with the active header highlighted in teal.",
       caption: "Early sidebar prototype · July 2024.",
     },
   },
@@ -179,7 +222,7 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
       height: 1000,
       alt: "Neutral dark navy GitBook documentation card with a grid background, the project name 'Miss Valentina', and the word 'Welcome'.",
       caption:
-        "Legacy Miss Valentina GitBook documentation card. Archived, offline project; not a live app screen.",
+        "Legacy Miss Valentina documentation card. The project is archived and offline, so this is not a live app screen.",
       kind: "legacy",
       fit: "cover",
       position: "center",
@@ -192,7 +235,7 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
       height: 900,
       alt: "DevOverflow Tags page in light mode with a navigation sidebar, an All Tags heading above search and filter controls, and a right sidebar listing Top Questions and Popular Tags.",
       caption:
-        "DevOverflow Tags page from the archived hosted demo, December 2026. Seeded demo data uses placeholder entries.",
+        "DevOverflow Tags page from the archived hosted demo, December 2026. The seeded demo data uses placeholder entries.",
       kind: "screenshot",
       fit: "cover",
       position: "top",
@@ -200,18 +243,33 @@ export const PROJECT_MEDIA: Record<ProjectMediaKey, ProjectMediaSet> = {
   },
   apspace: {
     cover: {
-      src: "/images/projects/apspace/cover.webp",
+      src: "/images/projects/apspace/cover-empty-rooms.webp",
       width: 1600,
       height: 1000,
       alt: "Discord message showing Edwin using the /timetable empty-rooms command and the ApSpace bot replying with 'Empty Rooms from 14:30 to 16:30 on Thu Jun 12 2025', 'Found 37 empty rooms available', and room lists grouped by block and floor, enlarged on a dark presentation card.",
       caption:
-        "ApSpace Discord bot answering /timetable empty-rooms (public repository README screenshot; June 2025 timetable data, not live availability). The authentic reply is cropped after the Block E room lists and enlarged 1.9x on a dark presentation canvas; remaining lists are outside the crop.",
+        "ApSpace Discord bot answering /timetable empty-rooms (public repository README screenshot; June 2025 timetable data, not live availability). The reply is cropped after the Block E room lists and enlarged 1.9x on a dark background.",
       credit:
         "Screenshot from the public ApSpace-Discord-Bot repository by Edwin Ng (notedwin-dev).",
       kind: "screenshot",
       fit: "cover",
       position: "top",
     },
+    gallery: [
+      {
+        src: "/images/projects/apspace/gallery-room-schedule.webp",
+        width: 1600,
+        height: 1000,
+        alt: "Discord message showing Edwin using the /timetable room command for Auditorium 2 and the ApSpace bot replying with 'Schedule for Room Auditorium 2 on Tue Jun 10 2025', listing four classes with module codes, names, times and dates, enlarged on a dark presentation card.",
+        caption:
+          "ApSpace Discord bot answering /timetable room for Auditorium 2 (public repository README screenshot; June 2025 timetable data, not live availability). The message is cropped and enlarged 2x on a dark background.",
+        credit:
+          "Screenshot from the public ApSpace-Discord-Bot repository by Edwin Ng (notedwin-dev).",
+        kind: "screenshot",
+        fit: "cover",
+        position: "center",
+      },
+    ],
   },
 }
 

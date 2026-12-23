@@ -392,7 +392,7 @@ describe("contact form security ordering", () => {
     )
 
     expect(result.success).toBe(false)
-    expect(result.message).toContain("appropriate enquiries")
+    expect(result.message).toContain("Use this form for project work")
     expect(fetchMock).not.toHaveBeenCalled()
     expect(mocks.resolveMxMock).not.toHaveBeenCalled()
     expect(mocks.sendMailMock).not.toHaveBeenCalled()

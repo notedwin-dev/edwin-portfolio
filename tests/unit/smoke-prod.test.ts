@@ -13,6 +13,7 @@ const ALL_URLS = [
   AIMIS_URL,
   `${BASE_URL}/projects/sudu-ai`,
   `${BASE_URL}/projects/miss-valentina`,
+  `${BASE_URL}/projects/apspace`,
 ]
 const PRE_RELEASE_URLS = ALL_URLS.filter((url) => url !== AIMIS_URL)
 

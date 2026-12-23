@@ -2,7 +2,7 @@
 // Read-only production smoke check for https://notedwin.dev.
 //
 // Checks status codes, canonical/Open Graph tags, JSON-LD, robots.txt, and
-// sitemap.xml for the home page, projects index, all four case studies, and
+// sitemap.xml for the home page, projects index, all five case studies, and
 // crawler endpoints. No dependencies, no secrets, never mutates anything.
 //
 // Usage:
@@ -24,6 +24,7 @@ const CASE_STUDY_ROUTES = [
   "/projects/aimis",
   "/projects/sudu-ai",
   "/projects/miss-valentina",
+  "/projects/apspace",
 ]
 const HTML_ROUTES = ["/", "/projects", ...CASE_STUDY_ROUTES]
 const REQUEST_TIMEOUT_MS = 15_000

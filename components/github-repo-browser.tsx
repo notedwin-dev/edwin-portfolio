@@ -5,21 +5,19 @@ import {
   Calendar,
   ChevronLeft,
   ChevronRight,
-  ExternalLink,
   GitFork,
   Github,
   Star,
 } from "lucide-react";
 import { GITHUB_PROFILE_URL } from "@/lib/case-studies";
-import { cn } from "@/lib/utils";
+import { cn, sanitizeDisplayText } from "@/lib/utils";
 
-interface GitHubRepo {
+export interface GitHubRepo {
   id: number;
   name: string;
   full_name: string;
   description: string | null;
   html_url: string;
-  homepage: string | null;
   language: string | null;
   stargazers_count: number;
   forks_count: number;
@@ -51,13 +49,13 @@ const UNEXPECTED_RESPONSE_MESSAGE =
   "GitHub returned an unexpected response. Please try again.";
 
 const actionButtonClasses =
-  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-4 text-sm font-medium text-ink transition-colors hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-surface";
+  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-control border border-line bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-ink/25 hover:bg-stone/50 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:border-line aria-disabled:hover:bg-surface";
 
 const profileLinkClasses =
-  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-medium text-ink underline decoration-ink/50 decoration-2 underline-offset-4 transition-colors hover:decoration-accent";
+  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-control px-2 text-sm font-medium text-ink transition-colors hover:text-accent";
 
 const cardLinkClasses =
-  "inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-medium underline decoration-ink/50 decoration-2 underline-offset-4 transition-colors hover:decoration-accent";
+  "inline-flex min-h-11 items-center gap-1.5 rounded-control text-sm font-medium transition-colors hover:text-accent";
 
 function formatCountLabel(count: number, singular: string) {
   return `${count} ${count === 1 ? singular : `${singular}s`}`;
@@ -73,18 +71,76 @@ function formatDate(dateString: string) {
   });
 }
 
-function getHomepageLink(homepage: string | null) {
-  if (!homepage) return null;
-  try {
-    const url = new URL(homepage);
-    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
-    return {
-      href: url.toString(),
-      label: url.hostname.replace(/^www\./, ""),
-    };
-  } catch {
-    return null;
-  }
+export function GitHubRepoRow({ repo }: { repo: GitHubRepo }) {
+  const topics = Array.isArray(repo.topics) ? repo.topics : [];
+
+  return (
+    <li>
+      <article className="grid grid-cols-1 gap-x-8 gap-y-2 py-5 md:grid-cols-12 md:items-start">
+        <div className="min-w-0 md:col-span-8">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h3 className="min-w-0 break-words text-base font-semibold text-ink">
+              {repo.name}
+            </h3>
+            {repo.archived && (
+              <span className="text-xs font-medium text-muted">Archived</span>
+            )}
+          </div>
+          <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
+            {sanitizeDisplayText(
+              repo.description || "No description provided.",
+            )}
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
+            {repo.language && (
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  className="h-1.5 w-1.5 rounded-full bg-muted/60"
+                  aria-hidden="true"
+                />
+                {repo.language}
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1">
+              <Calendar className="h-3 w-3" aria-hidden="true" />
+              Updated {formatDate(repo.updated_at)}
+            </span>
+            {repo.stargazers_count > 0 && (
+              <span className="inline-flex items-center gap-1">
+                <Star className="h-3 w-3" aria-hidden="true" />
+                {formatCountLabel(repo.stargazers_count, "star")}
+              </span>
+            )}
+            {repo.forks_count > 0 && (
+              <span className="inline-flex items-center gap-1">
+                <GitFork className="h-3 w-3" aria-hidden="true" />
+                {formatCountLabel(repo.forks_count, "fork")}
+              </span>
+            )}
+            {topics.slice(0, 2).map((topic) => (
+              <span key={topic}>{topic}</span>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 md:col-span-4 md:justify-end">
+          <a
+            href={repo.html_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(cardLinkClasses, "text-ink")}
+          >
+            <Github className="h-4 w-4 shrink-0" aria-hidden="true" />
+            View repository
+            <span className="sr-only">
+              {" "}
+              {repo.name} on GitHub (opens in new tab)
+            </span>
+          </a>
+        </div>
+      </article>
+    </li>
+  );
 }
 
 function isValidRepo(value: unknown): value is GitHubRepo {
@@ -262,7 +318,7 @@ export function GitHubRepoBrowser() {
       <div
         role="status"
         aria-live="polite"
-        className="flex items-center gap-3 rounded-xl border border-line bg-surface p-6 text-sm text-muted"
+        className="flex items-center gap-3 rounded-plate border border-line bg-surface p-6 text-sm text-muted"
       >
         <span
           className="h-4 w-4 animate-spin rounded-full border-2 border-line border-b-accent"
@@ -277,7 +333,7 @@ export function GitHubRepoBrowser() {
     return (
       <div
         role="alert"
-        className="rounded-xl border border-danger/30 bg-surface p-6"
+        className="rounded-plate border border-danger/30 bg-surface p-6"
       >
         <p className="text-sm font-medium text-danger">
           {error.rateLimited
@@ -315,7 +371,7 @@ export function GitHubRepoBrowser() {
       {error && (
         <div
           role="alert"
-          className="mb-5 flex flex-col gap-3 rounded-xl border border-danger/30 bg-surface p-4 sm:flex-row sm:items-center sm:justify-between"
+          className="mb-5 flex flex-col gap-3 rounded-plate border border-danger/30 bg-surface p-4 sm:flex-row sm:items-center sm:justify-between"
         >
           <div className="min-w-0">
             <p className="text-sm font-medium text-danger">
@@ -338,7 +394,7 @@ export function GitHubRepoBrowser() {
       )}
 
       {repos.length === 0 ? (
-        <div className="rounded-xl border border-line bg-surface p-6">
+        <div className="rounded-plate border border-line bg-surface p-6">
           <p className="text-sm text-muted">
             No public repositories to show here right now.
           </p>
@@ -368,98 +424,9 @@ export function GitHubRepoBrowser() {
           className="divide-y divide-line border-y border-line"
           aria-busy={pageLoading}
         >
-          {repos.map((repo) => {
-            const topics = Array.isArray(repo.topics) ? repo.topics : [];
-            const homepageLink = getHomepageLink(repo.homepage);
-            return (
-              <li key={repo.id}>
-                <article className="grid grid-cols-1 gap-x-8 gap-y-2 py-5 md:grid-cols-12 md:items-start">
-                  <div className="min-w-0 md:col-span-8">
-                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <h3 className="min-w-0 break-words text-base font-semibold text-ink">
-                        {repo.name}
-                      </h3>
-                      {repo.archived && (
-                        <span className="text-xs font-medium text-muted">
-                          Archived
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
-                      {repo.description || "No description provided."}
-                    </p>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
-                      {repo.language && (
-                        <span className="inline-flex items-center gap-1.5">
-                          <span
-                            className="h-1.5 w-1.5 rounded-full bg-muted/60"
-                            aria-hidden="true"
-                          />
-                          {repo.language}
-                        </span>
-                      )}
-                      <span className="inline-flex items-center gap-1">
-                        <Calendar className="h-3 w-3" aria-hidden="true" />
-                        Updated {formatDate(repo.updated_at)}
-                      </span>
-                      {repo.stargazers_count > 0 && (
-                        <span className="inline-flex items-center gap-1">
-                          <Star className="h-3 w-3" aria-hidden="true" />
-                          {formatCountLabel(repo.stargazers_count, "star")}
-                        </span>
-                      )}
-                      {repo.forks_count > 0 && (
-                        <span className="inline-flex items-center gap-1">
-                          <GitFork className="h-3 w-3" aria-hidden="true" />
-                          {formatCountLabel(repo.forks_count, "fork")}
-                        </span>
-                      )}
-                      {topics.slice(0, 2).map((topic) => (
-                        <span key={topic}>{topic}</span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 md:col-span-4 md:justify-end">
-                    <a
-                      href={repo.html_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={cn(cardLinkClasses, "text-ink")}
-                    >
-                      <Github className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      View repository
-                      <span className="sr-only">
-                        {" "}
-                        {repo.name} on GitHub (opens in new tab)
-                      </span>
-                    </a>
-                    {homepageLink && (
-                      <a
-                        href={homepageLink.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={cn(
-                          cardLinkClasses,
-                          "max-w-full min-w-0 text-muted hover:text-ink"
-                        )}
-                      >
-                        <ExternalLink
-                          className="h-4 w-4 shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span className="break-all">{homepageLink.label}</span>
-                        <span className="sr-only">
-                          {" "}
-                          project link for {repo.name} (opens in new tab)
-                        </span>
-                      </a>
-                    )}
-                  </div>
-                </article>
-              </li>
-            );
-          })}
+          {repos.map((repo) => (
+            <GitHubRepoRow key={repo.id} repo={repo} />
+          ))}
         </ul>
       )}
 

@@ -1,6 +1,6 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Schibsted_Grotesk } from "next/font/google"
+import { Fraunces, Schibsted_Grotesk } from "next/font/google"
 import "./globals.css"
 import {
   PERSON_ID,
@@ -15,6 +15,12 @@ const schibstedGrotesk = Schibsted_Grotesk({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-schibsted",
+})
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-fraunces",
 })
 
 export const metadata: Metadata = {
@@ -101,7 +107,10 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${schibstedGrotesk.variable} scroll-smooth`}>
+    <html
+      lang="en"
+      className={`${schibstedGrotesk.variable} ${fraunces.variable} scroll-smooth`}
+    >
       <body className="bg-canvas font-sans text-ink antialiased">
         <script
           type="application/ld+json"

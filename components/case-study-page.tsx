@@ -10,6 +10,8 @@ import {
   Mail,
 } from "lucide-react";
 import { ArchitectureFlowDiagram } from "@/components/architecture-flow";
+import { ContentDemo } from "@/components/content-demo";
+import { InlineText } from "@/components/inline-text";
 import { CaseStudyBackToTop } from "@/components/case-study-back-to-top";
 import { CaseStudyMobileContents } from "@/components/case-study-mobile-contents";
 import {
@@ -18,6 +20,9 @@ import {
 } from "@/components/case-study-toc";
 import { ProjectMedia } from "@/components/project-media";
 import { ProjectVideo } from "@/components/project-video";
+import { TechStackList } from "@/components/tech-stack";
+import { VisualSteps } from "@/components/visual-steps";
+import { VisualContributions } from "@/components/visual-contributions";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { cn } from "@/lib/utils";
@@ -149,14 +154,22 @@ function BulletList({
             className="mt-[0.72em] h-1 w-1 shrink-0 rounded-full bg-accent/80"
             aria-hidden="true"
           />
-          <span className={cn("min-w-0", textClassName)}>{item}</span>
+          <span className={cn("min-w-0", textClassName)}>
+            <InlineText text={item} />
+          </span>
         </li>
       ))}
     </ul>
   );
 }
 
-function SectionBody({ section }: { section: ContentSection }) {
+function SectionBody({
+  section,
+  studySlug,
+}: {
+  section: ContentSection;
+  studySlug: string;
+}) {
   return (
     <>
       {section.paragraphs && section.paragraphs.length > 0 && (
@@ -176,11 +189,13 @@ function SectionBody({ section }: { section: ContentSection }) {
           </p>
           {section.quote.attribution && (
             <footer className="mt-4 text-[14px] leading-relaxed text-muted">
-              — {section.quote.attribution}
+              {section.quote.attribution}
             </footer>
           )}
         </blockquote>
       )}
+
+      {section.steps && <VisualSteps flow={section.steps} />}
 
       {section.bullets && section.bullets.length > 0 && (
         <BulletList items={section.bullets} />
@@ -194,6 +209,9 @@ function SectionBody({ section }: { section: ContentSection }) {
                 {item.title}
               </h3>
               <p className={cn("mt-2", BODY_TEXT_CLASS)}>{item.body}</p>
+              {item.demo && (
+                <ContentDemo studySlug={studySlug} demo={item.demo} />
+              )}
             </div>
           ))}
         </div>
@@ -211,9 +229,11 @@ function SectionBody({ section }: { section: ContentSection }) {
 function ContentBlock({
   section,
   studyName,
+  studySlug,
 }: {
   section: ContentSection;
   studyName: string;
+  studySlug: string;
 }) {
   return (
     <section
@@ -231,7 +251,7 @@ function ContentBlock({
           studyName={studyName}
         />
       )}
-      <SectionBody section={section} />
+      <SectionBody section={section} studySlug={studySlug} />
     </section>
   );
 }
@@ -245,23 +265,23 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
   const tocItems: CaseStudyTocItem[] = [
     { id: study.overview.id, label: study.overview.heading },
     ...(hasGalleryMedia
-      ? [{ id: "gallery", label: "Product imagery" }]
+      ? [{ id: "gallery", label: "Screenshots and prototype" }]
       : []),
     ...(study.metrics
-      ? [{ id: "outcomes-snapshot", label: "Outcome snapshot" }]
+      ? [{ id: "outcomes-snapshot", label: "Results" }]
       : []),
     ...(study.timeline
       ? [{ id: "timeline", label: study.timeline.heading }]
       : []),
-    { id: "contributions", label: "Contributions & context" },
-    { id: "stack", label: "Technology stack" },
+    { id: "contributions", label: study.contributions.heading },
+    { id: "stack", label: "Tech stack" },
     ...study.sections.map((section) => ({
       id: section.id,
       label: section.heading,
     })),
     { id: study.status.id, label: "Current status" },
-    { id: "links", label: "Links & related work" },
-    { id: "sources", label: "Sources & disclosure" },
+    { id: "links", label: "Links and related work" },
+    { id: "sources", label: "Sources and notes" },
   ];
 
   const relatedStudies = study.related
@@ -374,7 +394,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                       className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-[15px] font-medium text-muted underline decoration-muted/80 decoration-2 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent sm:justify-start"
                     >
                       <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      Contact Edwin about this work
+                      Email me about this work
                     </Link>
                   </div>
                 </div>
@@ -468,7 +488,10 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                     >
                       {study.overview.heading}
                     </h2>
-                    <SectionBody section={study.overview} />
+                    <SectionBody
+                      section={study.overview}
+                      studySlug={study.slug}
+                    />
                   </section>
 
                   {hasGalleryMedia && (
@@ -482,40 +505,52 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                       )}
                     >
                       <h2 id="gallery-heading" className={H2_CLASS}>
-                        Product imagery
+                        Screenshots and prototype
                       </h2>
                       {gallery.length === 1 ? (
                         <ProjectMedia
                           asset={gallery[0]}
                           aspectRatio="16 / 10"
-                          sizes="(min-width: 1320px) 680px, (min-width: 1024px) 56vw, (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)"
+                          sizes="(min-width: 1320px) 686px, (min-width: 1024px) 598px, (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)"
                         />
                       ) : gallery.length > 1 ? (
-                        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-6">
-                          {gallery.map((asset, index) => (
-                            <ProjectMedia
-                              key={asset.src}
-                              asset={asset}
-                              aspectRatio="16 / 10"
-                              sizes={
-                                index === 0
-                                  ? "(min-width: 1024px) 420px, (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)"
-                                  : "(min-width: 1024px) 300px, (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)"
-                              }
-                              className={cn(
-                                "min-w-0",
-                                index === 0
-                                  ? "lg:col-span-7"
-                                  : "lg:col-span-5 lg:mt-12",
-                              )}
-                            />
-                          ))}
+                        <div
+                          className={cn(
+                            "grid grid-cols-1 gap-8 sm:gap-6",
+                            gallery.length === 3
+                              ? "sm:grid-cols-3"
+                              : "sm:grid-cols-2",
+                          )}
+                        >
+                          {gallery.map((asset, index) => {
+                            const spansTrailingRow =
+                              gallery.length >= 5 &&
+                              gallery.length % 2 === 1 &&
+                              index === gallery.length - 1;
+                            const sizes = spansTrailingRow
+                              ? "(min-width: 1320px) 686px, (min-width: 1024px) 598px, (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)"
+                              : gallery.length === 3
+                                ? "(min-width: 1320px) 213px, (min-width: 1024px) 185px, (min-width: 640px) calc((100vw - 112px) / 3), calc(100vw - 40px)"
+                                : "(min-width: 1320px) 331px, (min-width: 1024px) 287px, (min-width: 640px) calc((100vw - 88px) / 2), calc(100vw - 40px)";
+                            return (
+                              <ProjectMedia
+                                key={asset.src}
+                                asset={asset}
+                                aspectRatio="16 / 10"
+                                sizes={sizes}
+                                className={cn(
+                                  "h-full min-w-0",
+                                  spansTrailingRow && "sm:col-span-2",
+                                )}
+                              />
+                            );
+                          })}
                         </div>
                       ) : null}
                       {video && (
                         <div
                           className={cn(
-                            "grid grid-cols-1 gap-8 sm:grid-cols-[minmax(0,220px)_minmax(0,1fr)] sm:gap-8 lg:grid-cols-[minmax(0,260px)_minmax(0,1fr)]",
+                            "grid grid-cols-1 gap-8 sm:grid-cols-[minmax(0,220px)_minmax(0,1fr)] sm:items-center sm:gap-8 lg:grid-cols-[minmax(0,240px)_minmax(0,1fr)]",
                             gallery.length > 0 &&
                               "border-t border-line pt-8 sm:pt-10",
                           )}
@@ -523,16 +558,15 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                           <div className="mx-auto w-full max-w-[260px] sm:mx-0 sm:max-w-none">
                             <ProjectVideo video={video} />
                           </div>
-                          <div className="min-w-0">
+                          <div className="min-w-0 sm:max-w-[46ch]">
                             <h3 className="text-[19px] font-semibold leading-snug tracking-[-0.01em] text-ink sm:text-[20px]">
                               Early interface prototype
                             </h3>
                             <div className="mt-3 text-[16px] leading-[1.7] text-ink/80 sm:text-[17px]">
                               <p>
-                                A July 2024 prototype of the sidebar
-                                interaction: one accordion section expands at a
-                                time while the active header is highlighted in
-                                teal.
+                                A July 2024 prototype of the sidebar: one
+                                section opens at a time, and the active header
+                                is highlighted in teal.
                               </p>
                             </div>
                           </div>
@@ -555,7 +589,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                         id="outcomes-snapshot-heading"
                         className={H2_CLASS}
                       >
-                        Outcome snapshot
+                        Results
                       </h2>
                       <ul
                         className={cn(
@@ -658,26 +692,38 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                         {study.contributions.intro}
                       </p>
                     )}
-                    <div className="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-0">
-                      <div className="min-w-0 md:pr-8 lg:pr-10">
-                        <h3 className="text-[19px] font-semibold leading-snug tracking-[-0.01em] text-ink sm:text-[20px]">
-                          {study.contributions.individual.label}
-                        </h3>
-                        <BulletList
-                          items={study.contributions.individual.items}
-                          className="mt-4"
-                        />
+                    {study.contributions.visuals ? (
+                      <VisualContributions contributions={study.contributions} />
+                    ) : (
+                      <div className="border-y border-line">
+                        {(study.contributions.groups ?? []).map(
+                          (group, index) => (
+                            <div
+                              key={group.label}
+                              className="grid grid-cols-1 gap-4 border-b border-line py-7 last:border-b-0 sm:grid-cols-12 sm:gap-x-6 sm:py-8 lg:gap-x-8"
+                            >
+                              <div className="min-w-0 sm:col-span-4">
+                                <h3 className="flex items-baseline gap-2.5 text-[13px] font-semibold uppercase leading-snug tracking-[0.12em] text-muted sm:text-[14px]">
+                                  <span
+                                    className="shrink-0 tabular-nums text-accent"
+                                    aria-hidden="true"
+                                  >
+                                    {String(index + 1).padStart(2, "0")}
+                                  </span>
+                                  <span>{group.label}</span>
+                                </h3>
+                              </div>
+                              <div className="min-w-0 sm:col-span-8">
+                                <BulletList
+                                  items={group.items}
+                                  textClassName="text-[16px] leading-[1.7] text-ink/80 sm:text-[17px]"
+                                />
+                              </div>
+                            </div>
+                          ),
+                        )}
                       </div>
-                      <div className="min-w-0 border-t border-line pt-10 md:border-l md:border-t-0 md:pl-8 md:pt-0 lg:pl-10">
-                        <h3 className="text-[19px] font-semibold leading-snug tracking-[-0.01em] text-ink sm:text-[20px]">
-                          {study.contributions.team.label}
-                        </h3>
-                        <BulletList
-                          items={study.contributions.team.items}
-                          className="mt-4"
-                        />
-                      </div>
-                    </div>
+                    )}
                   </section>
 
                   <section
@@ -687,29 +733,9 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                     className={cn(SECTION_SCROLL_CLASS, SECTION_STACK_CLASS)}
                   >
                     <h2 id="stack-heading" className={H2_CLASS}>
-                      Technology stack
+                      Tech stack
                     </h2>
-                    <ul
-                      className="flex flex-wrap gap-x-3 gap-y-2 text-[15px] leading-relaxed text-ink/80 sm:text-[16px]"
-                      aria-label="Technologies used"
-                    >
-                      {study.technologies.map((technology, index) => (
-                        <li
-                          key={technology}
-                          className="flex items-center gap-3"
-                        >
-                          <span>{technology}</span>
-                          {index < study.technologies.length - 1 && (
-                            <span
-                              className="text-muted/50"
-                              aria-hidden="true"
-                            >
-                              ·
-                            </span>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
+                    <TechStackList technologies={study.technologies} />
                     {study.techNote && (
                       <p className="text-[15px] leading-[1.7] text-muted sm:text-[16px]">
                         {study.techNote}
@@ -722,6 +748,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                       key={section.id}
                       section={section}
                       studyName={study.name}
+                      studySlug={study.slug}
                     />
                   ))}
 
@@ -761,7 +788,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                                 key={paragraph}
                                 className="text-[16px] leading-[1.7] text-ink/80 sm:text-[17px]"
                               >
-                                {paragraph}
+                                <InlineText text={paragraph} />
                               </p>
                             ))}
                           </div>
@@ -773,7 +800,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                           Status
                         </dt>
                         <dd className="mt-1.5 text-[16px] leading-[1.7] text-ink/80">
-                          {study.statusDetail}
+                          <InlineText text={study.statusDetail} />
                         </dd>
                       </div>
                       <div className="min-w-0">
@@ -781,7 +808,8 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                           Source access
                         </dt>
                         <dd className="mt-1.5 text-[16px] leading-[1.7] text-ink/80">
-                          {study.sourceLabel} — {study.sourceDetail}
+                          {study.sourceLabel} ·{" "}
+                          <InlineText text={study.sourceDetail} />
                         </dd>
                       </div>
                     </dl>
@@ -794,7 +822,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                     className={cn(SECTION_SCROLL_CLASS, SECTION_STACK_CLASS)}
                   >
                     <h2 id="links-heading" className={H2_CLASS}>
-                      Links &amp; related work
+                      Links and related work
                     </h2>
                     <ul className="divide-y divide-line border-y border-line">
                       {study.links.map((link) => (
@@ -851,12 +879,12 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                     className={cn(SECTION_SCROLL_CLASS, SECTION_STACK_CLASS)}
                   >
                     <h2 id="sources-heading" className={H2_CLASS}>
-                      Sources &amp; disclosure
+                      Sources and notes
                     </h2>
                     <div className="space-y-6">
                       <div>
                         <h3 className="text-[16px] font-semibold leading-snug text-ink sm:text-[17px]">
-                          Public sources used
+                          Sources
                         </h3>
                         <BulletList
                           items={study.sources}
@@ -866,7 +894,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                       </div>
                       <div className="border-t border-line pt-6">
                         <h3 className="text-[16px] font-semibold leading-snug text-ink sm:text-[17px]">
-                          Disclosure
+                          Notes
                         </h3>
                         <p className="mt-3 text-[15px] leading-[1.7] text-ink/75 sm:text-[16px]">
                           {study.disclosure}
@@ -883,12 +911,10 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                       id="discuss-heading"
                       className="text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[30px]"
                     >
-                      Have a similar problem to solve?
+                      Questions about this project?
                     </h2>
                     <p className="mt-3 max-w-measure text-[17px] leading-[1.7] text-muted sm:text-[18px]">
-                      Have a question about this case study, or working on
-                      something similar? Contact Edwin about this work by email
-                      or through the contact form.
+                      Email me or use the contact form.
                     </p>
                     <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                       <a
@@ -899,7 +925,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                           className="h-4 w-4 shrink-0"
                           aria-hidden="true"
                         />
-                        Contact Edwin about this work
+                        Email me about this work
                       </a>
                       <Link
                         href="/#contact"
