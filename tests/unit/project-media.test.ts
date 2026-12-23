@@ -26,17 +26,17 @@ const EXPECTED_COVERS: Record<
   { src: string; width: number; height: number }
 > = {
   zenfinance: {
-    src: "/images/projects/zenfinance/cover.webp",
+    src: "/images/projects/zenfinance/cover-live.webp",
     width: 1440,
     height: 900,
   },
   aimis: {
-    src: "/images/projects/aimis/cover.webp",
-    width: 1600,
-    height: 1000,
+    src: "/images/projects/aimis/cover-dashboard.webp",
+    width: 1440,
+    height: 900,
   },
   "sudu-ai": {
-    src: "/images/projects/sudu-ai/cover.webp",
+    src: "/images/projects/sudu-ai/cover-general-report.webp",
     width: 1440,
     height: 900,
   },
@@ -51,7 +51,7 @@ const EXPECTED_COVERS: Record<
     height: 900,
   },
   apspace: {
-    src: "/images/projects/apspace/cover.webp",
+    src: "/images/projects/apspace/cover-empty-rooms.webp",
     width: 1600,
     height: 1000,
   },
@@ -63,6 +63,16 @@ const EXPECTED_GALLERIES: Record<
 > = {
   zenfinance: [
     {
+      src: "/images/projects/zenfinance/gallery-assets-live.webp",
+      width: 1440,
+      height: 900,
+    },
+    {
+      src: "/images/projects/zenfinance/gallery-goals-live.webp",
+      width: 1440,
+      height: 900,
+    },
+    {
       src: "/images/projects/zenfinance/gallery-landing.webp",
       width: 1440,
       height: 900,
@@ -70,26 +80,42 @@ const EXPECTED_GALLERIES: Record<
   ],
   aimis: [
     {
-      src: "/images/projects/aimis/gallery-illustration.webp",
-      width: 1600,
-      height: 1000,
-    },
-  ],
-  "sudu-ai": [
-    {
-      src: "/images/projects/sudu-ai/gallery-form-page.webp",
+      src: "/images/projects/aimis/gallery-feedback.webp",
       width: 1440,
       height: 900,
     },
     {
-      src: "/images/projects/sudu-ai/gallery-form-layout-create.webp",
+      src: "/images/projects/aimis/gallery-configuration.webp",
+      width: 1440,
+      height: 900,
+    },
+    {
+      src: "/images/projects/aimis/gallery-profile.webp",
+      width: 1440,
+      height: 900,
+    },
+  ],
+  "sudu-ai": [
+    {
+      src: "/images/projects/sudu-ai/gallery-form-page-2024.webp",
+      width: 1440,
+      height: 900,
+    },
+    {
+      src: "/images/projects/sudu-ai/gallery-form-layout-create-2024.webp",
       width: 1440,
       height: 900,
     },
   ],
   "miss-valentina": [],
   devoverflow: [],
-  apspace: [],
+  apspace: [
+    {
+      src: "/images/projects/apspace/gallery-room-schedule.webp",
+      width: 1600,
+      height: 1000,
+    },
+  ],
 }
 
 const EXPECTED_VIDEOS: Record<
@@ -280,7 +306,7 @@ describe("project media manifest", () => {
     }
 
     expect(PROJECT_MEDIA.zenfinance.gallery?.length).toBeGreaterThanOrEqual(1)
-    expect(PROJECT_MEDIA.aimis.gallery?.length).toBeGreaterThanOrEqual(1)
+    expect(PROJECT_MEDIA.aimis.gallery).toHaveLength(3)
     expect(PROJECT_MEDIA["sudu-ai"].gallery).toHaveLength(2)
     expect(PROJECT_MEDIA["sudu-ai"].video).toBeDefined()
   })
@@ -469,29 +495,100 @@ describe("project media manifest", () => {
 
   it("describes project provenance truthfully", () => {
     const zenfinance = PROJECT_MEDIA.zenfinance.cover
-    expect(zenfinance.alt).toMatch(/local-only|offline/i)
-    expect(zenfinance.caption).toMatch(/local-only|offline/i)
+    expect(zenfinance.kind).toBe("screenshot")
+    expect(zenfinance.alt).toMatch(/live account/i)
+    expect(zenfinance.alt).toMatch(/account names/i)
+    expect(zenfinance.alt).toMatch(/solid black bars/i)
+    expect(zenfinance.alt).not.toMatch(/blurred/i)
+    expect(zenfinance.alt).toMatch(/Privacy Mode off/i)
+    expect(zenfinance.caption).toMatch(/live account/i)
+    expect(zenfinance.caption).toMatch(/account names/i)
+    expect(zenfinance.caption).toMatch(/solid black bars/i)
+    expect(zenfinance.caption).not.toMatch(/blurred/i)
     expect(zenfinance.caption).toContain("finance.notedwin.dev")
+    expect(zenfinance.caption).toMatch(/December 2026/)
 
-    const aimisCover = PROJECT_MEDIA.aimis.cover
-    expect(aimisCover.kind).toBe("screenshot")
-    expect(aimisCover.alt).toMatch(/AIMIS public landing page/i)
-    expect(aimisCover.alt).toMatch(/Sign in/i)
-    expect(aimisCover.alt).toMatch(/Create account/i)
-    expect(aimisCover.caption).toMatch(/public landing page/i)
-    expect(aimisCover.caption).toMatch(/pre-sign-in hero/i)
-    expect(aimisCover.caption).toMatch(/interview room requires an account/i)
-    expect(aimisCover.caption).not.toMatch(/live interview|question UI|interview room screenshot/i)
-    expect(aimisCover.credit).toMatch(/public landing page/i)
-    expect(aimisCover.credit).toMatch(/site's own assets/i)
-
-    const aimisGallery = PROJECT_MEDIA.aimis.gallery ?? []
-    const aimisIllustration = aimisGallery.find((asset) =>
-      asset.src.includes("gallery-illustration")
+    const zenfinanceCopy = JSON.stringify(PROJECT_MEDIA.zenfinance)
+    expect(zenfinanceCopy).not.toMatch(/local-only|offline|empty demo/i)
+    expect(zenfinanceCopy).not.toMatch(
+      /\b(?:CIMB|StashAway|ShopeePay|MOOMOO|Ryt Bank|GX Bank|Touch 'n Go|PTPTN)\b/
     )
-    expect(aimisIllustration).toBeDefined()
-    expect(aimisIllustration?.kind).toBe("illustration")
-    expect(aimisIllustration?.caption).toMatch(/official.*illustration/i)
+    expect(zenfinanceCopy).not.toMatch(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/)
+
+    const zenfinanceCoverPath = publicPath(zenfinance.src)
+    const zenfinanceCoverSize = statSync(zenfinanceCoverPath).size
+    expect(zenfinanceCoverSize).toBeGreaterThan(1000)
+    expect(zenfinanceCoverSize).toBeLessThan(300 * 1024)
+
+    const zenfinanceGallery = PROJECT_MEDIA.zenfinance.gallery ?? []
+    expect(zenfinanceGallery).toHaveLength(3)
+    const assetsShot = zenfinanceGallery.find((asset) =>
+      asset.src.includes("gallery-assets")
+    )
+    expect(assetsShot?.kind).toBe("screenshot")
+    expect(assetsShot?.alt).toMatch(/My Assets/i)
+    expect(assetsShot?.alt).toMatch(/account names/i)
+    expect(assetsShot?.alt).toMatch(/solid black bars/i)
+    expect(assetsShot?.alt).not.toMatch(/blurred/i)
+    expect(assetsShot?.caption).toMatch(/live account/i)
+    expect(assetsShot?.caption).toMatch(/solid black bars/i)
+    expect(assetsShot?.caption).not.toMatch(/blurred/i)
+
+    const goalsShot = zenfinanceGallery.find((asset) =>
+      asset.src.includes("gallery-goals")
+    )
+    expect(goalsShot?.kind).toBe("screenshot")
+    expect(goalsShot?.alt).toMatch(/Financial Goals/i)
+    expect(goalsShot?.alt).toMatch(/goal names/i)
+    expect(goalsShot?.alt).toMatch(/solid black bars/i)
+    expect(goalsShot?.alt).not.toMatch(/blurred/i)
+    expect(goalsShot?.caption).toMatch(/live account/i)
+    expect(goalsShot?.caption).toMatch(/solid black bars/i)
+    expect(goalsShot?.caption).not.toMatch(/blurred/i)
+
+    const landingShot = zenfinanceGallery.find((asset) =>
+      asset.src.includes("gallery-landing")
+    )
+    expect(landingShot?.kind).toBe("screenshot")
+    expect(landingShot?.caption).toContain("finance.notedwin.dev")
+
+    const aimisAssets = [PROJECT_MEDIA.aimis.cover, ...(PROJECT_MEDIA.aimis.gallery ?? [])]
+    for (const asset of aimisAssets) {
+      expect(asset.kind).toBe("screenshot")
+      expect(asset.width).toBe(1440)
+      expect(asset.height).toBe(900)
+      expect(asset.alt).toMatch(/AIMIS app/i)
+      expect(asset.caption).toContain("Dev Candidate demo account")
+      expect(asset.caption).toContain("captured in December 2026")
+      expect(asset.credit).toBeUndefined()
+      const assetCopy = `${asset.alt} ${asset.caption}`
+      expect(assetCopy).not.toMatch(/illustration|robot/i)
+      expect(assetCopy).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.-]+/)
+      expect(assetCopy).not.toMatch(/password|api key|secret/i)
+      const size = statSync(publicPath(asset.src)).size
+      expect(size).toBeGreaterThan(1000)
+      expect(size).toBeLessThan(300 * 1024)
+    }
+    expect(aimisAssets.map((asset) => asset.src)).toEqual([
+      "/images/projects/aimis/cover-dashboard.webp",
+      "/images/projects/aimis/gallery-feedback.webp",
+      "/images/projects/aimis/gallery-configuration.webp",
+      "/images/projects/aimis/gallery-profile.webp",
+    ])
+    expect(existsSync(publicPath("/images/projects/aimis/gallery-illustration.webp"))).toBe(false)
+    expect(existsSync(publicPath("/images/projects/aimis/cover.webp"))).toBe(false)
+
+    for (const obsolete of [
+      "/images/projects/zenfinance/cover.webp",
+      "/images/projects/zenfinance/gallery-assets.webp",
+      "/images/projects/zenfinance/gallery-goals.webp",
+      "/images/projects/sudu-ai/cover.webp",
+      "/images/projects/sudu-ai/gallery-form-page.webp",
+      "/images/projects/sudu-ai/gallery-form-layout-create.webp",
+      "/images/projects/apspace/cover.webp",
+    ]) {
+      expect(existsSync(publicPath(obsolete))).toBe(false)
+    }
 
     const suduMedia = PROJECT_MEDIA["sudu-ai"]
     const suduCover = suduMedia.cover
@@ -520,12 +617,18 @@ describe("project media manifest", () => {
     expect(formLayoutCreate).toBeDefined()
     expect(formLayoutCreate?.kind).toBe("screenshot")
     expect(formLayoutCreate?.alt).toMatch(/2024-12-18/)
-    expect(formLayoutCreate?.caption).toMatch(/FormPageLayout/)
+    expect(formLayoutCreate?.caption).toMatch(/reusable form layout/)
     expect(formLayoutCreate?.caption).toMatch(/sanitized local demo capture/i)
 
     for (const asset of [suduCover, ...suduGallery]) {
       expect(`${asset.alt} ${asset.caption}`).not.toMatch(/\b2026\b/)
       expect(`${asset.alt} ${asset.caption}`).not.toMatch(/A Serious Company/)
+      expect(`${asset.alt} ${asset.caption}`).not.toMatch(
+        /\bthe ERP\b(?!\s+(?:system|Web App))/i
+      )
+      expect(`${asset.alt} ${asset.caption}`).not.toMatch(
+        /\bERP\b(?!\s+(?:system|Web App))/i
+      )
       expect(`${asset.alt} ${asset.caption}`).not.toMatch(
         /[A-Za-z]:\\|\/src\/|\.tsx?\b|localhost|127\.0\.0\.1/i
       )
@@ -547,24 +650,54 @@ describe("project media manifest", () => {
     expect(devoverflow.caption).toMatch(/archived/i)
     expect(devoverflow.caption).toMatch(/placeholder/i)
 
-    const apspace = PROJECT_MEDIA.apspace.cover
-    expect(apspace.kind).toBe("screenshot")
-    expect(apspace.alt).toMatch(/\/timetable empty-rooms/)
-    expect(apspace.alt).toMatch(/Thu Jun 12 2025/)
-    expect(apspace.caption).toMatch(/public repository README screenshot/i)
-    expect(apspace.caption).toMatch(/June 2025 timetable data/i)
-    expect(apspace.caption).toMatch(/not live availability/i)
-    expect(apspace.caption).toMatch(/cropped after the Block E/i)
-    expect(apspace.caption).toMatch(/1\.9x/)
-    expect(apspace.credit).toMatch(/public ApSpace-Discord-Bot repository/i)
-    expect(apspace.credit).toMatch(/Edwin Ng/)
+    const apspaceCover = PROJECT_MEDIA.apspace.cover
+    expect(apspaceCover.kind).toBe("screenshot")
+    expect(apspaceCover.alt).toMatch(/\/timetable empty-rooms/)
+    expect(apspaceCover.alt).toMatch(/Thu Jun 12 2025/)
+    expect(apspaceCover.caption).toMatch(/public repository README screenshot/i)
+    expect(apspaceCover.caption).toMatch(/June 2025 timetable data/i)
+    expect(apspaceCover.caption).toMatch(/not live availability/i)
+    expect(apspaceCover.caption).toMatch(/cropped after the Block E/i)
+    expect(apspaceCover.caption).toMatch(/1\.9x/)
+    expect(apspaceCover.credit).toMatch(/public ApSpace-Discord-Bot repository/i)
+    expect(apspaceCover.credit).toMatch(/Edwin Ng/)
+
+    const apspaceGallery = PROJECT_MEDIA.apspace.gallery ?? []
+    expect(apspaceGallery).toHaveLength(1)
+    const roomSchedule = apspaceGallery.find((asset) =>
+      asset.src.includes("gallery-room-schedule")
+    )
+    expect(roomSchedule).toBeDefined()
+    expect(roomSchedule?.kind).toBe("screenshot")
+    expect(roomSchedule?.alt).toMatch(/\/timetable room/)
+    expect(roomSchedule?.alt).toMatch(/Auditorium 2/)
+    expect(roomSchedule?.alt).toMatch(/Tue Jun 10 2025/)
+    expect(roomSchedule?.caption).toMatch(/public repository README screenshot/i)
+    expect(roomSchedule?.caption).toMatch(/June 2025 timetable data/i)
+    expect(roomSchedule?.caption).toMatch(/not live availability/i)
+    expect(roomSchedule?.caption).toMatch(/cropped and enlarged 2x/i)
+    expect(roomSchedule?.credit).toMatch(/public ApSpace-Discord-Bot repository/i)
+    expect(roomSchedule?.credit).toMatch(/Edwin Ng/)
+    expect(roomSchedule?.credit).not.toBeUndefined()
+
+    if (roomSchedule) {
+      const gallerySize = statSync(publicPath(roomSchedule.src)).size
+      expect(gallerySize).toBeGreaterThan(40_000)
+      expect(gallerySize).toBeLessThan(300 * 1024)
+      const copy =
+        `${roomSchedule.alt} ${roomSchedule.caption} ${roomSchedule.credit ?? ""}`
+      expect(copy).not.toMatch(
+        /APU2F2502SE|Group G1|notedwin\.music|@gmail\.com/i
+      )
+    }
   })
 })
 
 describe("profile image asset", () => {
   it("exists as a non-empty 800x800 JPEG", () => {
-    const filePath = path.join(process.cwd(), "public", "images", "profile.jpg")
+    const filePath = path.join(process.cwd(), "public", "images", "profile-linkedin.jpg")
     expect(existsSync(filePath)).toBe(true)
+    expect(existsSync(path.join(process.cwd(), "public", "images", "profile.jpg"))).toBe(false)
     expect(statSync(filePath).size).toBeGreaterThan(1000)
 
     const bytes = readFileSync(filePath)

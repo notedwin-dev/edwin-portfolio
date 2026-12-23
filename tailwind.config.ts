@@ -16,18 +16,31 @@ const config: Config = {
       colors: {
         // Light editorial design foundation tokens.
         canvas: "#F5F5F1",
+        stone: "#EBE9E2",
         surface: "#FFFFFF",
-        ink: "#131512",
+        ink: {
+          DEFAULT: "#131512",
+          2: "#1B1D19",
+          3: "#252822",
+        },
         muted: {
           DEFAULT: "#5E6560",
+          ink: "#A7ADA4",
           foreground: "#5E6560",
         },
         accent: {
           DEFAULT: "#2C4BDB",
+          ink: "#9DAEFF",
           foreground: "#FFFFFF",
         },
-        live: "#167A55",
-        line: "#E2E4DF",
+        live: {
+          DEFAULT: "#167A55",
+          ink: "#5FD39B",
+        },
+        line: {
+          DEFAULT: "#E2E4DF",
+          ink: "rgba(255, 255, 255, 0.14)",
+        },
         danger: "#B42318",
         // shadcn/ui semantic mappings (light theme).
         background: "hsl(var(--background))",
@@ -77,6 +90,9 @@ const config: Config = {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        control: "4px",
+        inner: "8px",
+        plate: "14px",
       },
       fontFamily: {
         sans: [
@@ -85,6 +101,7 @@ const config: Config = {
           "system-ui",
           "sans-serif",
         ],
+        display: ["var(--font-fraunces)", "Georgia", "serif"],
       },
       maxWidth: {
         measure: "66ch",

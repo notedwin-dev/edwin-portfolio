@@ -4,8 +4,11 @@
 
 @layer base {
   :root {
-    /* Light editorial palette: canvas #F5F5F1, surface #FFFFFF, ink #131512,
-       muted #5E6560, accent #2C4BDB, line #E2E4DF, danger #B42318. */
+    /* Light editorial palette: canvas #F5F5F1, stone #EBE9E2, surface #FFFFFF,
+       ink #131512, ink-2 #1B1D19, ink-3 #252822, muted #5E6560,
+       muted-ink #A7ADA4, accent #2C4BDB, accent-ink #9DAEFF, live #167A55,
+       live-ink #5FD39B, line #E2E4DF, line-ink rgba(255,255,255,.14),
+       danger #B42318. */
     --background: 60 17% 95%;
     --foreground: 100 8% 8%;
     --card: 0 0% 100%;
@@ -92,10 +95,21 @@
     outline-color: #ffffff !important;
   }
 
-  /* Light surfaces nested inside a dark band (the contact form card) keep
-     the accent focus ring for contrast against their light background. */
-  [data-ink-section] .bg-surface
-    :is(a, button, [role="button"], summary, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
+  /* Light surfaces inside a dark band keep the accent focus ring for
+     contrast against their light background. This covers descendants of
+     light panels plus white-filled controls and hover-filled buttons. */
+  [data-ink-section]
+    :is(.bg-surface, .bg-canvas, .bg-white)
+    :is(a, button, [role="button"], summary, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible,
+  [data-ink-section]
+    :is(a, button, [role="button"], summary, input, select, textarea, [tabindex]:not([tabindex="-1"])):is(
+      .bg-surface,
+      .bg-canvas,
+      .bg-white,
+      .hover\:bg-white:hover,
+      .hover\:bg-surface:hover,
+      .focus\:bg-white:focus
+    ):focus-visible {
     outline-color: #2c4bdb !important;
   }
 }
@@ -122,6 +136,27 @@
 
   .hairline {
     border-color: #e2e4df;
+  }
+
+  .hairline-ink {
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+
+  /* Ledger plate image: restrained 1.02 scale on hover/focus only. */
+  .work-row-media {
+    transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @media (hover: hover) {
+      .work-row:hover .work-row-media {
+        transform: scale(1.02);
+      }
+    }
+
+    .work-row:focus-within .work-row-media {
+      transform: scale(1.02);
+    }
   }
 }
 

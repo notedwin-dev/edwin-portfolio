@@ -27,6 +27,26 @@ export interface TimelineEntry {
 export interface ContentItem {
   title: string;
   body: string;
+  demo?: ContentDemo;
+}
+
+export interface ContentDemoAsset {
+  /** File name of an asset in the study's `PROJECT_MEDIA` entry. */
+  asset: string;
+  /** Short visible label above the frame. */
+  label: string;
+}
+
+export interface ContentDemo {
+  id: string;
+  eyebrow?: string;
+  heading: string;
+  summary?: string;
+  galleryLink?: {
+    label: string;
+    href: string;
+  };
+  assets: ContentDemoAsset[];
 }
 
 export interface ArchitectureNode {
@@ -51,6 +71,47 @@ export interface ContentQuote {
   attribution?: string;
 }
 
+export const VISUAL_STEP_ICONS = [
+  "key",
+  "lock",
+  "shield",
+  "server",
+  "database",
+  "mic",
+  "clipboard",
+  "message",
+  "scale",
+  "user",
+  "eye-off",
+  "clock",
+  "trash",
+  "download",
+  "layout",
+  "list",
+  "zap",
+  "branch",
+  "file",
+  "calculator",
+  "send",
+  "radio",
+  "usb",
+  "search",
+] as const;
+
+export type VisualStepIcon = (typeof VISUAL_STEP_ICONS)[number];
+
+export interface VisualStep {
+  icon: VisualStepIcon;
+  title: string;
+  description: string;
+}
+
+export interface VisualFlow {
+  title: string;
+  summary?: string;
+  steps: VisualStep[];
+}
+
 export interface ContentSection {
   id: string;
   heading: string;
@@ -59,20 +120,66 @@ export interface ContentSection {
   items?: ContentItem[];
   quote?: ContentQuote;
   architectureFlow?: ArchitectureFlow;
+  steps?: VisualFlow;
   note?: string;
+}
+
+export interface ContributionGroup {
+  label: string;
+  items: string[];
+}
+
+export const CONTRIBUTION_ICONS = [
+  "layout",
+  "share",
+  "admin",
+  "business",
+  "smartphone",
+  "activity",
+  "server",
+] as const;
+
+export type ContributionIcon = (typeof CONTRIBUTION_ICONS)[number];
+
+export interface ContributionStat {
+  value: string;
+  label: string;
+  detail?: string;
+}
+
+export interface ContributionStage {
+  dates: string;
+  title: string;
+  description: string;
+}
+
+export interface ContributionCard {
+  icon: ContributionIcon;
+  title: string;
+  body: string;
+  link?: {
+    label: string;
+    href: string;
+  };
+}
+
+export interface ContributionVisuals {
+  stats: ContributionStat[];
+  stages: {
+    heading: string;
+    items: ContributionStage[];
+  };
+  cards: {
+    heading: string;
+    items: ContributionCard[];
+  };
 }
 
 export interface ContributionSplit {
   heading: string;
   intro?: string;
-  individual: {
-    label: string;
-    items: string[];
-  };
-  team: {
-    label: string;
-    items: string[];
-  };
+  groups?: ContributionGroup[];
+  visuals?: ContributionVisuals;
 }
 
 export interface CaseStudy {
@@ -114,367 +221,397 @@ export const caseStudies: CaseStudy[] = [
     slug: "zenfinance",
     name: "ZenFinance",
     category: "Independent project",
-    title: "ZenFinance — privacy-first personal finance case study",
+    title: "ZenFinance case study: a personal finance tracker",
     summary:
-      "An independent, privacy-first personal finance tracker that makes the user's own Google Sheet the database — combining monthly spending clarity, client-side encryption and passkeys, permissioned Gemini AI, and an offline-first sync queue.",
-    metaTitle:
-      "ZenFinance Case Study — Privacy-First Personal Finance | Edwin Ng (NotEdwin)",
+      "A personal finance tracker I built that keeps your records in your own Google Sheet. It has accounts, budgets, savings goals, statement import, optional AI that asks before changing anything, and offline sync.",
+    metaTitle: "ZenFinance Case Study | Edwin Ng (NotEdwin)",
     metaDescription:
-      "How Edwin Ng built ZenFinance: a React 19 + Vite PWA with Google Sheets as a user-owned database, client-side encryption, passkeys, permissioned Gemini AI, and offline sync.",
-    role: "Solo developer — creator, product designer, and full-stack engineer",
-    dates: "Jan 2026 – Present",
-    statusLabel: "Live app — public source",
+      "How I built ZenFinance, a React and Vite finance tracker that keeps your data in your own Google Sheet, with encryption, passkeys, optional AI and offline sync.",
+    role: "Solo developer. I designed the product and built the app.",
+    dates: "Jan 2026 to present",
+    statusLabel: "Live app · Public source",
     statusDetail:
-      "Live at finance.notedwin.dev. The frontend (MIT) and OAuth backend repositories are public; the project is actively maintained.",
+      "Live at [finance.notedwin.dev](https://finance.notedwin.dev). I still maintain the app.",
     statusTone: "public",
     sourceLabel: "Public",
     sourceDetail:
-      "The frontend repository is public and MIT-licensed; the Express OAuth backend repository is also public. No personal financial data, credentials, or API keys are published.",
+      "Public frontend (MIT) and OAuth backend repositories on GitHub.",
     technologies: [
-      "React 19",
+      "React",
       "Vite",
       "TypeScript",
-      "Tailwind CSS v4",
+      "Tailwind CSS",
       "Google Sheets API",
-      "Google Drive Picker",
-      "Google OAuth 2.0",
-      "Express.js",
-      "Gemini API",
+      "Google Drive API",
+      "Google OAuth",
+      "Express",
+      "Gemini",
       "Chart.js",
       "React Router",
-      "Web Crypto API",
-      "WebAuthn / Passkeys",
+      "Web Crypto",
+      "WebAuthn",
       "PWA",
       "Vitest",
     ],
     techNote:
-      "Verified from the public v2 repository's package.json, source, changelog, and AGENTS.md. The current app is a client-rendered React 19 + Vite PWA with Tailwind CSS v4; Chart.js handles analytics charts and React Router handles routing.",
+      "The app is a React 19 and Vite PWA styled with Tailwind CSS v4, with Chart.js for charts and React Router for navigation.",
     links: [
       {
         label: "Live app",
         href: "https://finance.notedwin.dev",
         kind: "external",
         description:
-          "Production app at finance.notedwin.dev — requires your own Google account.",
+          "The live app at finance.notedwin.dev. You need your own Google account to use it.",
       },
       {
         label: "Frontend source (MIT)",
         href: "https://github.com/notedwin-dev/finance-tracker-app",
         kind: "external",
         description:
-          "React 19 + Vite PWA source, changelog, privacy/terms copy, and Vitest tests.",
+          "React 19 and Vite source, changelog, privacy and terms pages, and tests.",
       },
       {
         label: "OAuth backend source",
         href: "https://github.com/notedwin-dev/finance-tracker-app-backend",
         kind: "external",
         description:
-          "Express.js OAuth 2.0 gateway for Google authorization-code exchange and token refresh.",
+          "Small Express OAuth 2.0 server that swaps Google login codes for tokens and refreshes them.",
       },
     ],
     overview: {
       id: "overview",
-      heading: "Overview & problem",
+      heading: "Overview",
       paragraphs: [
-        "ZenFinance is an independent, privacy-first personal finance tracker built on a simple premise: the best place for your financial data is somewhere you own and control. Instead of storing transactions in a central application database, it uses the user's own Google Sheet as the source of truth and layers a modern web app, encryption, analytics, and AI on top.",
-        "I started ZenFinance in January 2026 to solve a personal spending-visibility problem and have continued maintaining and hardening it through 2026. The product goal is straightforward: make monthly spending visible enough to inform decisions while keeping ownership of the underlying records with the user.",
+        "ZenFinance is a personal finance tracker I built around one idea: your financial records should stay somewhere you own and control. It keeps transactions in your own Google Sheet and adds a web app on top for budgets, charts, encryption and optional AI.",
+        "I started it in January 2026 because I wanted to see where my money went each month. I have kept working on it through 2026, mostly on sync reliability and transaction accuracy.",
       ],
       quote: {
-        text: "I was spending money too quickly and not knowing where it went. Not knowing how much I spent each month was the biggest bottleneck stopping my money from growing passively.",
+        text: "I was spending money too quickly and did not know where it went. Not knowing my monthly spending made it hard to save or invest.",
         attribution: "Edwin Ng, creator of ZenFinance",
       },
       bullets: [
-        "Personal bottleneck: spending too quickly without a clear monthly picture of where the money went.",
-        "Product goal: answer “where did my money go this month?” using a spreadsheet the user owns, edits, and can take elsewhere.",
-        "Engineering approach: client-side encryption and passkeys, permission-gated Gemini AI, and offline-first sync.",
-        "Current status: live independent project with public frontend (MIT) and OAuth backend repositories.",
+        "The problem: I was spending too fast and had no clear monthly picture of where the money went.",
+        "The goal: answer “where did my money go this month?” using a spreadsheet you own, edit and can take anywhere.",
+        "How it works: encryption and passkeys in the browser, optional AI that asks before changing data, and offline sync.",
+        "Status: live, with public frontend (MIT) and backend repositories.",
       ],
     },
     timeline: {
-      heading: "Product evolution",
+      heading: "Project timeline",
       intro:
-        "ZenFinance moved quickly from a first release to a hardened platform, then spent later 2026 improving sync reliability and transaction accuracy.",
+        "ZenFinance went from a first release to a more reliable app in a short time. Most of the later work in 2026 went into sync and transaction accuracy.",
       entries: [
         {
-          role: "v1.0.0 — Initial tracker",
+          role: "v1.0.0: first release",
           dates: "27 Jan 2026",
           points: [
-            "Launched basic finance tracking with Google Sheets sync: accounts, transactions, categories, and goals.",
-            "Added an early Gemini chat integration for financial advice.",
+            "Basic finance tracking with Google Sheets sync: accounts, transactions, categories and goals.",
+            "Early Gemini chat for money questions.",
           ],
         },
         {
-          role: "v1.1.0–v1.3.0 — Multi-currency, analytics & Gemini 2.5",
-          dates: "29–31 Jan 2026",
+          role: "v1.1.0 to v1.3.0: multi-currency, charts and Gemini 2.5",
+          dates: "29 to 31 Jan 2026",
           points: [
-            "Added multi-currency support, cloud-synced AI chat, per-account analytics, assets and net-worth tracking, and CoinGecko crypto prices.",
-            "Introduced AI-powered subscription handling and upgraded the AI model to Gemini 2.5 Flash.",
+            "Added multi-currency support, AI chat synced to the cloud, per-account charts, assets, net worth tracking and CoinGecko crypto prices.",
+            "Added AI help for subscriptions and moved to Gemini 2.5 Flash.",
           ],
         },
         {
-          role: "v1.4.0–v1.5.0 — Vault, passkeys & offline mode",
-          dates: "1–2 Feb 2026",
+          role: "v1.4.0 to v1.5.0: vault, passkeys and offline mode",
+          dates: "1 to 2 Feb 2026",
           points: [
-            "Introduced the AES-GCM Secure Vault for bank details, WebAuthn biometric authentication, dashboard charts, and the DataProvider state layer.",
-            "Added multi-device passkey support, Google Sheets link management, offline mode, and trusted-device tracking.",
+            "Added the encrypted Secure Vault for bank details, passkey unlock, dashboard charts and a shared data layer.",
+            "Added passkeys across devices, Google Sheets link controls, offline mode and trusted device tracking.",
           ],
         },
         {
-          role: "v2.0.0 — Multimodal import & SDK migration",
+          role: "v2.0.0: PDF and image import, new AI SDK",
           dates: "2 Feb 2026",
           points: [
-            "Migrated to the @google/genai SDK and added PDF/image bank statement parsing, historical bulk import, backend ESM, and bulk Google Sheets operations.",
-            "Fixed PBKDF2 vault decryption errors, asset encryption leaks, and spending-pot arithmetic edge cases.",
+            "Moved to the @google/genai SDK and added bank statement import from PDFs and images, bulk import for older transactions, and bulk Google Sheets writes.",
+            "Fixed vault decryption errors, gaps in asset encryption and a few spending-pot maths bugs.",
           ],
         },
         {
-          role: "Sync-queue and transfer hardening",
+          role: "Sync and transfer fixes",
           dates: "Nov 2026",
           points: [
-            "Added an offline sync queue with local replay, reconciliation and repair logic, intent versioning, spreadsheet scoping, and token-refresh recovery.",
-            "Refined transaction history with account context and per-account transfer direction, and fixed transfer fee/endpoint balance calculations.",
+            "Added an offline sync queue that saves failed writes and retries them later, with checks to avoid duplicates, repair sync state and recover from expired Google tokens.",
+            "Improved transfer history with account context and direction, and fixed transfer fee and balance calculations.",
           ],
         },
       ],
     },
     contributions: {
-      heading: "Individual contributions vs project context",
+      heading: "What I built",
       intro:
-        "ZenFinance is a solo independent project. The split below separates what I designed and built from the third-party platforms and boundaries the product depends on.",
-      individual: {
-        label: "My individual contributions",
-        items: [
-          "Defined the product direction, data-sovereignty principles, and privacy policy around using the user's own Google Sheets as the database.",
-          "Designed and built the React 19 + Vite PWA interface, including accounts, transactions, budgets, goals, subscriptions, assets, analytics charts, and responsive navigation.",
-          "Built the Google Sheets data layer and the Express OAuth 2.0 gateway that exchanges and refreshes Google tokens while keeping the client secret server-side.",
-          "Implemented the Secure Vault with AES-GCM encryption, PBKDF2 key hashing, WebAuthn passkeys, multi-device credential management, and client-side guards against plaintext leaks.",
-          "Integrated Gemini 2.5 Flash for streaming insights and chat, multimodal statement parsing, historical bulk import, and permission-based AI tool actions.",
-          "Built and hardened the offline mode, sync queue, replay/reconciliation logic, transfer history fixes, and Vitest coverage for encryption, auth, sync, transfers, and AI tool actions.",
-        ],
-      },
-      team: {
-        label: "Project context & boundaries",
-        items: [
-          "Solo independent project: no company, client, or team owns the application code; the frontend is MIT-licensed and both repositories are public.",
-          "The user's Google account is the identity and storage boundary: financial records live in their own Google Sheets/Drive, with no central application database storing them.",
-          "Third-party dependencies include Google OAuth, Google Sheets/Drive APIs, the Google Drive Picker, Gemini API, and CoinGecko for crypto prices.",
-          "ZenFinance is a tracking and insight tool, not financial advice; the live site's Terms of Service describe the app as provided “as-is”.",
-        ],
-      },
+        "I designed and built ZenFinance as a solo project, and I still maintain it.",
+      groups: [
+        {
+          label: "What I built",
+          items: [
+            "Designed the product and built the React PWA for accounts, transactions, budgets, goals and assets.",
+            "Built the Google Sheets data layer and the Express OAuth server for Google login and token refresh.",
+            "Built the Secure Vault with AES-GCM encryption and WebAuthn passkeys across devices.",
+            "Added optional Gemini chat, insights and statement import with approval before changes.",
+            "Built offline mode and the sync queue for failed writes.",
+            "Wrote Vitest tests for encryption, login, sync, transfers and AI actions.",
+          ],
+        },
+        {
+          label: "Services it uses",
+          items: [
+            "Google Sheets and Drive store your records, with the Google Drive Picker to link a sheet.",
+            "Gemini powers optional AI features, and CoinGecko provides crypto prices.",
+          ],
+        },
+      ],
     },
     sections: [
       {
         id: "why",
-        heading: "Why ZenFinance exists",
+        heading: "Why I built ZenFinance",
         paragraphs: [
-          "The original motivation was behavioural, not technical. I was spending money too quickly and did not know where it went. Not knowing how much I spent each month made it hard to judge what was actually available to save or invest — and that felt like the biggest bottleneck stopping my money from growing passively.",
-          "The design response was to treat visibility and ownership as the same problem. Conventional finance apps offer dashboards and insights in exchange for storing transaction history on their servers. ZenFinance asks what a tracker looks like when the user can inspect, edit, export, and keep the underlying spreadsheet, and when the app acts as an interface on top of that record rather than its owner.",
-          "That is why data sovereignty is the organising principle rather than a marketing footer. Google Sheets is not a bolted-on export feature; it is the primary database, and the architecture has to deliver a modern app experience without a central server storing financial records.",
+          "The reason was personal. I was spending money too quickly and did not know where it went. Not knowing my monthly spending made it hard to judge what I could save or invest.",
+          "Most finance apps give you charts in exchange for keeping your transaction history on their servers. I wanted to see what a tracker looks like when the spreadsheet stays yours: you can open it, edit it, export it or unlink it at any time.",
+          "That is why the Google Sheet is the main database. The app sits on top of your records, and there is no central server storing them.",
         ],
         bullets: [
-          "Clarity first: give a monthly view of spending and balances that is simple enough to act on.",
-          "Ownership by default: keep records in a user-owned spreadsheet that can be edited, exported, or unlinked at any time.",
-          "Permission over automation: let AI assist with analysis and actions, but require explicit approval before it changes data.",
-          "Resilience under real use: keep working offline, queue failed cloud writes, and repair sync state instead of losing entries.",
+          "Clear monthly view: see spending and balances in a way that is easy to act on.",
+          "You own the records: keep them in your own spreadsheet, edit them, export them or unlink them whenever you want.",
+          "AI asks first: AI can analyse and suggest actions, but it needs your approval before changing data.",
+          "Works offline: keep entering transactions without a connection, save failed writes and sync them later without losing entries.",
         ],
       },
       {
         id: "architecture",
-        heading: "Architecture & data flow",
+        heading: "How it works",
         paragraphs: [
-          "ZenFinance is a browser-first application. The React 19 + Vite PWA owns the interface, local persistence, encryption, and sync queue. The user's Google Sheets/Drive stores their records, while a small Express backend exists only to complete the Google OAuth 2.0 Authorization Code Flow without exposing the client secret in the browser.",
-          "This separation keeps the trust boundary small: the OAuth gateway handles token exchange and refresh, not financial records. Gemini is integrated as an optional AI layer for insights, chat, and statement parsing, with tool actions gated behind user permission.",
+          "ZenFinance runs mostly in your browser. The React 19 and Vite PWA handles the interface, local storage, encryption and the sync queue. Your Google Sheets and Drive hold the records. A small Express server only completes Google OAuth 2.0 login, so the Google client secret never goes to the browser.",
+          "The Express server handles login tokens and never touches financial records. Gemini is optional: it can answer questions, read statements and suggest actions, and any action that changes data waits for your approval.",
         ],
         architectureFlow: {
           summary:
-            "Browser-first architecture: the React PWA owns the UI, local encrypted state, and offline sync queue; Google Sheets/Drive stores user-owned records; the Express gateway only handles Google OAuth; Gemini powers optional, permission-gated AI features.",
+            "The React PWA runs in your browser and handles the interface, local encrypted data and offline sync. Google Sheets and Drive store your records. A small Express server only handles Google login. Gemini powers optional AI features that need approval before changing data.",
           layers: [
             {
-              label: "Browser client",
+              label: "Browser app",
               nodes: [
                 {
-                  title: "React 19 + Vite PWA",
+                  title: "React 19 and Vite PWA",
                   description:
-                    "Installable single-page app with dashboards, accounts, transactions, budgets, goals, subscriptions, assets, analytics, and AI chat.",
+                    "Installable app with dashboards, accounts, transactions, budgets, goals, subscriptions, assets, charts and AI chat.",
                   items: [
-                    "React Router 7 navigation",
-                    "Chart.js analytics visualisations",
-                    "Tailwind CSS v4 interface",
+                    "React Router 7",
+                    "Chart.js charts",
+                    "Tailwind CSS v4",
                   ],
                 },
               ],
             },
             {
-              label: "Local state & security",
+              label: "Local data and security",
               nodes: [
                 {
-                  title: "Local persistence & offline sync queue",
+                  title: "Local storage and offline sync queue",
                   description:
-                    "Data is cached locally for offline use. Failed cloud writes are queued with intent versioning and replayed when sync recovers.",
+                    "Data is cached locally so the app works offline. Failed cloud writes are saved and retried when the connection returns.",
                 },
                 {
-                  title: "AES-GCM vault + passkeys",
+                  title: "Encrypted vault and passkeys",
                   description:
-                    "Sensitive details are encrypted client-side before sync using Web Crypto and PBKDF2-derived keys; WebAuthn passkeys unlock the vault across devices.",
+                    "Sensitive details are encrypted in your browser with Web Crypto and a key derived from your password. WebAuthn passkeys unlock the vault across devices.",
                 },
               ],
             },
             {
-              label: "User-owned data & auth",
+              label: "Your data and login",
               nodes: [
                 {
-                  title: "Express OAuth 2.0 gateway",
+                  title: "Express OAuth 2.0 server",
                   description:
-                    "Exchanges Google authorization codes, refreshes access tokens, and keeps the Google client secret server-side — no financial database.",
+                    "Swaps Google login codes for tokens, refreshes access and keeps the Google client secret on the server. It does not store financial data.",
                   items: ["/auth/google", "/auth/refresh"],
                 },
                 {
-                  title: "Google Sheets & Drive",
+                  title: "Google Sheets and Drive",
                   description:
-                    "The user's own spreadsheet is the source of truth. Link management lets the user connect or unlink a sheet at any time.",
+                    "Your own spreadsheet is the source of truth. You can connect or unlink a sheet at any time.",
                 },
               ],
             },
             {
-              label: "Optional AI layer",
+              label: "Optional AI",
               nodes: [
                 {
                   title: "Gemini 2.5 Flash via @google/genai",
                   description:
-                    "Streaming insights/chat, PDF and image statement parsing, and tool proposals. Data-changing tools require explicit user approval.",
+                    "Streaming chat and insights, reading PDF and image statements, and suggesting actions. Actions that change data need your approval.",
                 },
               ],
             },
           ],
           notes: [
-            "Financial records live in the user's own Google Sheets/Drive; no central application database stores them.",
-            "The OAuth backend only handles Google authorization-code exchange and token refresh; the Google client secret stays server-side.",
-            "AI features are opt-in, and action tools are permission-gated; supporting context is sent to Gemini only when those features are used.",
+            "Records stay in your own Google Sheets and Drive. There is no central app database holding them.",
+            "The OAuth server only handles Google login and token refresh. The Google client secret stays on the server.",
+            "AI features are optional. Relevant context goes to Gemini only when you use them, and actions that change data need approval.",
           ],
         },
         items: [
           {
-            title: "Google Sheets as the primary database",
-            body: "The app reads and writes structured records in the user's own spreadsheet. Cloud chat history can also sync to Sheets, and bulk row inserts keep large imports within Google API limits.",
+            title: "Google Sheets is the database",
+            body: "The app reads and writes records in your own spreadsheet. Chat history can also sync to Sheets, and bulk row inserts keep large imports within Google API limits.",
           },
           {
-            title: "Google Drive Picker & link management",
-            body: "Users select or link their own spreadsheet through Google's picker and can explicitly link or unlink it from Profile settings, keeping the storage connection visible and reversible.",
+            title: "Pick and link your spreadsheet",
+            body: "You choose or link your own sheet through Google's picker. You can link or unlink it from Profile settings whenever you want.",
           },
           {
-            title: "Small backend, narrow responsibility",
-            body: "The Express backend implements the OAuth Authorization Code Flow, token refresh, and an auth proxy for unauthenticated requests. It exists to protect the OAuth client secret, not to hold user financial data.",
+            title: "A small backend with one job",
+            body: "The Express server handles Google login, token refresh and a small auth proxy. It exists to keep the OAuth client secret safe, not to store your financial data.",
           },
         ],
       },
       {
         id: "security",
-        heading: "Security & privacy architecture",
+        heading: "Security and privacy",
         paragraphs: [
-          "Privacy is enforced in code rather than promised only in a policy. Sensitive data is encrypted in the browser before it reaches Google Sheets, authentication is reinforced with passkeys, and security-sensitive behaviour is treated as an invariant with tests around it.",
+          "Privacy is built into the code. Sensitive data is encrypted in your browser before it reaches Google Sheets, passkeys protect your vault, and tests cover the security paths.",
         ],
+        steps: {
+          title: "How the Secure Vault protects your data",
+          summary:
+            "Sensitive details are encrypted in your browser before they sync out, then unlocked with your password and passkeys.",
+          steps: [
+            {
+              icon: "lock",
+              title: "Encrypt in your browser",
+              description:
+                "The Secure Vault encrypts bank details with AES-GCM through Web Crypto before anything syncs out.",
+            },
+            {
+              icon: "database",
+              title: "Sync ciphertext to your Google Sheet",
+              description:
+                "Encrypted vault data goes to your own Google Sheets and Drive, so plaintext does not reach the spreadsheet.",
+            },
+            {
+              icon: "key",
+              title: "Unlock with password and passkey",
+              description:
+                "Password-based keys and WebAuthn passkeys unlock the vault across your devices.",
+            },
+            {
+              icon: "shield",
+              title: "Keep plaintext out of storage",
+              description:
+                "Checks keep decrypted details out of storage and logs, and vault passwords are encrypted with a key on your device.",
+            },
+          ],
+        },
         items: [
           {
-            title: "Client-side AES-GCM vault",
-            body: "The Secure Vault encrypts sensitive bank details with AES-GCM through the Web Crypto API. PBKDF2 key hashing and vault migration fixes prevent decryption failures when switching passwords or devices, and later fixes closed asset-encryption gaps caused by inconsistent boolean values from Sheets.",
+            title: "Encrypted vault in your browser",
+            body: "The Secure Vault encrypts bank details with AES-GCM through Web Crypto. Password-based keys and fixes to vault migration prevent decryption problems when you change passwords or devices. Later fixes closed gaps where some assets were not encrypted because of how Sheets returned true and false values.",
           },
           {
-            title: "WebAuthn passkeys & local key protection",
-            body: "Biometric authentication via WebAuthn unlocks sensitive data. Multi-device passkey support lets users register and manage credentials across devices, while vault passwords are encrypted with local device keys before being stored in session storage.",
+            title: "Passkeys and local key protection",
+            body: "WebAuthn passkeys unlock sensitive data, and you can add passkeys on more than one device. Vault passwords are encrypted with a key on your device before they are stored in session storage.",
           },
           {
-            title: "Security invariants and tests",
-            body: "Repository guidance requires sensitive account details to be encrypted before outbound sync, forbids trusting an isEncrypted flag on its own, and prevents decrypted details from being logged. Vitest tests exercise encryption, vault recovery, auth refresh, and sync failure paths.",
+            title: "Security checks and tests",
+            body: "The codebase rules say sensitive account details must be encrypted before they sync out, that the app must not rely on an isEncrypted flag alone, and that decrypted details must never be logged. Vitest tests cover encryption, vault recovery, login refresh and sync failures.",
           },
           {
-            title: "Privacy policy aligned with the data model",
-            body: "The public Privacy Policy describes the Data Sovereignty Model: no central server storage of financial data, OAuth scopes limited to the ZenFinance spreadsheet and profile, and deletion handled through the user's own Drive. The policy also states clearly that security depends on the user's device and Google account.",
+            title: "Privacy policy that matches the app",
+            body: "The Privacy Policy explains that financial data is not stored on a central server, that OAuth access is limited to the ZenFinance spreadsheet and your profile, and that you delete data through your own Drive. It also says plainly that security depends on your device and Google account.",
           },
         ],
       },
       {
         id: "ai",
-        heading: "Permissioned AI & statement parsing",
+        heading: "Optional AI that asks first",
         paragraphs: [
-          "AI is useful in personal finance only if it can see context, but giving a model unrestricted control over financial records is the wrong trade-off. ZenFinance treats Gemini as an assistant layer: it can analyse and propose actions, while the user remains the authority that approves changes.",
+          "AI is more useful when it can see context, but it should not change your records without asking. ZenFinance treats Gemini as an assistant: it can analyse data and suggest actions, and you decide what gets applied.",
         ],
         items: [
           {
             title: "Gemini 2.5 Flash via @google/genai",
-            body: "The v2.0.0 migration moved the ecosystem to the @google/genai SDK for streaming financial insights, full-screen AI chat, and richer analysis with formatted Markdown reports.",
+            body: "The v2.0.0 update moved to the @google/genai SDK for streaming insights, full-screen chat and longer reports with formatted Markdown.",
           },
           {
-            title: "Permission-based tool system",
-            body: "AI tools that would create or modify financial data must be explicitly approved by the user. The model can suggest an action with context, but it does not silently execute writes against the user's records.",
+            title: "Actions need your approval",
+            body: "AI tools that create or change financial data must be approved by you first. The model can suggest an action with context, but it cannot silently write to your records.",
           },
           {
-            title: "Multimodal statement parsing & bulk import",
-            body: "Users can upload PDF or image bank statements for transaction extraction using Gemini's vision capabilities. Historical bulk import was designed to add years of past transactions without disrupting current account balances or triggering incorrect opening-balance deltas.",
+            title: "Read bank statements from PDFs and images",
+            body: "You can upload PDF or image bank statements and Gemini reads the transactions from them. Bulk import lets you add years of past transactions without breaking current balances or opening-balance calculations.",
           },
           {
-            title: "Optional data sharing, explicit boundary",
-            body: "AI features are opt-in, and relevant context is sent to Gemini only when those features are used. The underlying records remain in the user's Google Sheets; AI chat sessions can optionally be synced to Sheets for portability.",
+            title: "You choose when AI sees data",
+            body: "AI features are optional, and relevant context goes to Gemini only when you use them. Your records stay in Google Sheets, and chat sessions can optionally sync to Sheets so you keep a copy.",
           },
         ],
       },
       {
         id: "reliability",
-        heading: "Offline-first reliability & sync",
+        heading: "Offline use and sync",
         paragraphs: [
-          "Without a central database, the browser has to be rigorous about persistence. ZenFinance combines local-first storage, an installable PWA shell, and a sync queue that treats cloud writes as replayable intents rather than one-shot requests.",
+          "Because there is no central database, the browser has to store data carefully. ZenFinance keeps data locally, installs as a PWA, and saves failed cloud writes so they can be retried later.",
         ],
         items: [
           {
-            title: "Offline mode and PWA support",
-            body: "The app persists data locally and exposes offline status so users can keep reviewing and entering transactions without a connection. vite-plugin-pwa provides the installable app shell.",
+            title: "Offline mode and installable app",
+            body: "The app keeps data on your device and shows when you are offline, so you can keep checking and entering transactions without a connection. vite-plugin-pwa provides the installable app shell.",
           },
           {
-            title: "Queue, replay, reconcile, repair",
-            body: "November 2026 work added an offline sync queue that stores failed cloud writes locally and replays them after connectivity returns. The cycle includes reconciliation and repair logic, intent versioning, spreadsheet scoping, and recovery from expired OAuth tokens.",
+            title: "Save now, sync later",
+            body: "The November 2026 update added an offline sync queue. Failed cloud writes are stored locally and retried when the connection returns. The queue checks for duplicates, repairs sync state, keeps writes tied to the right spreadsheet and recovers from expired Google tokens.",
           },
           {
-            title: "Transfer and balance accuracy",
-            body: "Transaction changes keep linked account and pot balances consistent. Recent fixes distinguish independent transfers from account transfers, preserve fee and endpoint semantics in balance charts, and handle legacy date formats and currency precision safely.",
+            title: "Transfers and balances stay accurate",
+            body: "Transaction changes keep linked accounts and pots in step. Recent fixes separate independent transfers from account transfers, keep fees and both ends of a transfer correct in balance charts, and handle older date formats and currency precision safely.",
           },
           {
-            title: "Targeted automated tests",
-            body: "Vitest coverage concentrates on the highest-risk logic: AES-GCM encryption and vault decryption, sync queue and recovery, auth token refresh, transfer history calculations, and AI tool actions.",
+            title: "Tests on the risky parts",
+            body: "Vitest tests focus on the logic most likely to break: AES-GCM encryption and vault decryption, the sync queue and recovery, login token refresh, transfer history maths and AI actions.",
           },
         ],
       },
       {
         id: "tradeoffs",
-        heading: "Constraints & trade-offs",
+        heading: "Trade-offs",
         paragraphs: [
-          "Data sovereignty is a set of deliberate trade-offs, not a claim that ZenFinance is the right architecture for every finance product. The constraints below are part of the design and are documented so the engineering choices can be judged honestly.",
+          "Keeping data in your own Google Sheet comes with trade-offs that shape how the app works.",
         ],
         items: [
           {
-            title: "Google account and Sheets dependency",
-            body: "Users need a Google account, and the app inherits Google Sheets API quotas and rate limits. Bulk row inserts and batching reduce that pressure, but a spreadsheet is not a relational database: there are no server-enforced constraints or database transactions to lean on.",
+            title: "You need a Google account and Sheets",
+            body: "You need a Google account, and the app shares Google Sheets API quotas and rate limits. Bulk inserts and batching reduce the pressure, but a spreadsheet is not a relational database: there are no server-enforced constraints or database transactions.",
           },
           {
-            title: "Security depends on the device and Google account",
-            body: "Client-side encryption lowers what a server or spreadsheet leak exposes, but the security boundary still includes the user's device and Google account. Losing access to either can affect recovery, which is why the Privacy Policy states this dependency plainly.",
+            title: "Security depends on your device and Google account",
+            body: "Encrypting in the browser limits what a server or spreadsheet leak could expose, but your device and Google account are still part of the security boundary. Losing access to either can affect recovery. The Privacy Policy says this plainly.",
           },
           {
-            title: "Offline sync complexity moves to the client",
-            body: "Removing a central application database does not remove distributed-state problems; it relocates them. Every offline-capable mutation path must respect intent versioning, spreadsheet scoping, replay ordering, and repair logic when live writes are overwritten.",
+            title: "Offline sync is more work in the browser",
+            body: "Without a central database, the browser has to handle sync itself. Every change made offline has to follow the queue order, stay tied to the right spreadsheet, avoid duplicates and repair state when a newer write wins.",
           },
           {
-            title: "AI capability requires explicit data sharing",
-            body: "Gemini features cannot work without sending selected context to the AI provider. Permission prompts add friction by design, and generated insights or statement extractions still need user review. ZenFinance is a tracking tool, not financial advice.",
+            title: "AI needs some data sharing",
+            body: "Gemini features only work if selected context is sent to Google's AI service. Approval prompts add a step on purpose, and AI insights or extracted transactions still need your review. ZenFinance helps you track money and does not give financial advice.",
           },
         ],
       },
       {
         id: "lessons",
-        heading: "Lessons learned",
+        heading: "What I learned",
         bullets: [
-          "Data ownership is an architecture decision: choosing Google Sheets as the database, encrypting in the browser, and keeping the backend out of the data path makes the privacy promise concrete rather than aspirational.",
-          "AI in a sensitive domain needs a permission boundary: letting the model propose actions while requiring explicit approval keeps assistance useful without handing over autonomous control.",
-          "Offline-first makes sync a product feature: queueing, replay, reconciliation, repair, and targeted tests matter as much as dashboards and charts.",
-          "Small, frequent releases build momentum, but hardening takes longer than the first launch: v1.0.0 became v2.0.0 within six days, while the later sync-queue and transfer fixes show where the real complexity lived.",
+          "Putting the spreadsheet at the centre of the design made the privacy promise real. Encryption happens in the browser, and the backend never holds financial records.",
+          "Letting AI suggest actions while requiring approval was a simple way to keep the assistant useful without giving it control of the data.",
+          "Offline sync took more work than the first release. Saving failed writes, retrying them in order and repairing sync state mattered as much as the charts.",
+          "The first version shipped quickly, but the later sync and transfer fixes took longer. Most of the hard problems showed up after launch.",
         ],
       },
     ],
@@ -482,42 +619,40 @@ export const caseStudies: CaseStudy[] = [
       id: "status",
       heading: "Current status",
       paragraphs: [
-        "ZenFinance is live at https://finance.notedwin.dev as an independent project and remains actively maintained.",
-        "The frontend repository is public and MIT-licensed, and the Express OAuth backend repository is also public. The backend's hosted deployment URL is not linked; the repository source is the reference for its token-exchange and refresh endpoints.",
-        "Data created in the app belongs to the user and is stored locally and in their own Google Sheets/Drive.",
+        "ZenFinance is live at [finance.notedwin.dev](https://finance.notedwin.dev) and I still maintain it.",
+        "Frontend source (MIT): [notedwin-dev/finance-tracker-app](https://github.com/notedwin-dev/finance-tracker-app). OAuth backend: [notedwin-dev/finance-tracker-app-backend](https://github.com/notedwin-dev/finance-tracker-app-backend).",
+        "Data you create in the app stays in your browser and in your own Google Sheets and Drive.",
       ],
     },
-    related: ["sudu-ai", "miss-valentina", "aimis"],
+    related: ["sudu-ai", "miss-valentina", "aimis", "apspace"],
     sources: [
-      "Public frontend repository: notedwin-dev/finance-tracker-app (README, landing page, Privacy Policy, Terms of Service, CHANGELOG, AGENTS.md, package.json, source, and tests)",
-      "Public backend repository: notedwin-dev/finance-tracker-app-backend (README and Express OAuth source)",
-      "Public commit history, including PR #29 (offline sync queue, Nov 2026) and PR #30 (transaction history layout, Nov 2026)",
-      "Live application https://finance.notedwin.dev, checked for availability and metadata",
-      "My own account of personal motivation and design intent (December 2026)",
+      "Public frontend repository: [notedwin-dev/finance-tracker-app](https://github.com/notedwin-dev/finance-tracker-app) (README, landing page, privacy policy, terms, changelog, source and tests)",
+      "Public backend repository: [notedwin-dev/finance-tracker-app-backend](https://github.com/notedwin-dev/finance-tracker-app-backend) (README and Express OAuth source)",
+      "The live app at [finance.notedwin.dev](https://finance.notedwin.dev), checked for availability and metadata",
+      "My own account of why I built it and how I designed it (December 2026)",
     ],
     disclosure:
-      "Written from my own account of personal motivation. Technical details are grounded in the public frontend/backend repositories, changelog, commit history, and Privacy Policy as of December 2026. Personal outcome is presented as motivation and design intent only; no unmeasured savings or behaviour-change results are claimed. No personal financial data, credentials, or API keys are published.",
+      "I wrote this from my own notes and the public repositories, changelog and privacy policy as of December 2026.",
   },
   {
     slug: "aimis",
     name: "AIMIS",
     category: "Independent final-year project",
-    title: "AIMIS — AI mock interview simulator case study",
+    title: "AIMIS case study: AI mock interview practice",
     summary:
-      "My final-year project: a voice-first AI mock interview platform where candidates practise in LiveKit rooms, receive criteria-weighted feedback reports, and opt in to recruiter discovery — built with Next.js, PostgreSQL/Prisma, and bring-your-own AI provider keys encrypted with AES-256-GCM.",
-    metaTitle:
-      "AIMIS Case Study — AI Mock Interview Simulator | Edwin Ng (NotEdwin)",
+      "My final-year project: a web app where you practise job interviews with an AI interviewer by voice or text, get a feedback report scored across five criteria, and choose whether recruiters can see your profile.",
+    metaTitle: "AIMIS Case Study | Edwin Ng (NotEdwin)",
     metaDescription:
-      "My final-year project AIMIS: a voice mock-interview platform with BYOK AI providers, AES-256-GCM key encryption, weighted rubric feedback, Next.js, PostgreSQL/Prisma, and LiveKit.",
-    role: "Solo developer — final-year project; designed and built the full-stack app, database schema, provider integrations, and LiveKit voice agent worker",
-    dates: "Oct 2026 – Dec 2026",
-    statusLabel: "Live demo — public source",
+      "My final-year project AIMIS lets you practise mock interviews by voice or text, get scored feedback, and bring your own AI keys. Built with Next.js, Prisma and LiveKit.",
+    role: "Solo developer for my final-year project. I designed and built the app, database, AI provider setup and LiveKit voice worker.",
+    dates: "Oct 2026 to Dec 2026",
+    statusLabel: "Live demo · Public source",
     statusDetail:
-      "Live at aimis.notedwin.dev (sign-in required). The repository is public; no license file is declared.",
+      "Live at [aimis.notedwin.dev](https://aimis.notedwin.dev) (sign-in required). The [repository](https://github.com/notedwin-dev/ai-mock-interview) is public and has no license file.",
     statusTone: "public",
     sourceLabel: "Public",
     sourceDetail:
-      "The repository notedwin-dev/ai-mock-interview is public, including its source, Prisma schema and migrations, tests, and deployment docs. No provider keys, credentials, résumés, or interview transcripts are published.",
+      "GitHub: [notedwin-dev/ai-mock-interview](https://github.com/notedwin-dev/ai-mock-interview).",
     technologies: [
       "Next.js 16",
       "React 19",
@@ -538,329 +673,430 @@ export const caseStudies: CaseStudy[] = [
       "Vercel",
     ],
     techNote:
-      "Verified from the public repository's README, package.json, Prisma schema and migrations, source, and repository tree in December 2026. The app is Next.js 16.4 with React 19.3, PostgreSQL 17 via Prisma 7.10 and @prisma/adapter-pg; live interview rooms use LiveKit with a separate LiveKit Agents worker deployed to LiveKit Cloud.",
+      "The app uses Next.js 16 with React 19, PostgreSQL 17 through Prisma 7, and a separate LiveKit Agents worker deployed to LiveKit Cloud.",
     links: [
       {
         label: "Live demo",
         href: "https://aimis.notedwin.dev",
         kind: "external",
         description:
-          "Production app at aimis.notedwin.dev — sign in or create an account to practise a mock interview.",
+          "The live app at aimis.notedwin.dev. Sign in or create an account to try a mock interview.",
       },
       {
         label: "Public source on GitHub",
         href: "https://github.com/notedwin-dev/ai-mock-interview",
         kind: "external",
         description:
-          "Next.js app, Prisma schema and migrations, LiveKit agent worker, tests, and deployment docs.",
+          "Next.js app, database schema and migrations, LiveKit agent worker, tests and deployment notes.",
       },
     ],
     overview: {
       id: "overview",
-      heading: "Overview & problem",
+      heading: "Overview",
       paragraphs: [
-        "AIMIS — the AI-Assisted Mock Interview Simulation and Feedback System — is my final-year project (APU3F2605SE). It is a web app where candidates practise job interviews by voice against an AI interviewer, then receive a structured, criteria-based evaluation of each answer.",
-        "I built it around a practical gap: rehearsing alone gives you no transcript, no structured scoring, and no interviewer who follows up on what you actually said. AIMIS turns that into a meeting-style room with microphone and speaker checks, spoken questions, live transcription, adaptive follow-ups, and a typed-answer fallback — followed by a feedback report with strengths, improvement areas, and a recommended answer for each question.",
-        "The system is bring-your-own-key by design. Candidates configure speech recognition, the interviewer LLM, text-to-speech, and the feedback scorer independently, or choose a pre-configured realtime runtime. Keys are encrypted at rest with AES-256-GCM, write-only in the UI, and used only on the server; a failed provider is reported rather than silently replaced.",
-        "Profiles are private by default. Recruiters can discover only candidates who explicitly publish their profile, and résumés are visible only while active sharing consent exists.",
+        "AIMIS is my final-year project (APU3F2605SE). It is a web app where you practise job interviews with an AI interviewer by voice or text, then get a feedback report on your answers.",
+        "Practising alone gives you no transcript, no scoring and no interviewer who follows up on what you said. AIMIS gives you a meeting-style room with microphone and speaker checks, spoken questions, live transcripts, follow-up questions, and the option to type an answer. After the interview you get a report with strengths, areas to improve and a suggested answer for each question.",
+        "You can bring your own AI keys. You choose the speech recognition, interviewer model, text-to-speech and scoring providers separately, or pick a ready-made realtime setup. Keys are encrypted before they are saved, only shown as blank fields in the UI, and used only on the server. If a provider fails, the app tells you instead of switching silently.",
+        "Profiles are private by default. Recruiters can only find you if you choose to publish your profile, and your résumé is visible only while you allow sharing.",
       ],
       bullets: [
-        "What it does: voice-first mock interviews with an AI interviewer, adaptive follow-ups, live transcripts, interview history, and a typed-answer fallback.",
-        "Feedback: an overall score, strengths, improvement areas, and per-answer feedback with a recommended answer, weighted across five criteria and three evaluation styles.",
-        "Privacy defaults: private profiles, opt-in recruiter discovery, revocable résumé consent, data export, and account deletion with a seven-day grace period.",
-        "Current status: live demo at aimis.notedwin.dev (account required) with public source on GitHub; no license file is declared.",
+        "What it does: mock interviews by voice or text with an AI interviewer, follow-up questions, live transcripts, interview history and a typed-answer option.",
+        "Feedback: an overall score, strengths, areas to improve, and feedback for each answer with a suggested answer. Answers are scored 0 to 5 across five criteria and weighted in three styles.",
+        "Privacy: private profiles by default, optional recruiter visibility, résumé sharing you can turn off, data export, and account deletion with a seven-day grace period.",
+        "Status: live demo at [aimis.notedwin.dev](https://aimis.notedwin.dev) (account required) with [public source on GitHub](https://github.com/notedwin-dev/ai-mock-interview) and no license file.",
       ],
     },
     timeline: {
       heading: "Build timeline",
       intro:
-        "Dates below come from the public repository history: the initial Create Next App commit is dated 12 October 2026, the project scaffold and migrations landed on 13 November 2026, and feature development continued through 16 December 2026.",
+        "The first commit is dated 12 October 2026, the project setup and first database migration landed on 13 November 2026, and feature work continued through 16 December 2026.",
       entries: [
         {
-          role: "Scaffold, schema, auth & provider vault",
-          dates: "12 Oct – 14 Nov 2026",
+          role: "Project setup, database, login and key storage",
+          dates: "12 Oct to 14 Nov 2026",
           points: [
-            "Started from a Create Next App commit on 12 October 2026, then established the Next.js 16 + Prisma 7 + Docker scaffold, engineering conventions, Vitest/CI gate, and the initial migration on 13 November 2026.",
-            "Added Auth.js v5 credentials authentication with Argon2id, BYOK provider credential encryption with AES-256-GCM, an SSRF base-URL guard, and the provider preset registry.",
+            "Started from a Create Next App commit on 12 October 2026, then set up Next.js 16, Prisma 7, Docker, coding conventions, a Vitest and CI check, and the first migration on 13 November 2026.",
+            "Added Auth.js v5 login with Argon2id, encrypted storage for user AI keys with AES-256-GCM, a check that blocks unsafe provider URLs, and a list of provider presets.",
           ],
         },
         {
-          role: "Typed interview slice, profiles & provider configuration",
+          role: "Typed interviews, profiles and provider settings",
           dates: "15 Nov 2026",
           points: [
-            "Built the typed interview vertical slice: session lifecycle, typed turns, and transcript persistence.",
-            "Implemented private-by-default candidate profiles with résumé upload and revocable consent, plus provider configuration CRUD, capability probes, and model/voice discovery.",
+            "Built the typed interview flow: session lifecycle, typed answers and saved transcripts.",
+            "Added private-by-default candidate profiles with résumé upload and revocable consent, plus provider settings, connection checks and model and voice discovery.",
           ],
         },
         {
-          role: "Voice rooms, evaluation & hardening",
-          dates: "Late Nov – Dec 2026",
+          role: "Voice rooms, scoring and fixes",
+          dates: "Late Nov to Dec 2026",
           points: [
-            "Added LiveKit WebRTC rooms and the LiveKit Agents worker, realtime transcript handling, scheduled invitations, and planned-question generation.",
-            "Implemented the evaluation service and feedback report across five weighted criteria and three styles, then fixed malformed-JSON repair and 0/5 scoring edge cases in December 2026.",
-            "Hardened turn capture, reconnect/re-entry, transcript ordering, provider error messages, candidate-review recordings with 24-hour retention, and account export and seven-day deletion.",
+            "Added LiveKit WebRTC rooms and the LiveKit Agents worker, live transcript handling, scheduled invitations and planned questions.",
+            "Built the scoring service and feedback report for five weighted criteria and three styles, then fixed broken JSON handling and 0/5 scoring edge cases in December 2026.",
+            "Improved answer capture, reconnects, transcript ordering, provider error messages, candidate-review recordings with 24-hour retention, and account export and seven-day deletion.",
           ],
         },
       ],
     },
     contributions: {
-      heading: "What I built vs. project context",
-      intro:
-        "AIMIS is a solo final-year project, so the application, data model, provider layer, and agent worker are my work. The second column separates the platforms and product boundaries the project depends on.",
-      individual: {
-        label: "What I designed and built",
-        items: [
-          "I designed and built the Next.js 16 App Router app: candidate dashboard and interview planner, meeting-style interview room, feedback reports, profile and résumé management, and recruiter discovery.",
-          "I modelled the PostgreSQL database in Prisma 7: 15 tables and 17 append-only migrations covering accounts, candidate profiles, résumés, provider configurations, interview sessions, generation, planned questions, conversation messages, assessment units, evaluations, criterion scores, and recordings.",
-          "I built the BYOK provider layer: eight presets plus a custom OpenAI-compatible endpoint across speech recognition, LLM, text-to-speech, and scoring, with AES-256-GCM envelope encryption, key-version support, write-only key handling, and server-side base-URL validation.",
-          "I built the LiveKit voice stack: WebRTC room tokens and lifecycle, an AI interviewer worker deployed to LiveKit Cloud, realtime transcript handling, adaptive follow-ups, and a typed-answer fallback.",
-          "I built the evaluation pipeline: a five-criterion 0–5 rubric, three weighting modes, server-computed weighted scores, one evaluation per interview with bounded retries and manual retry, malformed-JSON repair, and per-answer feedback with recommended answers.",
-          "I implemented privacy and account controls — private-by-default profiles, opt-in recruiter visibility, revocable résumé consent, data export, seven-day account deletion, and consent-based candidate-review recordings with 24-hour retention — plus 147 Vitest test files and a GitHub Actions CI gate.",
-        ],
-      },
-      team: {
-        label: "Project context & boundaries",
-        items: [
-          "I built AIMIS independently as my final-year project (APU3F2605SE), and the public repository is under my notedwin-dev account.",
-          "BYOK lets candidates choose providers per capability; exact model IDs are preserved, and provider failures are surfaced with actionable messages instead of silent substitutions.",
-          "The public repository carries no license file; it is public for review and reference, with no open-source licence terms declared.",
-          "The demo requires an account, and the public repository contains no provider keys, user credentials, résumés, interview transcripts, or personal data.",
-          "AI evaluation is practice guidance, not a hiring decision; the admin portal is deferred and camera or recorded media is never used as AI input.",
-          "Third-party platforms include Vercel for app hosting, LiveKit Cloud for the agent worker, PostgreSQL, optional Upstash Redis caching, and local volume or S3-compatible résumé storage.",
-        ],
-      },
+      heading: "What I built",
+      groups: [
+        {
+          label: "Product and experience",
+          items: [
+            "I built the Next.js 16 app: candidate dashboard and interview planner, meeting-style interview room, feedback reports, profile and résumé pages, and recruiter search.",
+            "I designed the PostgreSQL database in Prisma 7: 15 tables and 17 migrations for accounts, candidate profiles, résumés, provider settings, interview sessions, generation, planned questions, conversation messages, question groups, evaluations, criterion scores and recordings.",
+            "I built the LiveKit voice stack: WebRTC room tokens and lifecycle, an AI interviewer worker deployed to LiveKit Cloud, live transcripts, follow-up questions and a typed-answer option.",
+          ],
+        },
+        {
+          label: "Interview and AI",
+          items: [
+            "I built the AI provider layer: eight presets and a custom OpenAI-compatible endpoint for speech recognition, the interviewer model, text-to-speech and scoring, with encrypted keys, key versions, write-only key fields and server-side URL checks.",
+            "I built the scoring pipeline: five criteria scored 0 to 5, three weighting styles, scores calculated on the server, one evaluation per interview with limited retries and a manual retry, JSON repair, and feedback with a suggested answer for each question.",
+            "Candidates choose their own providers for each part of the AI pipeline. Exact model IDs are kept, and provider errors explain what went wrong instead of quietly switching models.",
+          ],
+        },
+        {
+          label: "Security and privacy",
+          items: [
+            "I added privacy and account controls: private-by-default profiles, optional recruiter visibility, revocable résumé consent, data export, seven-day account deletion, and consent-based candidate-review recordings kept for 24 hours.",
+            "AI feedback is practice guidance, not a hiring decision. There is no admin portal yet, and camera or recorded media is never sent to AI as input.",
+            "I built AIMIS independently as my final-year project (APU3F2605SE), and the public repository is under my notedwin-dev account. It has no license file, and the demo requires an account.",
+          ],
+        },
+        {
+          label: "Quality and operations",
+          items: [
+            "I wrote 147 Vitest test files and set up a GitHub Actions CI check covering login, provider encryption and settings, the URL guard, interview lifecycle, scoring and schema validation.",
+            "Third-party services include Vercel for app hosting, LiveKit Cloud for the agent worker, PostgreSQL, optional Upstash Redis caching, and local disk or S3-compatible storage for résumés.",
+          ],
+        },
+      ],
     },
     sections: [
       {
         id: "architecture",
-        heading: "Architecture & data flow",
+        heading: "How it works",
         paragraphs: [
-          "AIMIS splits into two runtimes: the Next.js 16 web app owns the product, persistence, and API routes, while a separate LiveKit Agents worker conducts the spoken interview inside LiveKit WebRTC rooms. Keeping them separate let me deploy the web app to Vercel and the agent to LiveKit Cloud, and kept the realtime worker from becoming a second copy of the product logic.",
-          "The app is API-first: pages live under the App Router, while auth-guarded route handlers under /api/v1 manage interviews, invitations, turns, transcripts, provider configuration, profile and résumé consent, account export and deletion, and LiveKit webhooks. Next.js 16 replaces middleware.ts with proxy.ts for redirects only, so authorization stays in route handlers.",
+          "AIMIS has two parts. The Next.js 16 web app handles the pages, database and API routes. A separate LiveKit Agents worker runs the spoken interview inside LiveKit WebRTC rooms. Keeping them separate let me deploy the web app on Vercel and the worker on LiveKit Cloud, and kept the realtime worker from duplicating product logic.",
+          "Pages use the App Router, and protected API routes under /api/v1 handle interviews, invitations, answers, transcripts, provider settings, profile and résumé consent, account export and deletion, and LiveKit webhooks. Next.js 16 uses proxy.ts instead of middleware.ts for redirects only, so permission checks stay in the route handlers.",
         ],
         architectureFlow: {
           summary:
-            "A Next.js 16 app on Vercel handles the candidate and recruiter UI and API routes; Auth.js sessions and PostgreSQL via Prisma hold application data; a separate LiveKit Agents worker runs AI interview roles inside LiveKit WebRTC rooms; provider adapters call the candidate's own encrypted ASR, LLM, TTS and scoring endpoints.",
+            "A Next.js 16 app on Vercel serves the candidate and recruiter pages and API routes. Auth.js sessions and PostgreSQL through Prisma hold app data. A separate LiveKit Agents worker runs AI interview roles inside LiveKit WebRTC rooms. Provider adapters call the candidate's own encrypted speech recognition, model, text-to-speech and scoring endpoints.",
           layers: [
             {
-              label: "Client & UI",
+              label: "Client and UI",
               nodes: [
                 {
-                  title: "Next.js 16 App Router + React 19",
+                  title: "Next.js 16 App Router and React 19",
                   description:
-                    "Candidate dashboard, interview planner, meeting-style interview room, feedback reports, recruiter search, and provider configuration, styled with Tailwind CSS 4.",
+                    "Candidate dashboard, interview planner, meeting-style interview room, feedback reports, recruiter search and provider settings, styled with Tailwind CSS 4.",
                   items: [
                     "Waiting room with microphone and speaker checks",
-                    "Live transcript and typed-answer fallback",
+                    "Live transcript and typed-answer option",
                     "Write-only provider key fields",
                   ],
                 },
               ],
             },
             {
-              label: "Application & API",
+              label: "App and API",
               nodes: [
                 {
                   title: "Route handlers under /api/v1",
                   description:
-                    "Auth-guarded endpoints for interviews, invitations, turns, transcripts, evaluation, profiles, résumés, provider configuration, account export and deletion, plus LiveKit webhooks.",
+                    "Protected endpoints for interviews, invitations, answers, transcripts, scoring, profiles, résumés, provider settings, account export and deletion, plus LiveKit webhooks.",
                 },
                 {
-                  title: "Evaluation service",
+                  title: "Scoring service",
                   description:
-                    "Scores assessment units (a question and its follow-ups) once per interview across five criteria, computes weighted totals server-side, and exposes retry controls.",
+                    "Scores each question and its follow-ups once per interview across five criteria, calculates weighted totals on the server, and offers retry controls.",
                 },
               ],
             },
             {
-              label: "Realtime voice & AI",
+              label: "Voice and AI",
               nodes: [
                 {
                   title: "LiveKit WebRTC rooms",
                   description:
-                    "Meeting-style voice rooms with server-issued tokens, room lifecycle webhooks, and a separate LiveKit Agents worker deployed to LiveKit Cloud.",
+                    "Meeting-style voice rooms with server-issued tokens, room lifecycle webhooks and a separate LiveKit Agents worker on LiveKit Cloud.",
                 },
                 {
-                  title: "Agent worker & provider adapters",
+                  title: "Agent worker and provider adapters",
                   description:
-                    "One worker serves both interview planning and interviewer roles. Custom mode composes candidate-configured ASR, LLM and TTS; realtime mode uses a pre-configured Gemini Live, OpenAI or ElevenLabs runtime.",
+                    "One worker handles interview planning and the interviewer role. Custom mode uses the candidate's chosen speech recognition, model and text-to-speech providers. Realtime mode uses a ready-made Gemini Live, OpenAI or ElevenLabs setup.",
                 },
               ],
             },
             {
-              label: "Data, auth & security",
+              label: "Data, login and security",
               nodes: [
                 {
-                  title: "PostgreSQL 17 + Prisma 7",
+                  title: "PostgreSQL 17 and Prisma 7",
                   description:
-                    "15 tables covering users, profiles, résumés, provider configurations, interview sessions, generation, messages, assessment units, evaluations and recordings; 17 append-only migrations.",
+                    "15 tables for users, profiles, résumés, provider settings, interview sessions, generation, messages, question groups, evaluations and recordings, with 17 migrations.",
                 },
                 {
-                  title: "Auth.js v5 + BYOK vault",
+                  title: "Auth.js v5 and encrypted keys",
                   description:
-                    "Credentials auth with Argon2id and JWT sessions; résumés in local or S3-compatible storage; optional Upstash Redis cache; provider keys encrypted with versioned AES-256-GCM envelopes.",
+                    "Email and password login with Argon2id and JWT sessions, résumés in local or S3-compatible storage, optional Upstash Redis cache, and provider keys encrypted with versioned AES-256-GCM envelopes.",
                 },
               ],
             },
           ],
           notes: [
-            "The Next.js app and the LiveKit agent worker are separate deployments: Vercel hosts the app and LiveKit Cloud runs the worker, with Docker Compose included for self-hosting.",
-            "Provider API keys are encrypted at rest, never returned to the browser, and decrypted only immediately before an outbound server call.",
-            "Camera and recorded media are never used as AI input; evaluation is practice guidance, not a hiring decision.",
+            "The Next.js app and the LiveKit worker deploy separately: Vercel hosts the app and LiveKit Cloud runs the worker. Docker Compose is included for self-hosting.",
+            "Provider API keys are encrypted at rest, never sent back to the browser, and decrypted only right before a server call.",
+            "Camera and recorded media are never used as AI input. Scoring is practice guidance, not a hiring decision.",
           ],
         },
         items: [
           {
-            title: "Two runtimes, one session model",
-            body: "The web app creates interview sessions, issues LiveKit tokens, and persists transcripts and turns; the worker follows the shared interview generation contract and calls back to the app origin so session state stays in sync. The same product flow supports a typed-answer fallback when voice is not practical.",
+            title: "Two parts, one session",
+            body: "The web app creates interview sessions, issues LiveKit tokens and saves transcripts and answers. The worker follows the same interview plan and calls back to the app so session state stays in sync. The same flow also works with typed answers when voice is not practical.",
           },
           {
-            title: "Database, storage & migrations",
-            body: "PostgreSQL 17 is accessed through Prisma 7 and @prisma/adapter-pg; the schema has 15 tables and 17 append-only migrations. Résumés live in a local volume or an S3-compatible bucket, and Upstash Redis provides an optional shared cache for provider and ownership lookups.",
+            title: "Database, storage and migrations",
+            body: "PostgreSQL 17 is accessed through Prisma 7 and @prisma/adapter-pg. The schema has 15 tables and 17 migrations. Résumés live on a local disk or in an S3-compatible bucket, and Upstash Redis provides an optional shared cache for provider and ownership lookups.",
           },
           {
-            title: "Next.js 16 & Prisma 7 specifics",
-            body: "Next.js 16 uses proxy.ts instead of middleware.ts for redirects only, keeping authorization in route handlers. Prisma 7 reads its configuration from prisma7.config.ts and uses a driver adapter; standalone output is enabled only for the Docker build.",
+            title: "Next.js 16 and Prisma 7 details",
+            body: "Next.js 16 uses proxy.ts instead of middleware.ts for redirects only, so permission checks stay in route handlers. Prisma 7 reads its config from prisma7.config.ts and uses a driver adapter. Standalone output is enabled only for the Docker build.",
           },
         ],
       },
       {
         id: "providers",
-        heading: "Bring-your-own-key provider layer",
+        heading: "Bring your own AI keys",
         paragraphs: [
-          "Instead of hard-coding one AI vendor, AIMIS lets each candidate choose speech recognition (ASR), the interviewer LLM, text-to-speech (TTS), the feedback scorer, and an optional realtime runtime independently. That makes the app usable across different budgets, regions, and model preferences, and keeps the project from carrying every candidate's inference bill.",
-          "Eight presets cover Google, OpenAI, Anthropic, DeepSeek, Z.ai GLM, Qwen, Fish Audio, and ElevenLabs, alongside a custom OpenAI-compatible endpoint with per-capability settings. The provider registry declares which capabilities each preset can serve — for example, Speech API and Realtime on OpenAI, native TTS and ASR on Fish Audio, and LLM/scorer capabilities on DeepSeek, Z.ai GLM, and Qwen.",
+          "AIMIS does not lock you to one AI vendor. You choose the speech recognition, the interviewer model, text-to-speech, the scoring model and an optional realtime setup separately. That lets people use providers that fit their budget, region and model preference, and means the project does not pay for every practice session.",
+          "There are eight presets: Google, OpenAI, Anthropic, DeepSeek, Z.ai GLM, Qwen, Fish Audio and ElevenLabs. You can also add a custom OpenAI-compatible endpoint with settings for each capability. Each preset lists which jobs it can do. For example, OpenAI supports Speech API and Realtime, Fish Audio supports native text-to-speech and speech recognition, and DeepSeek, Z.ai GLM and Qwen can handle the interviewer model and scoring.",
         ],
+        steps: {
+          title: "How a saved provider key is handled",
+          summary:
+            "Keys are encrypted before they reach the database and decrypted only for a server call to the provider.",
+          steps: [
+            {
+              icon: "key",
+              title: "Enter a provider key",
+              description:
+                "Key fields in the settings UI are write-only, so saved keys are never sent back to the browser.",
+            },
+            {
+              icon: "lock",
+              title: "Encrypt before saving",
+              description:
+                "AES-256-GCM uses a fresh 12-byte IV and 16-byte auth tag, stored as a versioned envelope next to its key version.",
+            },
+            {
+              icon: "shield",
+              title: "Keep the master key separate",
+              description:
+                "The master key lives outside the database. Key rotation can keep older keys, and decryption stops safely if a version is missing or the auth tag fails.",
+            },
+            {
+              icon: "server",
+              title: "Decrypt only for a server call",
+              description:
+                "The server decrypts the key right before a request to the provider, does not cache it, and never writes it to logs.",
+            },
+          ],
+        },
         items: [
           {
-            title: "Encrypted, versioned credential storage",
-            body: "Saved keys are sealed with AES-256-GCM using a fresh 12-byte IV and 16-byte auth tag per encryption, and stored as a versioned envelope (v<version>:<iv>:<tag>:<ciphertext>) next to the key version recorded in the database. The master key lives outside the database; rotation can retain legacy keys so older rows stay decryptable. Decryption fails closed if a key version is missing or the auth tag does not verify.",
+            title: "Encrypted key storage with versions",
+            body: "Saved keys are encrypted with AES-256-GCM using a fresh 12-byte IV and 16-byte auth tag each time. They are stored in a versioned envelope (v<version>:<iv>:<tag>:<ciphertext>) next to the key version in the database. The master key lives outside the database, and key rotation can keep older keys so old rows still decrypt. Decryption stops safely if a key version is missing or the auth tag fails.",
           },
           {
-            title: "Write-only UI, server-only use",
-            body: "Provider keys are write-only in the configuration UI and never sent to the browser or written to logs. Plaintext keys are decrypted immediately before an outbound provider call and are not cached. Exact model IDs are stored and preserved.",
+            title: "Keys stay on the server",
+            body: "Provider keys are write-only in the settings UI and are never sent to the browser or written to logs. Keys are decrypted only right before a server call to the provider and are not cached. Exact model IDs are saved and kept.",
           },
           {
-            title: "Capability probes & model discovery",
-            body: "The provider layer includes capability probes and discovery calls for models and voices, so the UI can suggest valid choices while keeping the exact model ID. Probe and stream utilities cover different wire formats, including native Fish Audio ASR/TTS and Google Gemini TTS.",
+            title: "Provider checks and model discovery",
+            body: "The provider layer checks connections and looks up available models and voices, so the UI can suggest valid choices while keeping the exact model ID. The checks handle different API formats, including native Fish Audio speech recognition and text-to-speech and Google Gemini text-to-speech.",
           },
           {
-            title: "Base-URL guard & explicit failure",
-            body: "Custom endpoints are validated server-side: URLs must be absolute, use an allowed protocol, contain no credentials, and avoid localhost, private, loopback, link-local/metadata and internal hostnames or literal addresses. When a provider fails, the app reports what failed and what to do instead of quietly substituting another provider or model.",
+            title: "Safe custom URLs and clear errors",
+            body: "Custom endpoints are checked on the server. URLs must be absolute, use an allowed protocol, contain no credentials, and avoid localhost, private, loopback, link-local, metadata and internal hostnames or addresses. When a provider fails, the app says what failed and what to do instead of quietly switching to another provider or model.",
           },
           {
-            title: "Realtime vs composed modes",
-            body: "Candidates can run a pre-configured realtime agent runtime (Gemini Live by default, with OpenAI and ElevenLabs supported by the worker) or compose their own ASR, LLM, and TTS providers. The worker keeps both paths under one LiveKit agent deployment using role-based dispatch metadata.",
+            title: "Realtime and custom modes",
+            body: "You can use a ready-made realtime agent (Gemini Live by default, with OpenAI and ElevenLabs also supported by the worker) or combine your own speech recognition, model and text-to-speech providers. The worker handles both paths in one LiveKit agent deployment using role-based dispatch metadata.",
           },
         ],
       },
       {
         id: "evaluation",
-        heading: "Voice interviews & criteria-based evaluation",
+        heading: "Voice interviews and scoring",
         paragraphs: [
-          "The interview flow is built around a meeting-style room rather than a chat box. Candidates pick a target role, job description, interview type, and evaluation style, pass through microphone and speaker checks in a waiting room, and then answer spoken questions. The interviewer adapts follow-up questions to each answer; a live transcript runs alongside, and candidates can type an answer when voice is not workable.",
-          "When the interview ends, evaluation runs on assessment units — a question together with its follow-ups — once per interview. The report combines an overall score, strengths, improvement areas, and per-answer feedback with a recommended answer.",
+          "The interview is built around a meeting-style room rather than a chat box. You choose a target role, job description, interview type and evaluation style, check your microphone and speakers in a waiting room, and then answer spoken questions. The interviewer asks follow-up questions based on your answer, a live transcript runs alongside, and you can type an answer when voice is not practical.",
+          "When the interview ends, each question and its follow-ups are scored together once per interview. The report shows an overall score, strengths, areas to improve, and feedback for each answer with a suggested answer.",
         ],
+        steps: {
+          title: "From interview answer to feedback report",
+          summary:
+            "Each question and its follow-ups are scored once, then the report brings the scores and feedback together.",
+          steps: [
+            {
+              icon: "mic",
+              title: "Answer in the room",
+              description:
+                "Speak in a LiveKit WebRTC room or type an answer, with live transcripts and follow-up questions.",
+            },
+            {
+              icon: "clipboard",
+              title: "Score each question group",
+              description:
+                "Each question and its follow-ups are scored together once per interview across five criteria from 0 to 5.",
+            },
+            {
+              icon: "calculator",
+              title: "Weight and total in code",
+              description:
+                "Supportive, Balanced and Rigorous styles change the weights. Server code calculates the question and overall totals.",
+            },
+            {
+              icon: "message",
+              title: "Read the feedback report",
+              description:
+                "The report shows an overall score, strengths, areas to improve, and feedback for each answer with a suggested answer.",
+            },
+          ],
+        },
         items: [
           {
             title: "Five criteria, three weighting styles",
-            body: "Every answer is scored 0–5 on relevance; accuracy and correctness; depth and evidence; structure and reasoning; and communication and reflection. Supportive, Balanced, and Rigorous modes change the weights: Supportive puts 25% each on relevance and communication, Balanced puts 25% on accuracy, and Rigorous puts 30% on accuracy and 25% on structure. Weights are stored as integer basis points so they sum exactly.",
+            body: "Each answer is scored 0 to 5 on relevance; accuracy and correctness; depth and evidence; structure and reasoning; and communication and reflection. Supportive, Balanced and Rigorous styles change the weights: Supportive puts 25% each on relevance and communication, Balanced puts 25% on accuracy, and Rigorous puts 30% on accuracy and 25% on structure. Weights are stored as whole numbers so they add up exactly.",
           },
           {
-            title: "Scores computed in application code",
-            body: "The model supplies per-criterion scores, but the weighted unit and overall totals are always calculated in code — never trusted from the model's arithmetic. The overall score averages each criterion across assessed units before applying mode weights, so one long answer cannot dominate the result. A genuinely empty answer scores 0 rather than being clamped to 1.",
+            title: "Scores calculated in code",
+            body: "The model gives scores for each criterion, but the weighted question and overall totals are always calculated in code. The app never trusts the model's arithmetic. The overall score averages each criterion across all scored questions before applying the style weights, so one long answer cannot dominate the result. A truly empty answer scores 0 instead of being raised to 1.",
           },
           {
-            title: "Bounded retries & repair",
-            body: "Evaluation runs once per interview with bounded retries and a manual Retry action. Recent fixes allowed 0/5 scores so feedback always generates, and repaired malformed model JSON before schema validation so a formatting hiccup does not strand the report.",
+            title: "Limited retries and JSON repair",
+            body: "Scoring runs once per interview with a limited number of retries and a manual Retry button. Recent fixes allowed 0/5 scores so feedback always generates, and repaired malformed model JSON before validation so a formatting error does not lose the report.",
           },
           {
-            title: "History & reports",
-            body: "Interview history, transcripts, and feedback reports stay available until the owner deletes them. Reports preserve the rubric and prompt versions with the scorer provider and model identity, and per-answer criteria include evidence and rationale.",
+            title: "History and reports",
+            body: "Interview history, transcripts and feedback reports stay available until you delete them. Reports keep the rubric and prompt versions along with the scoring provider and model, and each answer's criteria include evidence and reasoning.",
           },
         ],
       },
       {
         id: "privacy",
-        heading: "Privacy, consent & account controls",
+        heading: "Privacy, consent and your account",
         paragraphs: [
-          "Interview practice involves transcripts, career history, and sometimes résumés, so privacy defaults are part of the data model rather than a settings-page afterthought. A candidate's profile starts private, and recruiters only ever see an allowlisted projection of what the candidate chooses to publish.",
+          "Interview practice involves transcripts, career history and sometimes résumés, so privacy is part of the data model from the start. A profile starts private, and recruiters only see the fields you choose to publish.",
         ],
+        steps: {
+          title: "Privacy controls and data retention",
+          summary:
+            "Profiles start private, sharing is a separate choice, and account data has a clear exit.",
+          steps: [
+            {
+              icon: "eye-off",
+              title: "Private profile by default",
+              description:
+                "Recruiters only see published fields after you choose to make your profile visible.",
+            },
+            {
+              icon: "file",
+              title: "Résumé sharing is separate consent",
+              description:
+                "Consent records a version and timestamp. Turning it off stops future recruiter access.",
+            },
+            {
+              icon: "clock",
+              title: "Recordings kept for 24 hours",
+              description:
+                "Candidate-review recordings are opt-in, capped at 15 MB, and kept for 24 hours.",
+            },
+            {
+              icon: "download",
+              title: "Export or delete your account",
+              description:
+                "You can export your data or request deletion, with a seven-day grace period before permanent deletion.",
+            },
+          ],
+        },
         items: [
           {
-            title: "Private-by-default profiles & opt-in recruiter discovery",
-            body: "Candidate profiles are private by default. A candidate must explicitly publish their profile before it appears in recruiter search; a single public-projection module is the allowlist point for recruiter-visible fields.",
+            title: "Private profiles and optional recruiter search",
+            body: "Candidate profiles are private by default. You have to publish your profile before it appears in recruiter search, and one shared allowlist decides which fields recruiters can see.",
           },
           {
-            title: "Résumé consent that can be revoked",
-            body: "Résumés are stored in local volume or an S3-compatible bucket and shared with recruiters only while active consent exists. Consent carries a version and timestamp, and revoking it stops future access.",
+            title: "Résumé sharing you can turn off",
+            body: "Résumés are stored on a local disk or in an S3-compatible bucket and shared with recruiters only while you allow it. Consent records a version and timestamp, and turning it off stops future access.",
           },
           {
-            title: "Export, deletion & retention",
-            body: "Candidates can export their account data and delete their account with a seven-day grace period before permanent deletion; a scheduled purge job, authorized with a secret, cleans up expired accounts and recordings. Optional candidate-review recordings use an explicit consent version, a 15 MB upload cap, and a 24-hour retention window.",
+            title: "Export, deletion and retention",
+            body: "You can export your account data and delete your account, with a seven-day grace period before permanent deletion. A scheduled cleanup job, protected by a secret, removes expired accounts and recordings. Optional candidate-review recordings require explicit consent, are capped at 15 MB and are kept for 24 hours.",
           },
           {
             title: "No camera or recorded media as AI input",
-            body: "Camera and recorded media are never sent to an AI provider. The README lists that boundary as out of scope by design, and recording policy keeps captured media for the candidate's own review only.",
+            body: "Camera and recorded media are never sent to an AI provider. The README lists this as out of scope on purpose, and recordings are kept only for the candidate's own review.",
           },
           {
-            title: "No secrets or personal data in the public repo",
-            body: "The public repository contains no provider keys, API secrets, résumés, interview transcripts, or personal data. Key encryption and purge secrets are supplied through environment variables, with .env.example as the template.",
+            title: "Secrets come from environment variables",
+            body: "Encryption and cleanup secrets come from environment variables, with .env.example as the template.",
           },
         ],
       },
       {
         id: "decisions",
-        heading: "Key decisions & trade-offs",
+        heading: "Key choices and trade-offs",
         paragraphs: [
-          "These are the choices that shaped AIMIS most, and the costs that came with them.",
+          "These are the choices that shaped AIMIS most, and what they cost.",
         ],
         items: [
           {
-            title: "BYOK over a single hosted model",
-            body: "Bring-your-own-key gives candidates control over provider choice, cost, and latency per capability, and avoids the project fronting inference costs for every practice session. The trade-off is setup friction: candidates must configure four capabilities or pick realtime mode, and every failure path has to explain whether the key, model, quota, or endpoint is the problem.",
+            title: "Your own AI keys instead of one hosted model",
+            body: "Bringing your own keys gives you control over provider, cost and speed for each part of the pipeline, and avoids the project paying for every practice session. The trade-off is setup: you have to configure four capabilities or pick realtime mode, and every error has to explain whether the key, model, quota or endpoint is the problem.",
           },
           {
-            title: "Assessment units instead of per-turn scoring",
-            body: "I evaluate a question together with its follow-ups as one assessment unit once per interview, rather than scoring each turn in isolation. That costs a single end-of-interview evaluation pass, but it judges follow-ups in context and keeps the report coherent across a conversation.",
+            title: "Score each question with its follow-ups",
+            body: "I score a question together with its follow-ups once per interview, instead of scoring each turn on its own. That means one scoring pass at the end, but follow-ups are judged in context and the report stays consistent across the conversation.",
           },
           {
-            title: "Realtime and composed runtimes side by side",
-            body: "Realtime mode hands the spoken loop to a native realtime model for lower orchestration overhead, while custom mode lets candidates mix separate ASR, LLM, and TTS vendors. Supporting both doubles some of the conversation transport and turn-capture work, but it keeps the product flexible and gives a typed fallback when voice is not available.",
+            title: "Support realtime and custom modes",
+            body: "Realtime mode hands the spoken conversation to a native realtime model, which means less orchestration. Custom mode lets you mix separate speech recognition, model and text-to-speech providers. Supporting both doubles some of the conversation transport and answer capture work, but keeps the product flexible and gives you a typed fallback when voice is not available.",
           },
           {
-            title: "Explicit privacy defaults over discovery volume",
-            body: "Private-by-default profiles and revocable résumé consent mean recruiter search starts with fewer visible candidates. I chose that trade-off because interview practice and career documents are sensitive, and explicit opt-in is the only defensible default.",
+            title: "Private by default, even with fewer profiles",
+            body: "Private profiles and revocable résumé consent mean recruiter search starts with fewer visible candidates. I chose that because interview practice and career documents are sensitive, and explicit opt-in is the right default.",
           },
           {
-            title: "Deferring the admin portal and camera AI input",
-            body: "I deferred an admin portal for provider, model, and voice catalogues and kept camera and recorded media out of AI input by design. That narrowed the privacy surface and kept the final-year scope realistic; server-side constants remain the source of truth for approved providers, models, and voices in the meantime.",
+            title: "Deferring the admin portal and camera AI",
+            body: "I left an admin portal for provider, model and voice lists out of scope, and kept camera and recorded media out of AI input on purpose. That reduced the privacy surface and kept the final-year scope realistic. Server-side constants remain the source of truth for approved providers, models and voices for now.",
           },
         ],
       },
       {
         id: "verification",
-        heading: "Verification & evidence",
+        heading: "What you can check",
         paragraphs: [
-          "I can point to public evidence for every claim above rather than relying on private metrics: the repository contains the app, schema, migrations, tests, and deployment notes, and the live demo responds at aimis.notedwin.dev.",
+          "You can check these details in the public repository and the live demo.",
         ],
         bullets: [
-          "The public repository is a TypeScript codebase (Next.js 16.4.6, React 19.3.1, Prisma 7.10.1) with 15 Prisma models across 17 append-only migrations.",
-          "The repository tree contains 147 Vitest test files, including coverage for auth, provider encryption and config, the SSRF guard, interview lifecycle, evaluation scoring and schema validation, and UI logic; GitHub Actions runs the lint, typecheck, and test gate.",
-          "The live demo returned HTTP 200 at both the landing page and /signin in December 2026; creating an account is required to run an interview.",
-          "The README documents the AES-256-GCM BYOK vault, five-criterion evaluation, three evaluation styles, and the separate LiveKit agent worker; source inspection confirmed the envelope format, rubric weights, and 24-hour recording retention.",
+          "The public repository is a TypeScript codebase (Next.js 16.4.6, React 19.3.1, Prisma 7.10.1) with 15 Prisma models and 17 migrations.",
+          "The repository has 147 Vitest test files covering login, provider encryption and settings, the URL guard, interview lifecycle, scoring and schema validation, and UI logic. GitHub Actions runs lint, typecheck and tests.",
+          "The live demo returned HTTP 200 on the landing page and /signin in December 2026. You need an account to run an interview.",
+          "The README documents the AES-256-GCM key vault, five-criterion scoring, three evaluation styles and the separate LiveKit agent worker. I confirmed the envelope format, rubric weights and 24-hour recording retention in the source.",
         ],
-        note: "No candidate score improvements, completion rates, testimonials, or hiring outcomes are claimed here; the public repository does not publish those measurements.",
       },
       {
         id: "lessons",
-        heading: "Lessons learned",
+        heading: "What I learned",
         bullets: [
-          "Designing for BYO AI providers forced clean capability boundaries: treating ASR, LLM, TTS, and scoring as separate capabilities made probing, testing, and explicit errors much easier than one monolithic provider path would have.",
-          "A voice interview is a state machine before it is a model call: turn ownership, transcript ordering, reconnect handling, and capture retries mattered more to reliability than which LLM I picked.",
-          "Computing weighted scores in application code and storing rubric versions kept feedback explainable; trusting the model's arithmetic would have hidden bugs instead of surfacing them.",
-          "Privacy defaults are easier to enforce when the data model supports them: private profiles, revocable consent, and a deletion grace period all came from a single projection and a single consent state path.",
-          "Keeping scope honest — no admin portal yet, no camera input to AI, and no invented outcome metrics — made the final-year project easier to explain and verify.",
+          "Letting people bring their own AI providers made me separate the pipeline into clear parts. Treating speech recognition, the model, text-to-speech and scoring separately made testing and error messages much easier.",
+          "A voice interview is a state machine before it is a model call. Answer ownership, transcript order, reconnects and capture retries mattered more to reliability than which model I picked.",
+          "Calculating scores in code and storing rubric versions kept feedback explainable. Trusting the model's arithmetic would have hidden bugs.",
+          "Privacy defaults were easier to enforce because the data model supported them. Private profiles, revocable consent and a deletion grace period all came from one projection and one consent path.",
+          "Leaving an admin portal and camera AI out of scope kept the final-year project focused and easier to finish.",
         ],
       },
     ],
@@ -868,42 +1104,40 @@ export const caseStudies: CaseStudy[] = [
       id: "status",
       heading: "Current status",
       paragraphs: [
-        "AIMIS is live at https://aimis.notedwin.dev as my final-year project. The demo requires an account, and the public repository is at https://github.com/notedwin-dev/ai-mock-interview.",
-        "The Next.js app is deployed on Vercel and the LiveKit Agents worker on LiveKit Cloud; the repository also includes Docker Compose and agent deployment notes for self-hosting.",
-        "The repository is public without a declared license file, and it contains no provider keys, credentials, résumés, or interview transcripts.",
+        "AIMIS is live at [aimis.notedwin.dev](https://aimis.notedwin.dev) as my final-year project. The demo requires an account, and the public repository is at [notedwin-dev/ai-mock-interview](https://github.com/notedwin-dev/ai-mock-interview).",
+        "The Next.js app runs on Vercel and the LiveKit Agents worker runs on LiveKit Cloud. The repository also includes Docker Compose and agent deployment notes for self-hosting.",
+        "The repository is public with no license file.",
       ],
     },
-    related: ["zenfinance", "sudu-ai", "miss-valentina"],
+    related: ["zenfinance", "sudu-ai", "miss-valentina", "apspace"],
     sources: [
-      "Public repository: notedwin-dev/ai-mock-interview (README, package.json, AGENTS.md, IMPLEMENTATION-STATUS.md, Prisma schema and 17 migrations, source, tests, deployment docs, and commit history)",
-      "Public commit history (initial Create Next App commit 12 Oct 2026; scaffold and feature development 13 Nov – 16 Dec 2026)",
-      "Live application https://aimis.notedwin.dev, checked for landing-page and sign-in availability and metadata in December 2026",
-      "Existing portfolio project listing in lib/featured-projects.ts, checked against the repository",
+      "Public repository: [notedwin-dev/ai-mock-interview](https://github.com/notedwin-dev/ai-mock-interview) (README, schema and migrations, source, tests, deployment notes and commit history)",
+      "Public commit history (first commit 12 Oct 2026; project setup and feature work 13 Nov to 16 Dec 2026)",
+      "The live app at [aimis.notedwin.dev](https://aimis.notedwin.dev), checked for landing-page and sign-in availability and metadata in December 2026",
     ],
     disclosure:
-      "This case study is based on my public repository and the live demo's public pages as of December 2026, and matches the verified portfolio project entry. It contains no provider keys, credentials, résumés, interview transcripts, or user data. Outcomes are limited to repository-verifiable facts; I do not claim candidate score improvements or hiring results. Dates are taken from the public commit history.",
+      "Details come from my public repository and the live demo's public pages as of December 2026, including the public commit history for dates.",
   },
   {
     slug: "sudu-ai",
     name: "SuDu.AI",
-    category: "Professional work",
-    title: "SuDu.AI — AI-powered ERP case study",
+    category: "Company project",
+    title: "SuDu.AI case study: company ERP system work",
     summary:
-      "My full-stack work on SuDu.AI, an AI-powered ERP integrated with SQL Accounting Software, across my part-time, internship, and full-time contract roles at SuDu AI (formerly A Serious Company).",
-    metaTitle:
-      "SuDu.AI Case Study — Full Stack ERP Development | Edwin Ng (NotEdwin)",
+      "SuDu.AI is an ERP system built by the team at SuDu AI (formerly A Serious Company). It connects with SQL Accounting Software, and I worked on it as a Full Stack Developer from April 2024 to February 2025.",
+    metaTitle: "SuDu.AI Case Study | Edwin Ng (NotEdwin)",
     metaDescription:
-      "My work on SuDu.AI, an AI-powered ERP integrated with SQL Accounting Software — my roles, the backend TypeScript refactor, performance improvements, reusable form-page layout, and team context.",
-    role: "Full Stack Developer — part-time, intern, then full-time contract",
-    dates: "Apr 2024 – Feb 2025",
+      "SuDu.AI is an ERP system built by the team at SuDu AI. I joined as a Full Stack Developer from April 2024 to February 2025, working on reusable form pages, TypeScript MVC and API speed.",
+    role: "Full Stack Developer on the SuDu.AI team",
+    dates: "Apr 2024 to Feb 2025",
     location: "Kuala Lumpur, Malaysia",
-    statusLabel: "Professional / company work — source private",
+    statusLabel: "Company work · Source private",
     statusDetail:
-      "I delivered this work for SuDu AI (formerly A Serious Company). The product source code is company-owned and private.",
+      "SuDu.AI is still running and available at [www.sudu.ai](https://www.sudu.ai).",
     statusTone: "private",
     sourceLabel: "Private",
     sourceDetail:
-      "The source repository is private and not published or linked from this case study.",
+      "A company project at SuDu AI. The source code is private.",
     technologies: [
       "Vue.js",
       "TailwindCSS",
@@ -920,28 +1154,33 @@ export const caseStudies: CaseStudy[] = [
       "AWS S3",
       "Git",
     ],
-    techNote:
-      "Tools and technologies I used across my roles. Redis appears in my stack listing; internal configuration and schema details are not public.",
+    techNote: "Tools the project used.",
     metrics: [
       {
         value: "20 modules",
-        label: "Backend modules I refactored from JavaScript to TypeScript with MVC (175 files)",
-        attribution: "My individual contribution",
+        label:
+          "Backend modules I moved from JavaScript to TypeScript with MVC (175 files)",
+        attribution: "My work",
       },
       {
         value: "90%",
-        label: "Reduction in page load time I achieved through caching and API optimisation",
-        attribution: "My individual contribution, as reported on my resume",
+        label: "Less page load time from caching and API improvements",
+        attribution: "My work",
       },
       {
-        value: "3s → 225ms",
-        label: "Large API response I accelerated through optimisation",
-        attribution: "My individual contribution, as reported on my resume",
+        value: "3s to 225ms",
+        label: "Speed-up for a large API response after optimisation",
+        attribution: "My work",
       },
       {
-        value: "227 bugs",
-        label: "Bugs we resolved before the SuDu.AI v1 release",
-        attribution: "Shared team result — with developers and QA",
+        value: "202",
+        label: "Reported issues fixed with the team",
+        attribution: "Fixed with developers and QA before the v1 release",
+      },
+      {
+        value: "98",
+        label: "Teammates' pull requests I reviewed and merged",
+        attribution: "Between July 2024 and January 2025",
       },
     ],
     links: [
@@ -949,113 +1188,182 @@ export const caseStudies: CaseStudy[] = [
         label: "Official SuDu.AI product site",
         href: "https://www.sudu.ai",
         kind: "external",
-        description: "The company's website — included for product context only.",
+        description: "The company's official product site.",
       },
       {
-        label: "My public resume (PDF)",
+        label: "Resume (PDF)",
         href: "/Edwin-Ng-Resume.pdf",
         kind: "download",
-        description: "Where I list these roles, dates, and reported outcomes.",
+        description: "Work history and results.",
       },
     ],
     overview: {
       id: "overview",
-      heading: "Overview & problem",
+      heading: "Overview",
       paragraphs: [
-        "SuDu.AI is an AI-powered ERP system integrated with SQL Accounting Software. The product is positioned around intelligent business-process insights, task automation, and demand prediction to improve efficiency and reduce costs.",
-        "I worked at SuDu AI (formerly A Serious Company) in Kuala Lumpur across three consecutive engagements: part-time, internship, and a full-time contract. During that time, I helped take the product from an early prototype to a modular, production-ready v1 and then worked on SuDu.AI v2.",
+        "SuDu.AI is an ERP system built by the team at SuDu AI (formerly A Serious Company) in Kuala Lumpur. It connects with SQL Accounting Software and adds AI features for business insights, task automation and demand forecasting.",
+        "I joined the team as a Full Stack Developer from April 2024 to February 2025. Across three stages, I worked on the front end, backend and team leadership as SuDu.AI moved from an early prototype to a modular v1 and then to SuDu.AI v2.",
       ],
       bullets: [
-        "The problem I worked on: turning an early prototype into a reliable, modular ERP integrated with SQL Accounting Software, then building v2 on a more maintainable typed backend with consistent team standards.",
-        "The users were businesses running ERP and accounting workflows, served through the company's product rather than a public demo.",
+        "The company: SuDu AI (formerly A Serious Company) in Kuala Lumpur builds SuDu.AI for business and accounting teams.",
+        "The product: an ERP system connected to SQL Accounting Software, with AI for business insights, task automation and demand forecasting.",
+        "My part: Full Stack Developer from April 2024 to February 2025, working with the team from early prototype to modular v1 and then SuDu.AI v2.",
       ],
     },
     timeline: {
-      heading: "Role & timeline",
+      heading: "Timeline",
       intro:
-        "I held three consecutive roles at SuDu AI (formerly A Serious Company), as listed on my resume.",
+        "Three stages with the SuDu.AI team from April 2024 to February 2025.",
       entries: [
         {
-          role: "Part Time Full Stack Web Developer",
-          dates: "Apr 2024 – Jul 2024",
-          location: "Kuala Lumpur, Malaysia",
+          role: "Joining the team",
+          dates: "Apr 2024 to Jul 2024",
           points: [
-            "I developed and deployed the frontend using Vue.js and Bootstrap.",
-            "I built backend services with Node.js and Express.js for two core ERP modules.",
-            "I worked closely with senior developers and business analysts to keep the system reliable and functionally complete.",
+            "Started on the front end, building and deploying pages with Vue.js and Bootstrap.",
+            "The team built backend services with Node.js and Express.js. I worked on two core ERP system modules.",
+            "Built a reusable Vue.js form layout for create, edit and view pages across the ERP system.",
+            "Ran a workshop to show the team how to use the form layout to build new form pages quickly.",
+            "Worked with senior developers and business analysts to keep the system reliable and complete.",
           ],
         },
         {
-          role: "Full Stack Web Developer — Intern",
-          dates: "Jul 2024 – Oct 2024",
-          location: "Kuala Lumpur, Malaysia",
+          role: "Shipping v1 with the team",
+          dates: "Jul 2024 to Oct 2024",
           points: [
-            "I helped migrate the prototype to SuDu.AI v1, a standard modularised ERP system ready for production.",
-            "I worked with other developers and a QA tester to resolve 227 bugs before the v1 release.",
-            "I led 1 of 3 teams and was recognised for strong technical performance and leadership potential.",
-            "I implemented a caching system and optimised API calls, reducing page load time by 90% and speeding up a large API response from 3s to 225ms.",
-            "I built the Progressive Web App (PWA) version with the UI/UX designer and business analyst.",
+            "Helped the team move the prototype to SuDu.AI v1, a modular ERP system ready for release.",
+            "Worked with developers and a QA tester to fix 202 reported issues before the v1 release.",
+            "Built a caching system and improved API calls, cutting page load time by 90% and speeding up a large API response from 3s to 225ms.",
+            "Built the Progressive Web App (PWA) version with the UI/UX designer and business analyst.",
+            "Led one of three teams and was recognised for technical performance and leadership potential.",
           ],
         },
         {
-          role: "Full Stack Developer — Full Time Contract",
-          dates: "Oct 2024 – Feb 2025",
-          location: "Kuala Lumpur, Malaysia",
+          role: "Leading one of three teams on v2",
+          dates: "Oct 2024 to Feb 2025",
           points: [
-            "I led 1 of 3 development teams building SuDu.AI v2, an AI-powered ERP integrated with SQL Accounting Software.",
-            "I refactored 20 backend modules (175 files) from JavaScript to TypeScript using MVC architecture to improve maintainability, code structure, and performance.",
-            "I worked with product and business teams to evaluate feature feasibility, design database schemas, and define scalable system architecture.",
-            "I established coding standards and mentored interns and junior developers; my resume reports a 20% increase in team productivity.",
+            "Led one of three development teams building SuDu.AI v2, an AI-powered ERP system connected to SQL Accounting Software.",
+            "Moved 20 backend modules (175 files) from JavaScript to TypeScript using MVC to make the code easier to maintain and improve structure and speed.",
+            "Set coding standards and mentored interns and junior developers.",
+            "Reviewed and merged 98 pull requests from teammates between July 2024 and January 2025 and helped integrate their work into the frontend.",
+            "Worked with product and business teams to check whether features were possible, design database schemas and plan system architecture.",
           ],
         },
       ],
     },
     contributions: {
-      heading: "What I built vs. team context",
+      heading: "Contributions",
       intro:
-        "Some of my work was hands-on delivery and some was team leadership. I've separated them here so it's clear what I owned and what was shared.",
-      individual: {
-        label: "What I built and owned",
-        items: [
-          "I delivered frontend work in Vue.js (with Bootstrap early on) and backend services in Node.js and Express.js for two core ERP modules during my part-time role.",
-          "I built a caching system and optimised API calls, reducing page load time by 90% and speeding up a large API response from 3s to 225ms.",
-          "I built a reusable Vue form-page layout for create, edit, and view forms across ERP modules, standardising headers, status controls, tables, tabs, content slots, and action buttons so spacing and styling stayed consistent.",
-          "I ran a workshop to teach the team how to use the layout to create new form pages quickly.",
-          "I refactored 20 backend modules (175 files) from JavaScript to TypeScript using MVC architecture.",
-          "I built the PWA version together with the UI/UX designer and business analyst.",
-          "I established coding standards and mentored interns and junior developers.",
-          "I contributed to feature feasibility reviews, database schema design, and system architecture discussions.",
+        "SuDu.AI was a company project built by product, design, QA and engineering teams. I joined as a Full Stack Developer from April 2024 to February 2025 and worked across the front end, backend and team leadership.",
+      visuals: {
+        stats: [
+          {
+            value: "202",
+            label: "reported issues fixed with the team",
+            detail: "With developers and QA before v1",
+          },
+          {
+            value: "98",
+            label: "teammate pull requests reviewed and merged",
+            detail: "July 2024 to January 2025",
+          },
+          {
+            value: "20",
+            label: "backend modules moved to TypeScript",
+            detail: "175 files using MVC",
+          },
+          {
+            value: "90%",
+            label: "less page load time",
+            detail: "Caching and API work",
+          },
         ],
-      },
-      team: {
-        label: "Team & company context",
-        items: [
-          "I led 1 of 3 development teams on SuDu.AI v2, and 1 of 3 teams during my v1 internship, where I was recognised for strong technical performance and leadership potential.",
-          "Other developers and a QA tester worked with me on the 227 bug fixes before the v1 release.",
-          "The company owned product direction and business requirements, shaped with product, business, and senior stakeholders.",
-          "SuDu AI (formerly A Serious Company) owns the SuDu.AI product and its source code; the codebase is private and not linked here.",
-          "The 20% team productivity increase was a team-level outcome reported on my resume.",
-        ],
+        stages: {
+          heading: "Three stages with the team",
+          items: [
+            {
+              dates: "Apr to Jul 2024",
+              title: "Front end and form layout",
+              description:
+                "I built Vue.js and Bootstrap pages early on, plus the reusable form layout and a workshop for the team.",
+            },
+            {
+              dates: "Jul to Oct 2024",
+              title: "v1 fixes and API speed",
+              description:
+                "I worked with developers and QA on 202 reported issues, improved caching and API speed, and built the PWA.",
+            },
+            {
+              dates: "Oct 2024 to Feb 2025",
+              title: "v2 team lead and TypeScript",
+              description:
+                "I led one of three teams on SuDu.AI v2, moved 20 backend modules to TypeScript with MVC, and mentored juniors.",
+            },
+          ],
+        },
+        cards: {
+          heading: "Where I contributed",
+          items: [
+            {
+              icon: "layout",
+              title: "Reusable form layout",
+              body: "I built the Vue.js layout for create, edit and view forms across the ERP system, then ran a workshop so the team could build new form pages quickly.",
+              link: {
+                label: "See the form demos",
+                href: "#form-layout-demo",
+              },
+            },
+            {
+              icon: "share",
+              title: "Shared request helper",
+              body: "I built one frontend helper so admin screens called backend services the same way: a user screen could load users and an order screen could create a new order.",
+            },
+            {
+              icon: "admin",
+              title: "Admin portal screens",
+              body: "I built screens for sign-in, users, roles and permissions, tenants and clients.",
+            },
+            {
+              icon: "business",
+              title: "Business screens",
+              body: "I built stock movement and adjustment screens, and worked on job order, CRM lead and procurement screens with tax details, audit history and linked records.",
+            },
+            {
+              icon: "smartphone",
+              title: "Sidebar, layout and PWA",
+              body: "I built the early sidebar and page layout, added install support, and built the PWA version with the UI/UX designer and business analyst.",
+            },
+            {
+              icon: "activity",
+              title: "Error monitoring",
+              body: "I added error monitoring so production problems could be found and fixed faster.",
+            },
+            {
+              icon: "server",
+              title: "TypeScript MVC and API speed",
+              body: "I moved 20 backend modules (175 files) from JavaScript to TypeScript with MVC, and built caching and API improvements for faster page loads.",
+            },
+          ],
+        },
       },
     },
     sections: [
       {
         id: "architecture",
-        heading: "Architecture & integrations",
+        heading: "How the system fits together",
         paragraphs: [
-          "SuDu.AI is a modular ERP integrated with SQL Accounting Software. I can share details about my application-layer work and the tooling I used.",
+          "SuDu.AI is a modular ERP system connected to SQL Accounting Software. The team built the application layer with the tools and structure below, and I worked across the front end, API and data work as part of the team.",
         ],
         architectureFlow: {
           summary:
-            "The modular ERP architecture I worked in: a Vue.js PWA front end talks to a TypeScript Express.js MVC API backed by PostgreSQL through Prisma, with Redis caching, SQL Accounting integration, and Docker-based deployment on AWS.",
+            "The SuDu.AI architecture the team built: a Vue.js PWA front end calls an Express.js API moved to a TypeScript MVC structure, backed by PostgreSQL through Prisma, with Redis caching, SQL Accounting integration and Docker deployment on AWS.",
           layers: [
             {
               label: "Client",
               nodes: [
                 {
-                  title: "Vue.js front end & PWA",
+                  title: "Vue.js front end and PWA",
                   description:
-                    "Vue.js interface with TailwindCSS and Bootstrap, plus an installable Progressive Web App version I built with the UI/UX designer and business analyst.",
+                    "The project's Vue.js interface used Bootstrap early on and TailwindCSS later, plus an installable Progressive Web App version I built with the UI/UX designer and business analyst.",
                 },
               ],
             },
@@ -1063,28 +1371,28 @@ export const caseStudies: CaseStudy[] = [
               label: "Application",
               nodes: [
                 {
-                  title: "Node.js + Express.js API",
+                  title: "Node.js and Express.js API",
                   description:
-                    "REST API organised with a TypeScript MVC structure across 20 backend modules (175 files) that I refactored.",
+                    "The team built backend services with Node.js and Express.js. I moved 20 backend modules (175 files) from JavaScript to TypeScript using MVC.",
                   items: [
-                    "Caching layer I implemented for page and API performance",
-                    "Core ERP modules I delivered across my roles",
+                    "Caching layer I built for page and API speed",
+                    "Backend work on two core ERP system modules",
                   ],
                 },
               ],
             },
             {
-              label: "Data & integrations",
+              label: "Data and integrations",
               nodes: [
                 {
                   title: "PostgreSQL via Prisma ORM",
                   description:
-                    "Relational data layer for the ERP's business records, which I designed with the product and business teams.",
+                    "Relational database for the ERP system's business records. I worked with product and business teams on schema design and architecture planning.",
                 },
                 {
                   title: "SQL Accounting Software",
                   description:
-                    "External accounting integration that is part of the AI-powered ERP. Implementation details remain company-confidential.",
+                    "Accounting software that connects with the ERP system.",
                 },
               ],
             },
@@ -1094,87 +1402,157 @@ export const caseStudies: CaseStudy[] = [
                 {
                   title: "Docker on AWS Lightsail",
                   description:
-                    "Deployment footprint I worked with across my roles, alongside AWS S3 for object storage and Git for version control.",
+                    "The project deployed with Docker on AWS Lightsail, stored files in AWS S3 and used Git for version control.",
                 },
               ],
             },
           ],
           notes: [
-            "My work spanned the front end, Express.js modules, caching and API optimisation, the reusable form-page layout, and the TypeScript MVC refactor across three roles.",
-            "Internal schemas, deployment topology, credentials and integration configuration are confidential and intentionally left out.",
+            "The team built the ERP system. My work covered the front end, the reusable form layout, caching and API speed, and the TypeScript MVC migration.",
           ],
         },
         items: [
           {
-            title: "Vue.js frontend and Progressive Web App",
-            body: "I worked on a Vue.js application built with Bootstrap early on and TailwindCSS later. I also built the PWA version with the UI/UX designer and business analyst.",
+            title: "Vue.js front end and PWA",
+            body: "The team built the Vue.js front end with Bootstrap early on and TailwindCSS later. I built early pages and the PWA version with the UI/UX designer and business analyst.",
           },
           {
-            title: "Reusable Vue form-page layout",
-            body: "I built a shared Vue form-page layout component for create, edit, and view pages across the ERP. It gave every form the same page titles, status controls, content slots, optional tables and tabs, and save/cancel actions, which fixed inconsistent spacing and styling between modules. I also added built-in usage guidance so other developers could pick it up quickly.",
+            title: "Reusable Vue form layout",
+            body: "I built a reusable form layout for create, edit and view pages across the ERP system. It gave every form the same page titles, status controls, content areas, optional tables and tabs, and save and cancel buttons, which fixed inconsistent spacing and styling between modules. I added short usage notes so other developers could pick it up quickly.",
+            demo: {
+              id: "form-layout-demo",
+              eyebrow: "Form pages",
+              heading: "Two forms built with the reusable layout",
+              summary:
+                "Local demo captures from December 2024, showing the same header, fields, tabs and actions in use.",
+              galleryLink: {
+                label: "Screenshots and prototype",
+                href: "#gallery",
+              },
+              assets: [
+                {
+                  asset: "gallery-form-page-2024.webp",
+                  label: "New Job Order form",
+                },
+                {
+                  asset: "gallery-form-layout-create-2024.webp",
+                  label: "Add User create form",
+                },
+              ],
+            },
           },
           {
-            title: "Express.js API and modular backend",
-            body: "I built backend services with Node.js and Express.js. During my part-time role I implemented two core ERP modules, and later I refactored 20 backend modules (175 files) into TypeScript using MVC.",
+            title: "Express.js API and TypeScript MVC",
+            body: "The team built the backend services with Node.js and Express.js and the core ERP system modules. My backend contribution was moving 20 backend modules (175 files) from JavaScript to TypeScript using MVC, along with caching and API improvements that cut page load time by 90% and sped up a large API response from 3s to 225ms.",
           },
           {
-            title: "Data layer and infrastructure",
-            body: "Across my roles I used Prisma ORM, PostgreSQL, Redis, Docker, AWS Lightsail, AWS S3, and Git.",
+            title: "Data and infrastructure",
+            body: "The project used Prisma ORM, PostgreSQL, Redis, Docker, AWS Lightsail, AWS S3 and Git.",
           },
           {
-            title: "SQL Accounting Software integration",
-            body: "SuDu.AI integrates with SQL Accounting Software. I'm not able to detail how that integration is implemented.",
+            title: "SQL Accounting Software connection",
+            body: "SuDu.AI connects with SQL Accounting Software.",
           },
         ],
       },
       {
+        id: "fixes",
+        heading: "Everyday fixes",
+        paragraphs: [
+          "The team fixed 202 reported issues across the ERP system before v1. I worked with other developers and QA on everyday fixes that made tasks more reliable and reduced mistakes.",
+        ],
+        bullets: [
+          "Customer and supplier forms: fixed forms that did not save, added checks for contact details, and fixed lists showing missing or old records, date errors and export errors.",
+          "Orders and deliveries: fixed pricing, tax and quantity errors, blocked invalid edits and made sure required details were entered.",
+          "Stock and settings: fixed stock counts when items went out, corrected default tax and unit settings, and fixed new records not showing until the page was refreshed.",
+          "Daily use: fixed broken buttons, navigation and forms, and restored mobile receiving access after a login failure.",
+        ],
+      },
+      {
         id: "decisions",
-        heading: "Key decisions & challenges",
+        heading: "Key changes and challenges",
+        steps: {
+          title: "One form layout across ERP system modules",
+          summary:
+            "The reusable Vue form page layout gave create, edit and view pages the same structure.",
+          steps: [
+            {
+              icon: "file",
+              title: "Title and status controls",
+              description:
+                "Every form page starts with the same header and status controls.",
+            },
+            {
+              icon: "layout",
+              title: "Content area",
+              description:
+                "Fields share the same spacing and layout across modules.",
+            },
+            {
+              icon: "list",
+              title: "Tables and tabs",
+              description:
+                "Optional tables and tabs appear in the same place when a page needs them.",
+            },
+            {
+              icon: "clipboard",
+              title: "Save and cancel actions",
+              description:
+                "Action buttons close every form the same way.",
+            },
+          ],
+        },
         items: [
           {
-            title: "Moving a JavaScript backend to TypeScript with MVC",
-            body: "During v2, I refactored 20 backend modules (175 files) from JavaScript to TypeScript using MVC architecture to improve maintainability, code structure, and performance. It also gave the teams a clearer base for shared coding standards.",
+            title: "Moving the JavaScript backend to TypeScript with MVC",
+            body: "During v2, I moved 20 backend modules (175 files) from JavaScript to TypeScript using MVC. That made the code easier to maintain and gave the teams a clearer base for team coding standards.",
           },
           {
-            title: "Turning a prototype into production-ready v1",
-            body: "During my internship I helped move the prototype to a production-ready, modularised ERP. Working with developers and a QA tester to resolve 227 bugs was a big part of stabilising the product before v1 shipped.",
+            title: "Helping turn the prototype into a v1 ready for release",
+            body: "I helped the team move the prototype to a modular ERP system ready for release. Working with other developers and a QA tester to fix 202 reported issues was a big part of getting the product ready for v1.",
           },
           {
-            title: "Standardising form pages with a reusable Vue layout",
-            body: "Form pages across ERP modules had drifted in spacing and styling. I built a reusable Vue form-page layout to give create, edit, and view forms one consistent structure — titles, status controls, tables and tabs, content slots, and action buttons — and ran a workshop so the team could assemble new form pages quickly with standard styling instead of rebuilding the layout each time.",
+            title: "Making form pages consistent with a reusable layout",
+            body: "Form pages across ERP system modules had different spacing and styling. I built a reusable Vue form layout so create, edit and view forms had the same structure: titles, status controls, tables and tabs, content areas and action buttons. I also ran a workshop so the team could build new form pages quickly with standard styling.",
           },
           {
-            title: "Caching and API response performance",
-            body: "I implemented a caching system and optimised API calls, which reduced page load time by 90% and sped up a large API response from 3 seconds to 225ms as reported on my resume. The underlying dataset and benchmark setup aren't publicly disclosed.",
+            title: "Caching and API speed",
+            body: "I built a caching system and improved API calls, cutting page load time by 90% and speeding up a large API response from 3s to 225ms.",
           },
           {
-            title: "Aligning three teams on standards",
-            body: "As one of three team leads, I established coding standards and mentored interns and junior developers, while working with product and business teams on feasibility, schemas, and architecture.",
+            title: "Leading one of three teams on SuDu.AI v2",
+            body: "As one of three team leads, I set coding standards and mentored interns and junior developers, while working with product and business teams on feasibility, schemas and architecture.",
           },
         ],
       },
       {
         id: "outcomes",
-        heading: "Outcome & evidence",
+        heading: "Results and evidence",
         paragraphs: [
-          "These are the outcomes I reported on my resume. Raw benchmarks, customer data, and the private codebase aren't published; I can only share what the company permits.",
+          "The team's work produced these results.",
         ],
         bullets: [
-          "We moved SuDu.AI v1 from prototype to production-ready, resolving 227 bugs before release.",
-          "I reduced page load time by 90% and sped up a large API response from 3s to 225ms through caching and API optimisation.",
-          "I refactored 20 backend modules (175 files) from JavaScript to TypeScript using MVC architecture.",
-          "I built the PWA version collaboratively, and the coding standards and mentoring I led supported a reported 20% team productivity increase.",
+          "The team moved SuDu.AI v1 from prototype to a modular ERP system ready for release, fixing 202 reported issues before launch.",
+          "I cut page load time by 90% and sped up a large API response from 3s to 225ms through caching and API improvements.",
+          "I moved 20 backend modules (175 files) from JavaScript to TypeScript using MVC.",
+          "I built the PWA version with the team, and the coding standards and mentoring I led supported a 20% increase in team productivity.",
+          "I built a frontend request helper so admin screens could call backend services the same way.",
+          "I built admin portal screens for sign-in, users, roles and permissions, tenants and clients.",
+          "I worked on stock movement and adjustment screens, job orders, CRM leads and procurement screens, including tax details, audit history and linked records.",
+          "I added error monitoring so problems in production could be found and fixed faster.",
+          "I built the early sidebar and page layout and added support for installing the web app.",
+          "I reviewed and merged 98 pull requests from teammates between July 2024 and January 2025 and helped integrate their work into the frontend.",
         ],
       },
       {
         id: "lessons",
-        heading: "Lessons learned",
+        heading: "What I learned",
         bullets: [
-          "I learned that a typed MVC backend and shared coding standards make a multi-team ERP codebase easier to maintain and extend.",
-          "I learned that reusable layout primitives plus a short workshop spread consistency faster than style rules alone: the shared Vue form-page layout fixed spacing drift and made new ERP form pages quicker to build.",
-          "Performance work pays off when it starts from measurement: caching and API-call optimisation fixed two clearly identified bottlenecks.",
-          "Shipping production-ready ERP features depended on close collaboration with business analysts, QA, product teams, UI/UX, and senior developers.",
-          "Leading a team and mentoring juniors taught me that clarity on standards and feasibility matters as much as delivering code.",
+          "Moving the backend to TypeScript with MVC and team coding standards made a multi-team ERP system codebase easier to maintain and extend.",
+          "A reusable form layout and a short workshop helped the team keep pages consistent faster than style rules alone. New ERP system form pages were quicker to build.",
+          "Caching and API improvements worked well once we measured where the slowdowns were.",
+          "Shipping ERP system features ready for real use depended on working closely with business analysts, QA, product teams, UI/UX and senior developers.",
+          "Leading a team and mentoring juniors taught me that clear standards and honest feasibility checks matter as much as writing code.",
         ],
       },
     ],
@@ -1182,39 +1560,36 @@ export const caseStudies: CaseStudy[] = [
       id: "status",
       heading: "Current status",
       paragraphs: [
-        "SuDu.AI is professional work I delivered for SuDu AI (formerly A Serious Company). The source code is private and cannot be shared or linked publicly.",
-        "The official product site is linked for product context. It's the company's website, not my repository or a demo I own.",
+        "I worked at SuDu AI (formerly A Serious Company) in Kuala Lumpur from April 2024 to February 2025.",
+        "SuDu.AI is still running and available at [www.sudu.ai](https://www.sudu.ai). The product has changed since then, so some details may differ from what the team built at the time.",
       ],
     },
-    related: ["zenfinance", "miss-valentina", "aimis"],
+    related: ["zenfinance", "miss-valentina", "aimis", "apspace"],
     sources: [
-      "My public resume (public/Edwin-Ng-Resume.pdf)",
-      "Current portfolio copy (experience and projects sections)",
-      "Public product site https://www.sudu.ai, checked for availability only",
+      "My work at SuDu AI (formerly A Serious Company) from April 2024 to February 2025",
+      "Official SuDu.AI product site: [www.sudu.ai](https://www.sudu.ai)",
     ],
     disclosure:
-      "Only information I can publicly share is included. No company source code, internal URLs, credentials, customer data, or confidential architecture details are published. Metrics are reproduced from my public resume and are not independent audit results.",
+      "Based on my work at SuDu AI (formerly A Serious Company) and the official SuDu.AI product site. The product has changed since my time there.",
   },
   {
     slug: "miss-valentina",
     name: "Miss Valentina",
     category: "Archived case study",
-    title: "Miss Valentina — Discord bot case study (archived)",
+    title: "Miss Valentina case study: an archived Discord bot",
     summary:
-      "A roleplay-focused Discord bot built and maintained as a freelance project, rebuilt from Python to Node.js with 120+ commands, Gemini AI personas, Lovense API integration, and cross-server features.",
-    metaTitle:
-      "Miss Valentina Discord Bot Case Study — Archived | Edwin Ng (NotEdwin)",
+      "A roleplay-focused Discord bot I built and maintained as a freelance project. I rebuilt it from Python to Node.js with 120+ commands, Gemini AI personas and cross-server features.",
+    metaTitle: "Miss Valentina Case Study | Edwin Ng (NotEdwin)",
     metaDescription:
-      "Archived case study of Miss Valentina, a Discord bot rebuilt in Node.js with 120+ commands, Gemini AI personas, and Lovense integration. Offline; source private.",
-    role: "Freelance Developer",
-    dates: "Feb 2024 – Mar 2026",
-    statusLabel: "Archived — bot offline",
+      "An archived case study of Miss Valentina, a Discord bot I rebuilt in Node.js with 120+ commands and Gemini AI personas. The bot is offline and the source is private.",
+    role: "Freelance developer",
+    dates: "Feb 2024 to Mar 2026",
+    statusLabel: "Archived · Bot offline",
     statusDetail:
-      "The bot is currently offline and no longer maintained. The source repository is private.",
+      "The bot is offline and no longer maintained.",
     statusTone: "archived",
     sourceLabel: "Private",
-    sourceDetail:
-      "The source repository is private and is not publicly available.",
+    sourceDetail: "The source repository is private.",
     technologies: [
       "Node.js",
       "Discord.js",
@@ -1223,195 +1598,220 @@ export const caseStudies: CaseStudy[] = [
       "Lovense API",
     ],
     techNote:
-      "Stack as listed in the resume and current portfolio copy. The legacy implementation was Python before the rebuild in Node.js.",
+      "The earlier version was written in Python before I rebuilt it in Node.js.",
     metrics: [
       {
         value: "120+",
-        label: "Commands supported after the Node.js rebuild",
-        attribution: "Rebuild outcome",
+        label: "Commands after the Node.js rebuild",
+        attribution: "Rebuild result",
       },
       {
-        value: "1,012 → 2,887+",
-        label: "Servers reached during the project's growth",
-        attribution: "Historical adoption, as reported on resume",
+        value: "1,012 to 2,887+",
+        label: "Servers reached while the project grew",
+        attribution: "While the bot was online",
       },
       {
         value: "185%",
-        label: "Adoption growth through partnerships and community engagement",
-        attribution: "Historical growth, as reported on resume",
+        label: "Growth through partnerships and community work",
+        attribution: "While the bot was online",
       },
     ],
     links: [
       {
-        label: "My public resume (PDF)",
+        label: "Resume (PDF)",
         href: "/Edwin-Ng-Resume.pdf",
         kind: "download",
-        description:
-          "Source for the role, dates, historical metrics, and features on this page.",
+        description: "Role, dates, historical numbers and features.",
       },
     ],
     overview: {
       id: "overview",
-      heading: "Overview & problem",
+      heading: "Overview",
       paragraphs: [
-        "Miss Valentina was a verified Discord bot for roleplay-focused community servers, including BDSM roleplay communities. It combined an advanced command system, moderation and interactive features, AI-driven persona conversations, hardware control, and cross-server synchronisation.",
-        "I worked on it as a freelance developer from February 2024 to March 2026. I rebuilt the codebase from Python to Node.js, and the bot grew from 1,012 to 2,887+ servers during the project's history.",
+        "Miss Valentina was a verified Discord bot for roleplay-focused community servers. It had a large command set, moderation and interactive features, AI persona chats, hardware controls and cross-server features.",
+        "I worked on it as a freelance developer from February 2024 to March 2026. I rebuilt the code from Python to Node.js, and the bot grew from 1,012 to 2,887+ servers during that time.",
       ],
       bullets: [
-        "Intended users: specialised Discord communities that wanted configurable roleplay features, AI personas, interactive commands, and cross-server experiences.",
-        "Problem addressed: replace a Python codebase with a more scalable Node.js bot, expand the capabilities to 120+ commands, and add advanced integrations while keeping consent and safety controls in the interaction model.",
+        "Who used it: Discord communities that wanted configurable roleplay features, AI personas, interactive commands and cross-server features.",
+        "What I worked on: rebuilding the Python codebase in Node.js, growing the bot to 120+ commands, and adding new integrations with consent and safety controls.",
       ],
     },
     contributions: {
-      heading: "Individual contributions vs engagement context",
+      heading: "Contributions",
       intro:
-        "I worked as a freelance developer on this project. The scope below is limited to what I can share publicly.",
-      individual: {
-        label: "My individual contributions",
-        items: [
-          "I architected and rebuilt the bot, migrating the codebase from Python to Node.js with 120+ commands to improve performance and scalability.",
-          "I integrated Google Gemini AI for customizable, persona-based conversations, including group chat and user-uploaded prompt text files.",
-          "I developed a real-time Lovense API integration enabling remote device control through secure, consent-based slash commands.",
-          "I built \"Vibepool\", a cross-server synchronisation feature supporting anonymous participation and centralised remote control across Discord communities.",
-          "I developed the command and interactive feature set described publicly as an advanced command system with moderation and community features.",
-          "I scaled adoption through strategic partnerships and community engagement, growing the bot from 1,012 to 2,887+ servers according to my resume.",
-        ],
-      },
-      team: {
-        label: "Engagement context & boundaries",
-        items: [
-          "Freelance engagement: I handled the migration, AI, hardware, and cross-server development described on this page.",
-          "Community growth relied partly on partnerships and engagement with server owners and communities; server counts measure adoption, not individual users.",
-          "Client ownership: the bot, its private source repository, server configuration, API credentials, and user data belong to the client and are not published.",
-          "AI and hardware features depend on third-party services (Google Gemini and Lovense) and their terms; no API keys or generated user content are included here.",
-        ],
-      },
+        "I worked on Miss Valentina as a freelance developer from February 2024 to March 2026.",
+      groups: [
+        {
+          label: "Hands-on development",
+          items: [
+            "I rebuilt the bot from Python to Node.js and expanded it to 120+ commands.",
+            "I added Gemini AI personas with group chat and uploaded prompt files.",
+            "I built consent-based Lovense API slash commands.",
+            "I built Vibepool for cross-server synchronization across Discord servers.",
+            "I helped the bot grow from 1,012 to 2,887+ servers.",
+          ],
+        },
+        {
+          label: "Project context",
+          items: [
+            "The client owned the bot and its source code.",
+            "The bot grew through partnerships and community work.",
+          ],
+        },
+      ],
     },
     sections: [
       {
         id: "architecture",
-        heading: "Architecture & integrations",
+        heading: "How it was built",
         paragraphs: [
-          "The bot was rebuilt on Node.js with Discord.js and integrated with third-party AI and hardware APIs. Publicly shareable details cover the feature architecture and integration approach; configuration and secrets are omitted.",
+          "I rebuilt the bot in Node.js with Discord.js and connected it to third-party AI and hardware APIs.",
         ],
         architectureFlow: {
           summary:
-            "A Node.js + Discord.js bot runtime connected Discord servers and slash commands to three feature domains: Gemini AI personas, consent-based Lovense hardware control, and Vibepool cross-server synchronisation. This diagram documents the historical architecture only — the bot is archived and offline.",
+            "A Node.js and Discord.js bot connected Discord servers and slash commands to three feature areas: Gemini AI personas, consent-based Lovense hardware control and Vibepool cross-server sync.",
           layers: [
             {
               label: "Discord",
               nodes: [
                 {
-                  title: "Community servers & members",
+                  title: "Community servers and members",
                   description:
-                    "Roleplay-focused communities interacted with the bot through Discord servers and slash commands.",
+                    "Roleplay-focused communities used the bot through Discord servers and slash commands.",
                 },
                 {
-                  title: "Command layer (120+ commands)",
+                  title: "Commands (120+)",
                   description:
-                    "Rebuilt command set covering moderation, interactive features, AI persona chat and hardware controls.",
+                    "Command set covering moderation, interactive features, AI persona chat and hardware controls.",
                 },
               ],
             },
             {
-              label: "Bot runtime",
+              label: "Bot",
               nodes: [
                 {
-                  title: "Node.js + Discord.js",
+                  title: "Node.js and Discord.js",
                   description:
-                    "Single bot service rebuilt from Python to Node.js, coordinating command handling, permissions and third-party API calls.",
+                    "One bot service rebuilt from Python to Node.js, handling commands, permissions and calls to third-party APIs.",
                 },
               ],
             },
             {
-              label: "Integrations & features",
+              label: "Integrations and features",
               nodes: [
                 {
                   title: "Gemini API",
                   description:
-                    "Customizable persona conversations with group-chat support and uploaded prompt text files.",
+                    "Custom persona chats with group chat and uploaded prompt text files.",
                 },
                 {
                   title: "Lovense API",
                   description:
-                    "Real-time hardware control gated behind consent-based slash commands.",
+                    "Real-time device control through consent-based slash commands.",
                 },
                 {
                   title: "Vibepool",
                   description:
-                    "Cross-server synchronisation with anonymous participation and centralised remote control across communities.",
+                    "Cross-server sync with anonymous participation and central remote control across communities.",
                 },
               ],
             },
           ],
           notes: [
-            "Private source, client ownership, server configuration, API credentials and user data are not published.",
-            "The bot is offline and no longer maintained; no live demo, invite or OAuth link is provided.",
+            "Gemini personas supported group chat and user-uploaded prompt text files.",
           ],
         },
         items: [
           {
-            title: "Node.js and Discord.js command layer",
-            body: "The rebuilt bot runs on Node.js with Discord.js and exposes 120+ commands. Slash commands provide the interaction boundary for the sensitive hardware control flow.",
+            title: "Node.js and Discord.js commands",
+            body: "The rebuilt bot ran on Node.js with Discord.js and had 120+ commands. Slash commands were the entry point for the hardware control flow.",
           },
           {
             title: "Gemini AI personas",
-            body: "Google Gemini powers customizable persona-based conversations. The bot supports group chat and self-uploaded prompt text files, letting communities define how their AI personas behave.",
+            body: "Google Gemini powered custom persona chats. The bot supported group chat and user-uploaded prompt text files so communities could decide how their AI personas behaved.",
           },
           {
             title: "Lovense hardware integration",
-            body: "A real-time integration with the Lovense API enables remote device control through secure, consent-based slash commands. Configuration details and token handling are intentionally not published.",
+            body: "The bot connected to the Lovense API in real time so people could control devices through consent-based slash commands.",
           },
           {
             title: "Vibepool cross-server sync",
-            body: "Vibepool synchronises activity across separate Discord servers, supports anonymous participation, and provides centralised remote control across communities.",
+            body: "Vibepool shared activity across separate Discord servers, allowed anonymous participation and gave communities central remote control.",
           },
         ],
       },
       {
         id: "decisions",
-        heading: "Key decisions & challenges",
+        heading: "Key choices and challenges",
+        steps: {
+          title: "Consent-based hardware control",
+          summary:
+            "Lovense controls run through explicit slash commands, and people opt in before any device action.",
+          steps: [
+            {
+              icon: "message",
+              title: "A person runs a slash command",
+              description:
+                "Slash commands are the entry point for the hardware control flow.",
+            },
+            {
+              icon: "shield",
+              title: "Explicit consent first",
+              description:
+                "People opt in before any action, and every action goes through a clear command.",
+            },
+            {
+              icon: "server",
+              title: "Bot calls the Lovense API",
+              description:
+                "The Node.js and Discord.js bot connects to the Lovense API in real time.",
+            },
+            {
+              icon: "radio",
+              title: "Device control responds",
+              description:
+                "Consent-based controls let people control devices through slash commands.",
+            },
+          ],
+        },
         items: [
           {
-            title: "Migrating from Python to Node.js",
-            body: "The bot was rebuilt from Python to Node.js to improve performance and scalability while expanding the command set to 120+ commands — a full rebuild rather than an incremental patch.",
+            title: "Rebuilding from Python to Node.js",
+            body: "I rebuilt the bot from Python to Node.js to improve speed and scaling, and expanded it to 120+ commands. It was a full rebuild.",
           },
           {
-            title: "Designing consent-based hardware control",
-            body: "Hardware integrations are sensitive, so Lovense control was implemented through consent-based slash commands, keeping explicit user opt-in and a clear command boundary in the interaction model.",
+            title: "Consent-based hardware control",
+            body: "Hardware controls are sensitive, so I built Lovense control around consent-based slash commands. People had to opt in explicitly, and every action went through a clear command.",
           },
           {
-            title: "Making AI personas configurable",
-            body: "The Gemini integration was designed around customizable personas, group chat, and uploaded prompt text files so communities could tailor interactions without code changes. Prompt content and API keys are never published.",
+            title: "Custom AI personas",
+            body: "I built the Gemini integration around custom personas, group chat and uploaded prompt text files so communities could change how their personas behaved without code changes.",
           },
           {
-            title: "Scaling across communities",
-            body: "Growth from 1,012 to 2,887+ servers through strategic partnerships and community engagement increased the importance of cross-server features such as Vibepool and reliable command handling.",
+            title: "Growing across communities",
+            body: "As the bot grew from 1,012 to 2,887+ servers through partnerships and community work, cross-server features like Vibepool and reliable command handling became more important.",
           },
         ],
       },
       {
         id: "outcomes",
-        heading: "Outcome & evidence",
-        paragraphs: [
-          "Historical results reported on my public resume:",
-        ],
+        heading: "Results and evidence",
+        paragraphs: ["Results from when the bot was online:"],
         bullets: [
-          "120+ commands supported after the Node.js rebuild.",
-          "Server adoption grew from 1,012 to 2,887+ servers, reported as 185% adoption growth.",
-          "Shipped Gemini persona conversations (including group chat and uploaded prompt files), consent-based Lovense slash-command control, and Vibepool cross-server synchronisation.",
-          "The bot held verified Discord bot status according to the portfolio's project copy.",
+          "120+ commands after the Node.js rebuild.",
+          "Servers grew from 1,012 to 2,887+, reported as 185% growth.",
+          "Shipped Gemini persona chats (including group chat and uploaded prompt files), consent-based Lovense slash-command control and Vibepool cross-server sync.",
+          "The bot had verified Discord status.",
         ],
-        note: "These are historical figures from when the bot was online, not current server counts or live functionality.",
       },
       {
         id: "lessons",
-        heading: "Lessons learned",
+        heading: "What I learned",
         bullets: [
-          "A full language migration is an opportunity to simplify command architecture and performance bottlenecks, not just translate syntax.",
-          "Hardware and AI integrations need explicit consent, secure secret handling, and clear boundaries between configuration and user data.",
-          "Cross-server features and anonymous participation raise design questions around moderation, privacy, and identity that must be built in early.",
-          "Maintaining a bot with 120+ commands across a multi-year freelance engagement showed the value of a consistent command structure and documentation for community operators.",
+          "Rebuilding in a new language was a chance to simplify the command structure and fix speed problems.",
+          "AI and hardware features need clear consent, safe secret handling and a clear line between settings and user data.",
+          "Cross-server features and anonymous participation raised questions about moderation, privacy and identity that had to be designed in early.",
+          "Running a bot with 120+ commands over two years showed me how much a consistent command structure and good docs matter for community operators.",
         ],
       },
     ],
@@ -1419,17 +1819,374 @@ export const caseStudies: CaseStudy[] = [
       id: "status",
       heading: "Current status",
       paragraphs: [
-        "Miss Valentina is archived: the bot is currently offline and no longer maintained.",
-        "The source repository is private, and there is no public repository, invite, OAuth demo, or interactive demo available; this page documents historical work and technical decisions only.",
+        "Miss Valentina is archived. The project is now offline and no longer maintained due to the passing of my client, Alex Lalonde, the owner of the bot and the individual client of this project.",
       ],
     },
-    related: ["zenfinance", "sudu-ai", "aimis"],
+    related: ["zenfinance", "sudu-ai", "aimis", "apspace"],
     sources: [
-      "My public resume (public/Edwin-Ng-Resume.pdf)",
-      "Current portfolio site copy (projects section)",
+      "My work as the freelance developer for Miss Valentina from February 2024 to March 2026",
+      "The projects section of this site",
     ],
     disclosure:
-      "Only information I can publicly share is included. No client identity, server names, user data, credentials, API keys, or private source code are published. No screenshots or live links are included.",
+      "Based on my work as the freelance developer for Miss Valentina from February 2024 to March 2026.",
+  },
+  {
+    slug: "apspace",
+    name: "ApSpace",
+    category: "Community project",
+    title: "ApSpace case study: a Discord timetable bot for APU",
+    summary:
+      "A public, MIT-licensed Discord bot I built for APU students. It turns the university's public timetable feed into slash-command schedules, room lookups and empty-room search, packaged for self-hosting with Docker.",
+    metaTitle: "ApSpace Case Study | Edwin Ng (NotEdwin)",
+    metaDescription:
+      "How I built ApSpace, a Discord.js bot that turns APU's public timetable feed into slash-command schedules, room lookups and empty-room search, with a Docker-ready self-hosted setup.",
+    role: "Solo developer",
+    dates: "Jun 2025 to May 2026",
+    statusLabel: "Public source · Self-hosted",
+    statusDetail:
+      "Public on GitHub at [notedwin-dev/ApSpace-Discord-Bot](https://github.com/notedwin-dev/ApSpace-Discord-Bot) with no hosted instance. Server owners run their own copy with a Discord bot token and a PostgreSQL database.",
+    statusTone: "public",
+    sourceLabel: "Public",
+    sourceDetail:
+      "MIT-licensed source on GitHub: [notedwin-dev/ApSpace-Discord-Bot](https://github.com/notedwin-dev/ApSpace-Discord-Bot).",
+    technologies: [
+      "Node.js",
+      "Discord.js",
+      "JavaScript",
+      "Prisma ORM",
+      "PostgreSQL",
+      "Docker",
+    ],
+    techNote:
+      "The bot is a CommonJS Node.js app. It uses Discord.js for Discord, Prisma ORM with PostgreSQL for storage, Axios for the public timetable feed, node-cron for scheduled refresh and updates, date-fns for dates and dotenv for configuration.",
+    links: [
+      {
+        label: "Public source on GitHub",
+        href: "https://github.com/notedwin-dev/ApSpace-Discord-Bot",
+        kind: "external",
+        description:
+          "Source code, Prisma schema and migrations, Dockerfile, changelog and README self-hosting steps.",
+      },
+    ],
+    overview: {
+      id: "overview",
+      heading: "Overview",
+      paragraphs: [
+        "ApSpace is a Discord bot I built for APU students. It fetches the university's public weekly timetable feed into a PostgreSQL cache and answers slash commands for class schedules, room schedules and empty rooms. The repository also includes cron jobs and Prisma settings for scheduled channel posts and personal DMs.",
+        "I started the repository in June 2025 and kept shipping changes through May 2026: slash commands, an interactive weekly view, room name normalization, per-user module filters, a Docker image and a cache-clearing script. The source is public under the MIT license, and server owners run their own copy.",
+      ],
+      bullets: [
+        "The problem: sharing a weekly class timetable usually meant retyping it by hand, because screenshots were hard to read and keep current.",
+        "What it does: timetable views for today, a weekday, a specific date or a whole week; room and empty-room lookups; and per-user excluded modules.",
+        "How it runs: self-hosted with Node.js or the included Dockerfile, a Discord bot token and a PostgreSQL database.",
+      ],
+    },
+    timeline: {
+      heading: "Project timeline",
+      intro:
+        "ApSpace grew from a timetable cache and slash commands into a self-hosted bot with interactive views, room tools and per-user filters.",
+      entries: [
+        {
+          role: "Initial bot, timetable cache and commands",
+          dates: "Jun 2025",
+          points: [
+            "Started the repository with a Discord.js bot, a Prisma schema for users, servers and cached timetable entries, and an Axios client for the public weekly timetable feed.",
+            "Added node-cron jobs to refresh the cache and run daily and weekly update jobs.",
+            "Built slash commands for intake settings, timetable views, room lookups, server settings and help, with README screenshots.",
+          ],
+        },
+        {
+          role: "Interactive weekly view and cache checks",
+          dates: "Jul 2025",
+          points: [
+            "Made `/timetable weekly` interactive with select menus for the week, display format and 12-hour or 24-hour time, plus a code block toggle.",
+            "Added week autocomplete for the weekly view.",
+            "Checked cache expiry on startup and refreshed the timetable when the stored cache was expired or missing.",
+          ],
+        },
+        {
+          role: "Module filters, room names and Docker",
+          dates: "Aug 2025",
+          points: [
+            "Added per-user excluded modules and `/timetable manage-modules`, with a multi-select menu, confirm button and reset button.",
+            "Normalized room names for imports and queries, with clearer labels for Auditorium, Tech Lab, standard block and online entries.",
+            "Added a multi-stage Dockerfile on Node 20 Alpine that exposes port 30001.",
+          ],
+        },
+        {
+          role: "Timezone and cache script",
+          dates: "Oct 2025 to May 2026",
+          points: [
+            "Set date-based timetable replies to the `Asia/Kuala_Lumpur` timezone.",
+            "Added `npm run clear:cache` to clear cached timetables and optionally refetch them with `--refresh`.",
+          ],
+        },
+      ],
+    },
+    contributions: {
+      heading: "What I built",
+      intro:
+        "ApSpace is a solo project. I built the bot, the timetable cache and the command set, and it relies on Discord and APU's public timetable feed.",
+      groups: [
+        {
+          label: "Bot and features",
+          items: [
+            "Built the Discord.js client, slash-command deployment and interaction handlers.",
+            "Built the Axios timetable fetch, Prisma models and chunked PostgreSQL cache insert with a 24-hour validity window.",
+            "Implemented timetable views for today, a weekday, a date and an interactive weekly flow with display and time controls.",
+            "Built empty-room search, normalized room schedules and `/timetable manage-modules` for per-user excluded modules.",
+            "Added server channel settings, daily and weekly cron jobs, and Prisma fields for channel posts and personal DMs.",
+            "Added the multi-stage Dockerfile and the cache-clearing script.",
+          ],
+        },
+        {
+          label: "What the project relies on",
+          items: [
+            "This is my own project. The source is public under the MIT license.",
+            "Discord provides the bot gateway, slash commands and servers. Self-hosters supply their own bot token and client ID.",
+            "The timetable cache is built from APU's public weekly timetable JSON feed; the bot does not create or edit timetable data.",
+            "PostgreSQL stores cached classes, per-user settings and per-server channel settings through Prisma ORM.",
+          ],
+        },
+      ],
+    },
+    sections: [
+      {
+        id: "commands",
+        heading: "Commands and features",
+        paragraphs: [
+          "The commands cover timetables, rooms and settings. Timetable views use the intake code passed to the command or fall back to the user's saved intake code.",
+        ],
+        items: [
+          {
+            title: "Personal setup",
+            body: "`/setintake` saves a Discord user's intake code, tutorial group and DM preference. When DMs are enabled it sends a test direct message first and reports back if Discord blocks it.",
+          },
+          {
+            title: "Daily, date and weekday schedules",
+            body: "`/timetable today`, `/timetable date` and `/timetable daily` show classes for a day, filtered by tutorial group when one is given. The daily view pages through dates with previous and next buttons.",
+          },
+          {
+            title: "Interactive weekly schedule",
+            body: "`/timetable weekly` lets a user choose the week, display format and 12-hour or 24-hour time from Discord select menus, then toggle code block output.",
+          },
+          {
+            title: "Room schedules and empty rooms",
+            body: "`/timetable room` accepts room names such as `Audi 2`, `Auditorium 1 @ Level 6`, `Tech Lab 4-03` and `B-06-12`, normalizes them and groups the day's classes. `/timetable empty-rooms` lists physical rooms not in use during a time window, grouped by room area and paged across embeds.",
+          },
+          {
+            title: "Per-user module filters",
+            body: "`/timetable manage-modules` builds a multi-select list of modules for an intake. Saved choices live on the user record and are hidden from today, daily, weekly and date views, with confirm and reset buttons in the menu flow.",
+          },
+          {
+            title: "Server settings and updates",
+            body: "`/schedule channel`, `/schedule intake` and `/schedule disable` configure server-wide timetable embeds and require administrator or moderate members permissions. The cron module builds daily and weekly class embeds for the configured channel and personal DMs, though the current guild lookup skips those sends in the public source.",
+          },
+          {
+            title: "Help",
+            body: "`/help` lists commands by timetable, settings or server category.",
+          },
+        ],
+      },
+      {
+        id: "architecture",
+        heading: "How it works",
+        paragraphs: [
+          "ApSpace is one Node.js process. Discord.js connects it to Discord and dispatches slash commands, select menus and buttons. Prisma ORM connects it to PostgreSQL, where the bot stores the timetable cache alongside user and server settings.",
+          "Timetable reads go through a cache layer. Query helpers look for the newest valid timetable; when none exists, the bot fetches the public APU weekly timetable JSON with Axios, replaces expired rows in a transaction, inserts class rows in chunks of 500 and retries the query. Each cached timetable is valid for 24 hours.",
+        ],
+        steps: {
+          title: "Timetable request and cache flow",
+          summary:
+            "A slash command reads the PostgreSQL timetable cache, and the bot refreshes that cache from the public timetable feed only when it is missing or expired.",
+          steps: [
+            {
+              icon: "message",
+              title: "A student runs a slash command",
+              description:
+                "Discord.js receives the timetable, room or empty-room command and passes it to the interaction handler.",
+            },
+            {
+              icon: "list",
+              title: "Resolve the timetable options",
+              description:
+                "The handler reads the intake code, tutorial group and view options from the command or the user's saved settings.",
+            },
+            {
+              icon: "database",
+              title: "Check the PostgreSQL cache",
+              description:
+                "Query helpers look for the newest valid timetable and exclude expired entries. Each cached timetable is valid for 24 hours.",
+            },
+            {
+              icon: "download",
+              title: "Refresh the cache when expired",
+              description:
+                "When the cache is missing or expired, the bot fetches APU's public weekly timetable JSON with Axios, replaces expired rows in a transaction and inserts class rows in chunks of 500.",
+            },
+            {
+              icon: "send",
+              title: "Reply in Discord",
+              description:
+                "The bot retries the query and sends the class, room or empty-room schedule back as a Discord embed reply.",
+            },
+          ],
+        },
+        architectureFlow: {
+          summary:
+            "A single Node.js and Discord.js bot sits between Discord and a PostgreSQL cache. Timetable queries read the cache, Axios refreshes it from APU's public weekly timetable JSON when needed, and node-cron schedules refresh and notification jobs.",
+          layers: [
+            {
+              label: "Discord",
+              nodes: [
+                {
+                  title: "Servers, channels and DMs",
+                  description:
+                    "Students run slash commands and use menus, toggles and page buttons. Admins configure a channel and default intake, and users can opt into DMs.",
+                },
+                {
+                  title: "Command surfaces",
+                  description:
+                    "Timetables, room searches, module filters, personal settings, server updates and help.",
+                  items: ["/timetable", "/setintake", "/schedule", "/help"],
+                },
+              ],
+            },
+            {
+              label: "Node.js bot",
+              nodes: [
+                {
+                  title: "Discord.js client and event handlers",
+                  description:
+                    "Logs in with the bot token, registers application commands on startup, handles interactions and autocomplete, and formats replies as embeds.",
+                },
+                {
+                  title: "node-cron schedules",
+                  description:
+                    "Refresh the timetable cache and send daily and weekly channel and DM updates.",
+                  items: [
+                    "Weekday daily updates",
+                    "Friday to Sunday cache refresh",
+                    "Sunday weekly refresh and updates",
+                  ],
+                },
+              ],
+            },
+            {
+              label: "Cache and storage",
+              nodes: [
+                {
+                  title: "Prisma ORM and PostgreSQL",
+                  description:
+                    "Stores cached timetables and class rows, per-user intake, group, excluded modules and DM preference, and per-server channel and intake settings.",
+                },
+                {
+                  title: "Timetable cache helpers",
+                  description:
+                    "Read the newest unexpired cache for intake, room and empty-room queries. Fetch and replace the cache when it is missing or expired.",
+                },
+              ],
+            },
+            {
+              label: "Timetable source",
+              nodes: [
+                {
+                  title: "APU public weekly timetable JSON",
+                  description:
+                    "Fetched over HTTPS with Axios. Each entry maps intake, module code and name, room, group and ISO times into a class schedule row.",
+                  items: ["24-hour cache validity", "Batch inserts of 500 rows"],
+                },
+              ],
+            },
+          ],
+          notes: [
+            "Cron expressions in the source: `0 0 * * 1-5` for daily weekday updates, `0 0 * * 5-7` for Friday to Sunday cache refreshes and `0 20 * * 0` for the Sunday weekly refresh and updates.",
+            "Room lookups normalize both stored room names and search input. Empty-room results exclude online entries marked `ONLMCO3`.",
+            "Server channel posts and personal DMs are skipped in the current source: the update loop looks up each Discord guild with `server.id` (the Prisma record id) instead of the stored Discord `serverId`, so it continues before sending. The daily DM loop also omits the `dmNotifications` check that the weekly loop uses.",
+            "The timetable source is the public S3 JSON feed at `https://s3-ap-southeast-1.amazonaws.com/open-ws/weektimetable`.",
+          ],
+        },
+        items: [
+          {
+            title: "PostgreSQL as a timetable cache",
+            body: "The bot replaces expired timetables, creates a new timetable valid for 24 hours and inserts class schedule rows in chunks of 500 inside a transaction. Startup checks whether the cache is expired and fetches a fresh one if needed.",
+          },
+          {
+            title: "Room name normalization",
+            body: "A helper maps formats like `Audi 2` to `Auditorium 2`, strips level suffixes, upper-cases standard block codes and provides readable labels. Online entries stay separate from physical rooms.",
+          },
+          {
+            title: "Container packaging",
+            body: "The Dockerfile builds in stages on Node 20 Alpine, generates the Prisma client, exposes port 30001 and runs the bot with `npm run start`.",
+          },
+        ],
+      },
+      {
+        id: "decisions",
+        heading: "Design choices and tradeoffs",
+        items: [
+          {
+            title: "Cache the timetable in PostgreSQL",
+            body: "Reading schedules from Discord commands should not depend on a fresh network request every time. ApSpace loads the public weekly feed into a Prisma cache, marks entries valid for 24 hours, refreshes on a schedule and repairs a missing cache when a query needs it.",
+          },
+          {
+            title: "Normalize rooms on import and query",
+            body: "Timetable data uses inconsistent room names, so the bot standardizes names when it imports entries and when students search. That lets `Audi 2`, `Auditorium 2` and block room codes share one lookup path and keeps online entries out of empty-room results.",
+          },
+          {
+            title: "Keep per-user and per-server settings in the database",
+            body: "Each user's intake, tutorial group, excluded modules and DM flag are stored with Prisma, and each server stores its announcement channel and default intake. That lets several students and servers share one bot process while keeping their views separate.",
+          },
+          {
+            title: "Prepare the bot for self-hosting",
+            body: "ApSpace needs a Discord bot token, a client ID and a PostgreSQL database, so the repository includes `.env.example`, Prisma migrations, a Dockerfile and README setup steps. Server owners control their own configuration, data and uptime.",
+          },
+        ],
+      },
+      {
+        id: "verification",
+        heading: "What is public to check",
+        paragraphs: [
+          "The repository contains the Discord.js client, slash-command modules, cron jobs, Prisma schema and migrations, Dockerfile, `.env.example` and README self-hosting steps.",
+          "Reading the cron module also shows that the daily and weekly update loop looks up each Discord guild with the Prisma server record id rather than the stored Discord server id. In the current public source that lookup returns nothing, so the channel posts and personal DMs are skipped; the cache refresh jobs are separate and still run.",
+          "There is no automated test suite, lint configuration or hosted instance in the project; the `test` script is the default npm placeholder.",
+        ],
+        bullets: [
+          "Public GitHub repository `notedwin-dev/ApSpace-Discord-Bot`, with commits from June 2025 through May 2026.",
+          "Prisma schema with six migrations covering users, servers, cached timetables and per-user excluded modules.",
+          "MIT license in the LICENSE file and README, copyright 2025 Edwin Ng. The `license` field in package.json still lists ISC.",
+          "Cron behavior in the source: cache refreshes fetch and store the timetable, while the daily and weekly update sender exits before sending channel embeds or DMs because the guild lookup uses `server.id` instead of `server.serverId`.",
+          "The cache-clearing script is the most recent source change, dated May 2026.",
+        ],
+      },
+      {
+        id: "lessons",
+        heading: "What I learned",
+        bullets: [
+          "Caching the upstream timetable in PostgreSQL made command replies depend on the database instead of a live fetch, which meant expiry, refresh and replacement paths all needed to work together.",
+          "Real timetable room names vary, so normalization belongs on both the import path and the search path.",
+          "Discord interactions carry state across select menus, pagination buttons and confirm steps. Timeouts and per-user checks keep one person's flow from colliding with another's.",
+          "Shipping a Dockerfile, `.env.example` and README setup steps lowers the effort for someone else to self-host the bot.",
+          "The update job exposed a bug I would fix next: it looks up guilds with the Prisma record id instead of the Discord server id, so scheduled sends never reach the channel or DMs.",
+        ],
+      },
+    ],
+    status: {
+      id: "status",
+      heading: "Current status",
+      paragraphs: [
+        "ApSpace is a public, MIT-licensed repository on GitHub. There is no hosted ApSpace instance; server owners run their own copy with a Discord bot token, a client ID and a PostgreSQL database.",
+        "The most recent source change added the cache-clearing script in May 2026. The repository includes the bot, Dockerfile and setup documentation for self-hosting.",
+      ],
+    },
+    related: ["miss-valentina", "zenfinance", "aimis"],
+    sources: [
+      "Public GitHub repository: [notedwin-dev/ApSpace-Discord-Bot](https://github.com/notedwin-dev/ApSpace-Discord-Bot)",
+      "README, CHANGELOG, LICENSE, package.json, Prisma schema and source files in the public repository",
+      "Repository commit dates from June 2025 to May 2026, reviewed December 2026",
+    ],
+    disclosure:
+      "Based on the public notedwin-dev/ApSpace-Discord-Bot repository as reviewed in December 2026. The source is MIT-licensed and self-hosted.",
   },
 ];
 

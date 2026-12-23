@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og"
 import { getCaseStudy } from "@/lib/case-studies"
 import { SITE_NAME_WITH_ALIAS } from "@/lib/site"
 
-export const alt = "Case study social preview — Edwin Ng (NotEdwin)"
+export const alt = "Case study preview: Edwin Ng (NotEdwin)"
 export const size = {
   width: 1200,
   height: 630,
@@ -13,7 +13,7 @@ const FALLBACK_CARD = {
   category: "Case Study",
   name: SITE_NAME_WITH_ALIAS,
   metaDescription:
-    "Full-stack web developer based in Kuala Lumpur, Malaysia, building modern web applications with TypeScript, Node.js, Next.js, and Vue.js.",
+    "I'm Edwin Ng (NotEdwin), a full-stack web developer in Kuala Lumpur, Malaysia.",
   slug: "",
 }
 
@@ -64,7 +64,7 @@ export default async function OpengraphImage({
               letterSpacing: -0.3,
             }}
           >
-            Edwin Ng · Case Study
+            Edwin Ng · Case study
           </div>
           <div
             style={{
@@ -126,7 +126,7 @@ export default async function OpengraphImage({
               ? `notedwin.dev/projects/${card.slug}`
               : "notedwin.dev/projects"}
           </div>
-          <div style={{ display: "flex" }}>Portfolio &amp; Case Studies</div>
+          <div style={{ display: "flex" }}>Portfolio and case studies</div>
         </div>
       </div>
     ),

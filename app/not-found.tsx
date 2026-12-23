@@ -7,9 +7,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Page Not Found",
-  description:
-    "The page you are looking for could not be found on Edwin Ng's portfolio.",
+  title: "Page not found",
+  description: "This page could not be found on Edwin Ng's portfolio.",
   robots: {
     index: false,
     follow: false,
@@ -51,13 +50,13 @@ export default function NotFound() {
             Page not found
           </h1>
           <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-muted">
-            The page you&apos;re looking for doesn&apos;t exist or may have
-            moved. Try one of the links below instead.
+            This page doesn&apos;t exist or may have moved. Try one of the
+            links below.
           </p>
           <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
             <Link href="/" className={primaryActionClass}>
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Back to home
+              Back to homepage
             </Link>
             <Link href="/projects" className={secondaryActionClass}>
               <FolderOpen className="h-4 w-4" aria-hidden="true" />
@@ -65,7 +64,7 @@ export default function NotFound() {
             </Link>
             <Link href="/#contact" className={secondaryActionClass}>
               <Mail className="h-4 w-4" aria-hidden="true" />
-              Contact Edwin
+              Contact me
             </Link>
             <a
               href="/Edwin-Ng-Resume.pdf"

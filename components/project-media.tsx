@@ -78,7 +78,7 @@ export function ProjectMedia({
       {hasCaption ? (
         <figcaption
           className={cn(
-            "text-[13px] leading-relaxed text-muted",
+            "flex-1 text-[13px] leading-relaxed text-muted",
             captionClassName,
           )}
         >
