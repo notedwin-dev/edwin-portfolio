@@ -164,7 +164,7 @@ export function ScreenshotLightboxDialog({
 
         <figure className="flex min-h-0 flex-1 flex-col">
           <div
-            className="relative min-h-0 flex-1 touch-pan-y px-4 py-4 sm:px-8 sm:py-6"
+            className="relative min-h-0 flex-1 touch-pan-y touch-pinch-zoom px-4 py-4 sm:px-8 sm:py-6"
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
           >

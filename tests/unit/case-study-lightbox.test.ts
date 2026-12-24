@@ -245,6 +245,7 @@ describe("ScreenshotLightboxDialog semantics", () => {
     expect(html).toContain('aria-label="Choose a screenshot"')
     expect(html).toContain("object-contain")
     expect(html).toContain("bg-ink/95")
+    expect(html).toContain("touch-pan-y touch-pinch-zoom")
     expect(html).toContain(`alt="${escapeHtml(screenshots[0].alt)}"`)
     expect(html).toContain(escapeHtml(screenshots[0].caption))
     expect(html).toContain(escapeHtml(screenshots[0].credit!))
