@@ -1,22 +1,10 @@
 import { ProjectMedia } from "@/components/project-media";
 import type { ContentDemo } from "@/lib/case-studies";
 import {
-  getProjectMedia,
-  isProjectMediaKey,
-  type ProjectMediaAsset,
-} from "@/lib/project-media";
-
-function resolveDemoAsset(
-  studySlug: string,
-  fileName: string,
-): ProjectMediaAsset | null {
-  if (!isProjectMediaKey(studySlug)) return null;
-  const media = getProjectMedia(studySlug);
-  const assets = [media.cover, ...(media.gallery ?? [])];
-  return (
-    assets.find((candidate) => candidate.src.endsWith(`/${fileName}`)) ?? null
-  );
-}
+  getScreenshotPreviewLabelForSrc,
+  resolveCaseStudyDemoAsset,
+  type CaseStudyScreenshot,
+} from "@/lib/case-study-screenshots";
 
 /**
  * Inline visual demo for a case study section item. Reuses existing assets
@@ -26,12 +14,14 @@ function resolveDemoAsset(
 export function ContentDemo({
   studySlug,
   demo,
+  screenshots,
 }: {
   studySlug: string;
   demo: ContentDemo;
+  screenshots?: readonly CaseStudyScreenshot[];
 }) {
   const items = demo.assets.flatMap((entry) => {
-    const asset = resolveDemoAsset(studySlug, entry.asset);
+    const asset = resolveCaseStudyDemoAsset(studySlug, entry.asset);
     return asset ? [{ asset, label: entry.label }] : [];
   });
 
@@ -84,6 +74,11 @@ export function ContentDemo({
               aspectRatio="16 / 10"
               sizes="(min-width: 640px) 320px, calc(100vw - 72px)"
               captionClassName="text-[12px] leading-[1.55]"
+              previewLabel={
+                screenshots
+                  ? getScreenshotPreviewLabelForSrc(screenshots, asset.src)
+                  : undefined
+              }
             />
           </div>
         ))}

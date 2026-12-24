@@ -10,6 +10,7 @@ import {
   Mail,
 } from "lucide-react";
 import { ArchitectureFlowDiagram } from "@/components/architecture-flow";
+import { CaseStudyLightbox } from "@/components/case-study-lightbox";
 import { ContentDemo } from "@/components/content-demo";
 import { InlineText } from "@/components/inline-text";
 import { CaseStudyBackToTop } from "@/components/case-study-back-to-top";
@@ -26,6 +27,11 @@ import { VisualContributions } from "@/components/visual-contributions";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { cn } from "@/lib/utils";
+import {
+  getCaseStudyScreenshots,
+  getScreenshotPreviewLabelForSrc,
+  type CaseStudyScreenshot,
+} from "@/lib/case-study-screenshots";
 import {
   caseStudies,
   getCaseStudy,
@@ -166,9 +172,11 @@ function BulletList({
 function SectionBody({
   section,
   studySlug,
+  screenshots,
 }: {
   section: ContentSection;
   studySlug: string;
+  screenshots: readonly CaseStudyScreenshot[];
 }) {
   return (
     <>
@@ -210,7 +218,11 @@ function SectionBody({
               </h3>
               <p className={cn("mt-2", BODY_TEXT_CLASS)}>{item.body}</p>
               {item.demo && (
-                <ContentDemo studySlug={studySlug} demo={item.demo} />
+                <ContentDemo
+                  studySlug={studySlug}
+                  demo={item.demo}
+                  screenshots={screenshots}
+                />
               )}
             </div>
           ))}
@@ -230,10 +242,12 @@ function ContentBlock({
   section,
   studyName,
   studySlug,
+  screenshots,
 }: {
   section: ContentSection;
   studyName: string;
   studySlug: string;
+  screenshots: readonly CaseStudyScreenshot[];
 }) {
   return (
     <section
@@ -251,13 +265,18 @@ function ContentBlock({
           studyName={studyName}
         />
       )}
-      <SectionBody section={section} studySlug={studySlug} />
+      <SectionBody
+        section={section}
+        studySlug={studySlug}
+        screenshots={screenshots}
+      />
     </section>
   );
 }
 
 export function CaseStudyPage({ study }: { study: CaseStudy }) {
   const media = getStudyMedia(study.slug);
+  const screenshots = getCaseStudyScreenshots(study, media);
   const gallery = media?.gallery ?? [];
   const video = media?.video;
   const hasGalleryMedia = gallery.length > 0 || Boolean(video);
@@ -311,7 +330,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
         : Lock;
 
   return (
-    <div data-case-study-page className="min-h-screen bg-canvas text-ink">
+    <CaseStudyLightbox items={screenshots} studyName={study.name}>
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-lg focus:bg-ink focus:px-4 focus:text-[15px] focus:font-medium focus:text-surface"
@@ -406,6 +425,10 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                       priority
                       aspectRatio="16 / 10"
                       sizes="(min-width: 1320px) 490px, (min-width: 1024px) 38vw, (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)"
+                      previewLabel={getScreenshotPreviewLabelForSrc(
+                        screenshots,
+                        media.cover.src,
+                      )}
                     />
                   )}
                 </div>
@@ -491,6 +514,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                     <SectionBody
                       section={study.overview}
                       studySlug={study.slug}
+                      screenshots={screenshots}
                     />
                   </section>
 
@@ -512,6 +536,10 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                           asset={gallery[0]}
                           aspectRatio="16 / 10"
                           sizes="(min-width: 1320px) 686px, (min-width: 1024px) 598px, (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)"
+                          previewLabel={getScreenshotPreviewLabelForSrc(
+                            screenshots,
+                            gallery[0].src,
+                          )}
                         />
                       ) : gallery.length > 1 ? (
                         <div
@@ -538,6 +566,10 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                                 asset={asset}
                                 aspectRatio="16 / 10"
                                 sizes={sizes}
+                                previewLabel={getScreenshotPreviewLabelForSrc(
+                                  screenshots,
+                                  asset.src,
+                                )}
                                 className={cn(
                                   "h-full min-w-0",
                                   spansTrailingRow && "sm:col-span-2",
@@ -749,6 +781,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                       section={section}
                       studyName={study.name}
                       studySlug={study.slug}
+                      screenshots={screenshots}
                     />
                   ))}
 
@@ -1005,6 +1038,6 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
 
       <CaseStudyBackToTop />
       <SiteFooter />
-    </div>
+    </CaseStudyLightbox>
   );
 }

@@ -1,4 +1,5 @@
 import Image from "next/image"
+import { Expand } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { ProjectMediaAsset } from "@/lib/project-media"
 
@@ -17,6 +18,11 @@ export interface ProjectMediaProps {
   priority?: boolean
   /** Set false when a surrounding caption already explains the media. */
   showCaption?: boolean
+  /**
+   * Accessible name for a screenshot preview trigger. When set, the frame
+   * opens the case study screenshot lightbox; omitted on other surfaces.
+   */
+  previewLabel?: string
   className?: string
   frameClassName?: string
   captionClassName?: string
@@ -33,6 +39,7 @@ export function ProjectMedia({
   sizes = DEFAULT_SIZES,
   priority = false,
   showCaption = true,
+  previewLabel,
   className,
   frameClassName,
   captionClassName,
@@ -43,12 +50,20 @@ export function ProjectMedia({
   const caption = asset.caption.trim()
   const credit = asset.credit?.trim()
   const hasCaption = showCaption && Boolean(caption || credit)
+  const hasPreview = Boolean(previewLabel)
 
   return (
-    <figure className={cn("m-0 flex min-w-0 flex-col gap-3", className)}>
+    <figure
+      className={cn(
+        "m-0 flex min-w-0 flex-col gap-3",
+        hasPreview && "group",
+        className,
+      )}
+    >
       <div
         className={cn(
           "relative w-full overflow-hidden rounded-xl border border-line bg-surface",
+          hasPreview && "transition-colors group-hover:border-ink/25",
           frameClassName,
         )}
         style={{ aspectRatio }}
@@ -74,19 +89,38 @@ export function ProjectMedia({
             }
           />
         </div>
+        {hasPreview ? (
+          <button
+            type="button"
+            data-screenshot-preview={asset.src}
+            aria-label={previewLabel}
+            aria-haspopup="dialog"
+            className="absolute inset-2 z-10 cursor-zoom-in rounded-lg"
+          />
+        ) : null}
       </div>
       {hasCaption ? (
         <figcaption
           className={cn(
-            "flex-1 text-[13px] leading-relaxed text-muted",
+            "flex flex-1 items-start justify-between gap-3 text-[13px] leading-relaxed text-muted",
             captionClassName,
           )}
         >
-          {caption}
-          {credit ? (
-            <span>
-              {caption ? " · " : null}
-              {credit}
+          <span>
+            {caption}
+            {credit ? (
+              <span>
+                {caption ? " · " : null}
+                {credit}
+              </span>
+            ) : null}
+          </span>
+          {hasPreview ? (
+            <span
+              aria-hidden="true"
+              className="mt-0.5 shrink-0 text-muted transition-colors group-hover:text-ink group-focus-within:text-ink motion-reduce:transition-none"
+            >
+              <Expand className="h-3.5 w-3.5" />
             </span>
           ) : null}
         </figcaption>
