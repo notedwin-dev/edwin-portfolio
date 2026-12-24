@@ -20,6 +20,7 @@ import {
   Play,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { RECOMMENDATION_DWELL_MS, RecommendationDwell } from "@/lib/recommendation-timing";
 
 export interface Recommendation {
   name: string;
@@ -46,7 +47,7 @@ interface DragState {
   dragging: boolean;
 }
 
-const AUTOPLAY_INTERVAL_MS = 6500;
+const AUTOPLAY_INTERVAL_MS = RECOMMENDATION_DWELL_MS;
 const DRAG_START_THRESHOLD_PX = 8;
 const SWIPE_THRESHOLD_PX = 48;
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
@@ -95,6 +96,7 @@ export function RecommendationsCarousel({
   const [isFocusWithin, setIsFocusWithin] = useState(false);
   const [isPointerDown, setIsPointerDown] = useState(false);
   const [dragOffset, setDragOffset] = useState(0);
+  const [dwellEpoch, setDwellEpoch] = useState(0);
 
   const isReducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
@@ -112,40 +114,142 @@ export function RecommendationsCarousel({
   const isHeld =
     isHovered || isFocusWithin || isPointerDown || isDocumentHidden;
   const isAutoAdvancing = isAutoplayOn && !isHeld;
+  const isProgressEnabled =
+    count > 1 && (autoplayOverride !== null || !isReducedMotion);
+  const progressState = !isProgressEnabled
+    ? "disabled"
+    : isAutoAdvancing
+      ? "running"
+      : "paused";
 
   const dragStateRef = useRef<DragState | null>(null);
   const suppressClickRef = useRef(false);
   const suppressClickTimerRef = useRef<number | null>(null);
+  const progressFillRef = useRef<HTMLDivElement>(null);
+  const dwellRef = useRef<RecommendationDwell | null>(null);
+  if (dwellRef.current === null) {
+    dwellRef.current = new RecommendationDwell(AUTOPLAY_INTERVAL_MS);
+  }
+  const frameRef = useRef<number | null>(null);
+  const lastFrameTimeRef = useRef<number | null>(null);
 
   const safeIndex = count > 0 ? index % count : 0;
+
+  const paintProgress = useCallback((progress: number) => {
+    const fill = progressFillRef.current;
+    if (!fill) return;
+    fill.style.transform = `scaleX(${progress})`;
+  }, []);
+
+  const restartDwell = useCallback(() => {
+    dwellRef.current?.reset();
+    lastFrameTimeRef.current = null;
+    paintProgress(0);
+    setDwellEpoch((epoch) => epoch + 1);
+  }, [paintProgress]);
 
   const goTo = useCallback(
     (nextIndex: number) => {
       if (count < 1) return;
       setIndex(((nextIndex % count) + count) % count);
+      restartDwell();
     },
-    [count],
+    [count, restartDwell],
   );
 
   const goPrevious = useCallback(() => {
     if (count < 1) return;
     setIndex((previous) => (previous - 1 + count) % count);
-  }, [count]);
+    restartDwell();
+  }, [count, restartDwell]);
 
   const goNext = useCallback(() => {
     if (count < 1) return;
     setIndex((previous) => (previous + 1) % count);
-  }, [count]);
+    restartDwell();
+  }, [count, restartDwell]);
 
+  // Every slide change or manual navigation starts a fresh dwell at 0%.
   useEffect(() => {
-    if (!isAutoAdvancing || count < 2) return;
+    dwellRef.current?.reset();
+    lastFrameTimeRef.current = performance.now();
+    paintProgress(0);
+  }, [safeIndex, dwellEpoch, paintProgress]);
 
-    const timer = window.setTimeout(() => {
-      setIndex((previous) => (previous + 1) % count);
-    }, AUTOPLAY_INTERVAL_MS);
+  // Reduced motion without an explicit Play toggle leaves the progress
+  // indicator disabled and clears any elapsed dwell.
+  useEffect(() => {
+    if (isProgressEnabled) return;
+    dwellRef.current?.reset();
+    lastFrameTimeRef.current = null;
+    paintProgress(0);
+  }, [isProgressEnabled, paintProgress]);
 
-    return () => window.clearTimeout(timer);
-  }, [isAutoAdvancing, count, safeIndex]);
+  // Advance the bar and slide from real frame deltas only while running.
+  // Pausing cleans up the frame but preserves elapsed dwell so resuming
+  // continues from the frozen position.
+  useEffect(() => {
+    if (!isProgressEnabled || !isAutoAdvancing) return;
+
+    const dwell = dwellRef.current;
+    if (!dwell) return;
+
+    let active = true;
+    // Count time from the moment this running segment began, including the
+    // first frame interval, so pausing/resuming does not lose elapsed time.
+    lastFrameTimeRef.current = performance.now();
+
+    const step = (timestamp: number) => {
+      if (!active) return;
+
+      if (document.hidden) {
+        lastFrameTimeRef.current = null;
+        frameRef.current = window.requestAnimationFrame(step);
+        return;
+      }
+
+      const previousTimestamp = lastFrameTimeRef.current;
+      if (previousTimestamp === null) {
+        lastFrameTimeRef.current = timestamp;
+        frameRef.current = window.requestAnimationFrame(step);
+        return;
+      }
+
+      lastFrameTimeRef.current = timestamp;
+      const deltaMs = Math.max(0, timestamp - previousTimestamp);
+      const tick = dwell.tick(deltaMs);
+      paintProgress(tick.progress);
+
+      if (tick.shouldAdvance) {
+        frameRef.current = null;
+        lastFrameTimeRef.current = null;
+        dwell.reset();
+        paintProgress(0);
+        setIndex((previous) => (previous + 1) % count);
+        return;
+      }
+
+      frameRef.current = window.requestAnimationFrame(step);
+    };
+
+    frameRef.current = window.requestAnimationFrame(step);
+
+    return () => {
+      active = false;
+      if (frameRef.current !== null) {
+        window.cancelAnimationFrame(frameRef.current);
+        frameRef.current = null;
+      }
+      lastFrameTimeRef.current = null;
+    };
+  }, [
+    isProgressEnabled,
+    isAutoAdvancing,
+    count,
+    safeIndex,
+    dwellEpoch,
+    paintProgress,
+  ]);
 
   const finishPointerInteraction = useCallback(
     (commit: boolean) => {
@@ -275,6 +379,21 @@ export function RecommendationsCarousel({
     setIsFocusWithin(false);
   };
 
+  const handleAutoplayToggle = () => {
+    if (isAutoplayOn) {
+      setAutoplayOverride(false);
+      return;
+    }
+
+    // Explicit Play resumes from the frozen elapsed position even though the
+    // toggle button keeps focus/hover after the click. New hover or focus
+    // inside the carousel pauses again.
+    setIsHovered(false);
+    setIsFocusWithin(false);
+    setIsPointerDown(false);
+    setAutoplayOverride(true);
+  };
+
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) {
       return;
@@ -398,7 +517,20 @@ export function RecommendationsCarousel({
         </div>
       </div>
 
-      <div className="mt-8 flex flex-col gap-4 border-t border-ink/15 pt-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6 lg:mt-10">
+      <div className="relative mt-8 flex flex-col gap-4 border-t border-ink/15 pt-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6 lg:mt-10">
+        <div
+          aria-hidden="true"
+          data-recommendations-progress={progressState}
+          className="pointer-events-none absolute inset-x-0 -top-px h-0.5 overflow-hidden"
+        >
+          {isProgressEnabled ? (
+            <div
+              ref={progressFillRef}
+              className="h-full w-full origin-left scale-x-0 bg-accent"
+            />
+          ) : null}
+        </div>
+
         <div className="flex min-w-0 items-center gap-4">
           <p
             aria-hidden="true"
@@ -466,7 +598,7 @@ export function RecommendationsCarousel({
                 : "Pause automatic rotation"
             }
             aria-pressed={isManuallyPaused}
-            onClick={() => setAutoplayOverride(!isAutoplayOn)}
+            onClick={handleAutoplayToggle}
             className="inline-flex h-11 items-center gap-2 rounded-control border border-ink/15 bg-surface px-3.5 text-[13px] font-medium text-ink transition-colors hover:border-ink/30 hover:text-accent"
           >
             {isManuallyPaused ? (
