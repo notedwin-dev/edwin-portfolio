@@ -4,6 +4,11 @@ import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { Recommendations } from "@/components/recommendations"
+import {
+  RECOMMENDATION_DWELL_MS,
+  RecommendationDwell,
+  getRecommendationDwellProgress,
+} from "@/lib/recommendation-timing"
 
 const COMPONENT_PATH = new URL(
   "../../components/recommendations.tsx",
@@ -16,6 +21,12 @@ const CAROUSEL_PATH = new URL(
   import.meta.url,
 )
 const carouselSource = readFileSync(CAROUSEL_PATH, "utf8")
+
+const TIMING_PATH = new URL(
+  "../../lib/recommendation-timing.ts",
+  import.meta.url,
+)
+const timingSource = readFileSync(TIMING_PATH, "utf8")
 
 const EXPECTED_RECOMMENDATIONS = [
   {
@@ -196,18 +207,195 @@ describe("recommendations carousel rendering", () => {
     expect(html).toContain("<span>Pause</span>")
     expect(html).not.toContain('md:grid-cols-2')
   })
+
+  it("integrates a purely visual progress bar on the controls divider", () => {
+    expect(html).toContain(
+      'relative mt-8 flex flex-col gap-4 border-t border-ink/15 pt-5 sm:flex-row',
+    )
+    expect(html).toContain(
+      'aria-hidden="true" data-recommendations-progress="running"',
+    )
+    expect(html).toContain(
+      "pointer-events-none absolute inset-x-0 -top-px h-0.5 overflow-hidden",
+    )
+    expect(html).toContain(
+      "h-full w-full origin-left scale-x-0 bg-accent",
+    )
+    expect(html).not.toContain('role="progressbar"')
+    expect(html).not.toContain("aria-valuenow")
+    expect(html).not.toContain("aria-valuemin")
+    expect(html).not.toContain("aria-valuemax")
+  })
+
+  it("renders a single aria-hidden progress track with no extra announcement semantics", () => {
+    expect(html.match(/data-recommendations-progress=/g)).toHaveLength(1)
+    expect(
+      html.match(
+        /<div aria-hidden="true" data-recommendations-progress="running"/g,
+      ),
+    ).toHaveLength(1)
+    expect(html.match(/origin-left scale-x-0 bg-accent/g)).toHaveLength(1)
+  })
+})
+
+describe("recommendation dwell timing", () => {
+  it("uses exactly a 7.5 second dwell", () => {
+    expect(RECOMMENDATION_DWELL_MS).toBe(7500)
+    expect(new RecommendationDwell().elapsed).toBe(0)
+    expect(new RecommendationDwell().progress).toBe(0)
+    expect(carouselSource).toContain(
+      "const AUTOPLAY_INTERVAL_MS = RECOMMENDATION_DWELL_MS",
+    )
+    expect(carouselSource).toContain(
+      "new RecommendationDwell(AUTOPLAY_INTERVAL_MS)",
+    )
+  })
+
+  it("fills from 0 to 1 across 7500ms without advancing early", () => {
+    const dwell = new RecommendationDwell()
+
+    expect(dwell.tick(0)).toEqual({
+      elapsedMs: 0,
+      progress: 0,
+      shouldAdvance: false,
+    })
+
+    const almostDone = dwell.tick(7499)
+    expect(almostDone.elapsedMs).toBe(7499)
+    expect(almostDone.progress).toBeCloseTo(7499 / 7500, 10)
+    expect(almostDone.shouldAdvance).toBe(false)
+
+    const complete = dwell.tick(1)
+    expect(complete).toEqual({
+      elapsedMs: 7500,
+      progress: 1,
+      shouldAdvance: true,
+    })
+
+    const extra = dwell.tick(500)
+    expect(extra).toEqual({
+      elapsedMs: 7500,
+      progress: 1,
+      shouldAdvance: true,
+    })
+  })
+
+  it("keeps elapsed progress across pause and resume without restarting", () => {
+    const dwell = new RecommendationDwell()
+
+    const beforePause = dwell.tick(3000)
+    expect(beforePause.elapsedMs).toBe(3000)
+    expect(beforePause.progress).toBeCloseTo(0.4, 10)
+    expect(beforePause.shouldAdvance).toBe(false)
+
+    // Paused: the component stops ticking, so elapsed and progress stay put.
+    expect(dwell.elapsed).toBe(3000)
+    expect(dwell.progress).toBeCloseTo(0.4, 10)
+
+    const resumed = dwell.tick(1500)
+    expect(resumed.elapsedMs).toBe(4500)
+    expect(resumed.progress).toBeCloseTo(0.6, 10)
+    expect(resumed.shouldAdvance).toBe(false)
+
+    const complete = dwell.tick(3000)
+    expect(complete.elapsedMs).toBe(7500)
+    expect(complete.progress).toBe(1)
+    expect(complete.shouldAdvance).toBe(true)
+  })
+
+  it("resets to zero for a fresh 7.5 second dwell after manual navigation", () => {
+    const dwell = new RecommendationDwell()
+
+    dwell.tick(5000)
+    dwell.reset()
+
+    expect(dwell.elapsed).toBe(0)
+    expect(dwell.progress).toBe(0)
+    expect(dwell.tick(7499).shouldAdvance).toBe(false)
+    expect(dwell.tick(1).shouldAdvance).toBe(true)
+  })
+
+  it("accumulates frame deltas without drift or double advance", () => {
+    const dwell = new RecommendationDwell()
+    let previousTimestamp: number | null = null
+    let advancedAt: number | null = null
+
+    for (let timestamp = 0; timestamp <= 9000; timestamp += 16) {
+      const deltaMs =
+        previousTimestamp === null ? 0 : timestamp - previousTimestamp
+      previousTimestamp = timestamp
+      const tick = dwell.tick(deltaMs)
+
+      if (tick.shouldAdvance && advancedAt === null) {
+        advancedAt = timestamp
+      }
+    }
+
+    expect(advancedAt).not.toBeNull()
+    expect(advancedAt as number).toBeGreaterThanOrEqual(7500)
+    expect(advancedAt as number).toBeLessThan(7500 + 16)
+    expect(dwell.elapsed).toBe(7500)
+    expect(dwell.progress).toBe(1)
+  })
+
+  it("sanitizes invalid progress inputs", () => {
+    expect(getRecommendationDwellProgress(-100)).toBe(0)
+    expect(getRecommendationDwellProgress(Number.NaN)).toBe(0)
+    expect(getRecommendationDwellProgress(3750)).toBe(0.5)
+    expect(getRecommendationDwellProgress(8000)).toBe(1)
+    expect(getRecommendationDwellProgress(100, 0)).toBe(0)
+
+    const dwell = new RecommendationDwell()
+    dwell.tick(1000)
+    expect(dwell.tick(-500).elapsedMs).toBe(1000)
+    expect(dwell.tick(Number.NaN).elapsedMs).toBe(1000)
+  })
 })
 
 describe("recommendations carousel behavior contract", () => {
-  it("auto-advances on a 6 to 7 second interval", () => {
-    const match = carouselSource.match(/const AUTOPLAY_INTERVAL_MS = (\d+)/)
+  it("auto-advances on a 7.5 second dwell driven by animation frames", () => {
+    expect(RECOMMENDATION_DWELL_MS).toBe(7500)
+    expect(carouselSource).toContain(
+      "const AUTOPLAY_INTERVAL_MS = RECOMMENDATION_DWELL_MS",
+    )
+    expect(carouselSource).toContain("window.requestAnimationFrame(step)")
+    expect(carouselSource).toContain("window.cancelAnimationFrame(frameRef.current)")
+    expect(carouselSource).toContain("lastFrameTimeRef.current = performance.now()")
+    expect(carouselSource).toContain("tick.shouldAdvance")
+    expect(carouselSource).toContain(
+      "setIndex((previous) => (previous + 1) % count)",
+    )
+  })
 
-    expect(match).not.toBeNull()
-    const interval = Number(match?.[1])
-    expect(interval).toBeGreaterThanOrEqual(6000)
-    expect(interval).toBeLessThanOrEqual(7000)
-    expect(carouselSource).toContain("window.setTimeout")
-    expect(carouselSource).toContain("window.clearTimeout")
+  it("synchronizes the progress bar with every pause, resume and navigation path", () => {
+    expect(carouselSource).toContain(
+      'data-recommendations-progress={progressState}',
+    )
+    expect(carouselSource).toContain(
+      'const progressState = !isProgressEnabled',
+    )
+    expect(carouselSource).toContain('? "disabled"')
+    expect(carouselSource).toContain('? "running"')
+    expect(carouselSource).toContain(': "paused"')
+    expect(carouselSource).toContain(
+      "count > 1 && (autoplayOverride !== null || !isReducedMotion)",
+    )
+    expect(carouselSource).toContain(
+      "if (!isProgressEnabled || !isAutoAdvancing) return",
+    )
+    expect(carouselSource).toContain("dwell.tick(deltaMs)")
+    expect(carouselSource).toContain("paintProgress(tick.progress)")
+    expect(carouselSource).toContain("fill.style.transform = `scaleX(${progress})`")
+    expect(carouselSource).toContain("[safeIndex, dwellEpoch, paintProgress]")
+    expect(carouselSource).toContain("[isProgressEnabled, paintProgress]")
+    expect(carouselSource.match(/restartDwell\(\)/g)).toHaveLength(3)
+    expect(carouselSource).toContain("dwellRef.current?.reset()")
+
+    const cleanupMatch = carouselSource.match(
+      /return \(\) => \{\s*active = false;[\s\S]*?lastFrameTimeRef\.current = null;\s*\};/,
+    )
+    expect(cleanupMatch).not.toBeNull()
+    expect(cleanupMatch?.[0]).not.toContain("reset")
   })
 
   it("pauses on hover, focus, pointer hold, hidden tab and explicit toggle", () => {
@@ -225,6 +413,10 @@ describe("recommendations carousel behavior contract", () => {
     expect(carouselSource).toContain("Pause automatic rotation")
     expect(carouselSource).toContain("Play automatic rotation")
     expect(carouselSource).toContain("isAutoplayOn && !isHeld")
+    expect(carouselSource).toContain("const handleAutoplayToggle = () =>")
+    expect(carouselSource).toContain("onClick={handleAutoplayToggle}")
+    expect(carouselSource).toContain("setIsHovered(false)")
+    expect(carouselSource).toContain("setIsFocusWithin(false)")
   })
 
   it("supports arrow keys, swipe gestures, reduced motion and live-region discipline", () => {
@@ -237,9 +429,11 @@ describe("recommendations carousel behavior contract", () => {
       'aria-live={isAutoAdvancing ? "off" : "polite"}',
     )
     expect(carouselSource).toContain("motion-reduce:transition-none")
+    expect(carouselSource).toContain("if (isProgressEnabled) return;")
   })
 
   it("contains no em or en dashes", () => {
     expect(/[\u2013\u2014]/.test(carouselSource)).toBe(false)
+    expect(/[\u2013\u2014]/.test(timingSource)).toBe(false)
   })
 })
