@@ -1,6 +1,6 @@
 {
   "name": "edwin-portfolio",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "private": true,
   "packageManager": "pnpm@12.21.0",
   "engines": {
