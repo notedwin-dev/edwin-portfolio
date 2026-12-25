@@ -81,6 +81,9 @@ export const metadata: Metadata = {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   },
+  icons: {
+    icon: "/images/icon.ico",
+  },
 }
 
 export const viewport: Viewport = {
