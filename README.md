@@ -108,7 +108,7 @@ The site builds and runs without contact credentials, but the contact form repor
 
 `next.config.mjs` does not ignore ESLint or TypeScript errors, and `pnpm lint` allows zero warnings. Run `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, and `git diff --check` before opening a pull request. If a script is unavailable in a checkout, run the underlying tool directly (for example `pnpm exec tsc --noEmit`) and note it in the pull request. Docs-only changes may skip `pnpm build` and `pnpm test` when stated in the pull request.
 
-The Vitest suite covers 12 files and 179 tests at this revision: case study content, media, contribution, tech-icon, visual-flow, and inline-link contracts (`case-studies.test.ts`); screenshot collection, dedupe, preview labels, lightbox dialog semantics, and server rendering (`case-study-lightbox.test.ts`); contact action ordering, rate limiting, and safe logging (`contact-actions.test.ts`); heuristic and Gemini screening (`contact-screening.test.ts`); QuickEmailVerification handling (`email-verification.test.ts`); the GitHub repositories route (`github-repos-route.test.ts`); official profile and footer rendering (`profiles.test.ts`); project media manifest assets, dimensions, video, and copy (`project-media.test.ts`); recommendation entries, avatars, 7.5-second dwell and progress timing, and carousel semantics (`recommendations.test.ts`); metadata, JSON-LD, robots, and sitemap contracts (`seo.test.ts`); smoke script behavior (`smoke-prod.test.ts`); and work-ledger data contracts (`work-cards.test.ts`).
+The Vitest suite covers 13 files and 184 tests at this revision: case study content, media, contribution, tech-icon, visual-flow, and inline-link contracts (`case-studies.test.ts`); screenshot collection, dedupe, preview labels, lightbox dialog semantics, and server rendering (`case-study-lightbox.test.ts`); contact action ordering, rate limiting, and safe logging (`contact-actions.test.ts`); heuristic and Gemini screening (`contact-screening.test.ts`); QuickEmailVerification handling (`email-verification.test.ts`); original favicon bytes, metadata link, absence of generated icon overrides, and PWA manifest icon contracts (`favicon.test.ts`); the GitHub repositories route (`github-repos-route.test.ts`); official profile and footer rendering (`profiles.test.ts`); project media manifest assets, dimensions, video, and copy (`project-media.test.ts`); recommendation entries, avatars, 7.5-second dwell and progress timing, and carousel semantics (`recommendations.test.ts`); metadata, JSON-LD, robots, and sitemap contracts (`seo.test.ts`); smoke script behavior (`smoke-prod.test.ts`); and work-ledger data contracts (`work-cards.test.ts`).
 
 CI (`.github/workflows/ci.yml`) runs on pull requests and pushes to `main` and `staging`, using Node 22: frozen install, test, typecheck, lint, and build. `.github/workflows/prod-smoke.yml` runs the read-only production smoke check weekly and on manual dispatch; it is not part of the pull request gate. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full validation workflow.
 
@@ -126,11 +126,9 @@ edwin-portfolio/
 |   |   |-- opengraph-image.tsx       # Dynamic light 1200x630 Open Graph image for /projects
 |   |   `-- page.tsx                  # Server-rendered curated projects index, repo browser, CollectionPage/BreadcrumbList JSON-LD
 |   |-- actions.ts                    # Contact server action (validation, Turnstile, screening, MX, SMTP)
-|   |-- apple-icon.tsx                # Apple touch icon
 |   |-- error.tsx                     # Route error boundary
 |   |-- global-error.tsx              # Global error boundary
 |   |-- globals.css                   # Light tokens, base typography, focus, and reduced-motion rules
-|   |-- icon.tsx                      # Generated favicon
 |   |-- layout.tsx                    # Root layout, Fraunces and Schibsted Grotesk fonts, metadata, Person/WebSite JSON-LD
 |   |-- manifest.ts                   # Web app manifest (/manifest.webmanifest, light theme, icons)
 |   |-- not-found.tsx                 # Not found page with shared header and footer
@@ -183,10 +181,10 @@ edwin-portfolio/
 |   `-- work-cards.ts                 # Typed ordered ledger data shared by homepage and /projects
 |-- public/
 |   |-- Edwin-Ng-Resume.pdf           # Downloadable resume
-|   |-- favicon.ico                   # Static /favicon.ico fallback
-|   |-- icons/                        # icon-192.png, icon-512.png, icon-maskable-192.png, icon-maskable-512.png
+|   |-- favicon.ico                   # Static /favicon.ico mirror of the original icon bytes
+|   |-- icons/                        # PWA manifest PNGs: icon-192.png, icon-512.png, icon-maskable-192.png, icon-maskable-512.png
 |   |-- images/
-|   |   |-- icon.ico                  # Local icon asset
+|   |   |-- icon.ico                  # Original 32x32 favicon asset served through metadata.icons
 |   |   |-- logo.png                  # Local logo asset
 |   |   |-- profile-linkedin.jpg      # 800x800 LinkedIn portrait (hero and default social image)
 |   |   |-- recommendations/          # alex-lalonde.jpg, harmony-nizam.jpg, mohamed-ashraf.jpg
@@ -206,6 +204,7 @@ edwin-portfolio/
 |       |-- contact-actions.test.ts   # Contact action ordering, limits, rate limiting, safe logging
 |       |-- contact-screening.test.ts # Heuristic and Gemini screening logic
 |       |-- email-verification.test.ts # QuickEmailVerification response handling
+|       |-- favicon.test.ts          # Original favicon bytes, metadata icon link, no generated icon routes, PWA manifest icons
 |       |-- github-repos-route.test.ts # GitHub API route behavior
 |       |-- profiles.test.ts          # Official profiles directory and footer rendering/link contracts
 |       |-- project-media.test.ts     # Media manifest assets, dimensions, video, and copy contracts
